@@ -1,50 +1,50 @@
 ---
 name: blast-radius
-description: "Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it's safe because of by running real code instead of writing it up. Use for 'blast radius of X', 'what could this break', or reviewing a small diff you don't trust."
+description: "在改动发布前，找出它可能在别处破坏什么，范围超出 diff 本身；并通过运行真实代码而不是只写报告，来证明它之所以安全的那一个关键事实。适用于“X 的影响范围”“这可能会破坏什么”，或审查一个你还不放心的小 diff。"
 disable-model-invocation: true
 ---
 
-# Blast radius
+# 影响范围
 
-Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
+在改动发布前，找出它会在别处破坏什么。适用于“X 的影响范围”“这可能会破坏什么”，或审查一个你还不放心的小改动。
 
-Companion to `how` and `why`. `how` tells you what the code does. `why` tells you why it's shaped that way. Blast radius tells you what it breaks somewhere else.
+与 `how` 和 `why` 配套。`how` 告诉你代码做了什么。`why` 告诉你代码为什么长成这样。影响范围分析告诉你它会在别处破坏什么。
 
-Listing the callers is not the job. The agent can grep those in a second. The job is the breakage grep won't show you.
+列出调用方不是这项工作。代理一秒钟就能用 grep 搜出它们。这项工作要找的是 grep 看不出来的破坏。
 
-## Don't trust your own writeup
+## 不要相信你自己写的报告
 
-A blast-radius writeup that sounds right is worthless. It reads as convincing whether or not it's true. So don't hand back the writeup. Find the one or two facts the whole thing depends on and prove them by running code.
+一份听起来正确的影响范围报告毫无价值。无论它是否属实，读起来都很有说服力。所以不要把报告直接交回去。找出整件事所依赖的一两个事实，并通过运行代码来证明它们。
 
-### How sure are you
+### 你有多大把握
 
-For each fact the change's safety depends on, get it as far down this list as is cheap, and say where it stopped.
+对改动的安全性所依赖的每一个事实，只要代价小，就尽可能往这个列表的下面推进，并说明停在了哪一步。
 
-1. You said so. Worthless on its own.
-2. You pointed at the line. A real `file:line`, or the library's own source.
-3. You showed the bad case can't happen. You walked the failure step by step and it doesn't reach.
-4. You ran it. A script or test that calls the real code and fails loud if you're wrong.
-5. You reproduced it in the running app.
+1. 你这么说。光凭这一点毫无价值。
+2. 你指出了具体行。一个真实的 `file:line`，或库自己的源码。
+3. 你证明了坏情况不会发生。你一步步走完失败路径，确认它走不到那一步。
+4. 你运行了它。一个调用真实代码、在你错了时会大声报错的脚本或测试。
+5. 你在运行中的应用里复现了它。
 
-Step 4 is usually one small script that imports the same library the app ships and calls the exact function you're worried about.
+第 4 步通常就是一个小脚本：导入应用所发布的同一个库，并调用你担心的那个确切函数。
 
-## Steps
+## 步骤
 
-1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does differently, including the part the diff doesn't spell out. Pull the PR and its commits.
-2. Find the one fact it's safe because of. Most changes that look risky are safe because of a single fact, like "this call only drops already-dead cache entries and does nothing else". Find that fact. If it holds, most risky cases are cleared at once. Spend your time here, not on a long list of maybes.
-3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
-4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
-5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened.
-6. For a big or wide change, run it as an `arena`. Ask more than one model the same question and merge the answers. Different models catch different real bugs.
+1. 读改动。看 diff，看它新增、修改、删除了哪些符号，看它现在行为有何不同，包括 diff 没有明说的部分。拉取 PR 及其提交。
+2. 找出它之所以安全的那一个关键事实。大多数看起来有风险的改动之所以安全，都是因为某一个事实，比如“这次调用只丢弃已经失效的缓存条目，别的什么都不做”。找出这个事实。如果它成立，大多数高风险情况就一次性排除了。把时间花在这里，而不是花在一长串“也许”上。
+3. 查看 grep 止步的地方。阅读你所调用库的源码，检查它锁定的版本和任何本地补丁。弄清楚东西在什么时候运行：微任务、卸载与拆除、Solid 与 React 的差异。追踪符号搜索会漏掉的东西：API 返回的 JSON、数据库列、传输格式、读取同一字节流的另一种语言、功能开关、下游三跳处的代码。
+4. 对每个风险保持诚实。给出它发生的真实可能性和一旦发生的真实代价。保留你已确认的风险。把你检查过并排除的风险单独列出。引用真实的 `file:line`；搜索什么都没找到本身也是答案；绝不编造调用方或 API。
+5. 证明那个关键事实。写一个运行真实代码的脚本或测试，运行它，并粘贴实际结果。
+6. 对于大范围或影响面广的改动，以 `arena` 的方式运行它。把同一个问题交给不止一个模型，再合并答案。不同的模型能发现不同的真实 bug。
 
-## What to hand back
+## 交付内容
 
-- **What it does.** What changed, including the part that isn't obvious.
-- **The one fact it's safe because of.** State it, say which step you got it to, and show the proof. If you couldn't prove it, write unproven.
-- **Risks.** Each names how it breaks, the `file:line`, how likely and how bad, and how to check. Paste the proof for the ones that matter.
-- **Cleared.** What you checked and why it's fine.
-- **Before you merge.** The cheapest test or repro that catches the real bug, including the script you wrote.
+- **改了什么。** 改动了什么，包括不明显的那部分。
+- **它之所以安全的那一个关键事实。** 写明这个事实，说明你把它推进到了上面第几步，并给出证明。如果无法证明，就写“未经证明”。
+- **风险。** 每条风险都要写明它会怎样出问题、对应的 `file:line`、可能性有多高、后果有多严重，以及如何检查。对重要的风险粘贴证明。
+- **已排除。** 你检查了什么，以及为什么没问题。
+- **合并之前。** 能抓住真实 bug 的最省事的测试或复现步骤，包括你写的脚本。
 
-Write it through `unslop`, cite real code, and strip anything private before it goes anywhere public.
+通过 `unslop` 来写这份报告，引用真实代码，并在对外公开之前删除任何私密内容。
 
-**Reply:** the writeup above, with the one safety fact either proven or marked unproven.
+**回复：** 就是上面的报告，其中那个关键安全事实要么已被证明，要么被标记为未经证明。

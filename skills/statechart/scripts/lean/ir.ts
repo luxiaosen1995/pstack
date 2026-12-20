@@ -322,21 +322,21 @@ const COMPILER_SET: ReadonlySet<string> = new Set(COMPILER_AXIOMS);
 const NATIVE_AXIOM_RE = /(?:^|\.)_native\.[^.]+\.ax(?:_\d+)?$/;
 
 const STANDARD_CASE_TAGS: Readonly<Record<string, string>> = {
-  mp: "Forward",
-  mpr: "Reverse",
-  inl: "Left case",
-  inr: "Right case",
-  zero: "Base case",
-  succ: "Inductive step",
-  nil: "Empty list",
-  cons: "Non-empty list",
-  true: "When true",
-  false: "When false",
+  mp: "正向",
+  mpr: "反向",
+  inl: "左情形",
+  inr: "右情形",
+  zero: "基础情形",
+  succ: "归纳步骤",
+  nil: "空列表",
+  cons: "非空列表",
+  true: "当为真时",
+  false: "当为假时",
 };
 
 export const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-export const list = (items: readonly string[], join = "and"): string =>
+export const list = (items: readonly string[], join = "和"): string =>
   items.length <= 2
     ? items.join(` ${join} `)
     : `${items.slice(0, -1).join(", ")}, ${join} ${items[items.length - 1]}`;
@@ -354,7 +354,7 @@ export const sortUnique = (items: Iterable<string>): string[] => [...new Set(ite
 
 export const must = <K, V>(map: ReadonlyMap<K, V>, key: K): V => {
   const value = map.get(key);
-  if (value === undefined) throw new Error(`Missing key ${String(key)}.`);
+  if (value === undefined) throw new Error(`缺少键 ${String(key)}。`);
   return value;
 };
 
@@ -515,16 +515,16 @@ export const formatDoubt = (d: Doubt): string => {
   switch (d.kind) {
     case "sorry":
       return d.at
-        ? `unproven gap (sorry) in ${d.in} (${d.at.line}:${d.at.column})`
-        : `unproven gap (sorry) in ${d.in}`;
+        ? `未证明的缺口（sorry），位于 ${d.in}（${d.at.line}:${d.at.column}）`
+        : `未证明的缺口（sorry），位于 ${d.in}`;
     case "error":
       return d.at
-        ? `failing step in ${d.in} (${d.at.line}:${d.at.column})`
-        : `failing step in ${d.in}`;
+        ? `失败的步骤，位于 ${d.in}（${d.at.line}:${d.at.column}）`
+        : `失败的步骤，位于 ${d.in}`;
     case "native":
-      return `unchecked native code (${d.name})`;
+      return `未校验的原生代码（${d.name}）`;
     case "axiom":
-      return `custom axiom ${d.name}`;
+      return `自定义公理 ${d.name}`;
     default: {
       const _exhaustive: never = d;
       return _exhaustive;

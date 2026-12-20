@@ -1,10 +1,10 @@
 # DieHard
 
-TLC reached 16 states and 96 steps. The chart draws 16 states and 58 arrows.
-The chart does not draw 38 steps that stay in one chart state.
+TLC 到达了 16 个状态和 96 个步骤。图表绘制了 16 个状态和 58 条箭头。
+图表不绘制停留在同一个图表状态内的 38 个步骤。
 
-## NotSolved breaks
-The shortest path has 6 steps:
+## NotSolved 被违反
+最短路径有 6 个步骤：
 0. big=0 small=0
 1. FillBig: big=5 small=0
 2. BigToSmall: big=2 small=3
@@ -13,5 +13,5 @@ The shortest path has 6 steps:
 5. FillBig: big=5 small=2
 6. BigToSmall: big=4 small=3
 
-## Rules that hold
+## 成立的规则
 TypeOK, NoDeadlock

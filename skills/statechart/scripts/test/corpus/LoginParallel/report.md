@@ -1,11 +1,11 @@
 # LoginParallel
 
-TLC reached 12 states and 29 steps. The chart draws 7 states and 10 arrows.
-The step ThePasswordIsWrong changes Session and Tries at the same time.
-The step ThePasswordIsRight changes Session and Tries at the same time.
+TLC 到达了 12 个状态和 29 个步骤。图表绘制了 7 个状态和 10 条箭头。
+步骤 ThePasswordIsWrong 同时改变 Session 和 Tries。
+步骤 ThePasswordIsRight 同时改变 Session 和 Tries。
 
-## SignedInWhileLocked breaks
-The shortest path has 5 steps:
+## SignedInWhileLocked 被违反
+最短路径有 5 个步骤：
 0. Session Signed out, Tries No wrong tries
 1. ThePasswordIsWrong: Session Signed out, Tries 1 wrong try
 2. ThePasswordIsWrong: Session Signed out, Tries 2 wrong tries
@@ -13,5 +13,5 @@ The shortest path has 5 steps:
 4. YouSubmitAPassword: Session Checking the password, Tries Locked out
 5. ThePasswordIsRight: Session Signed in, Tries Locked out
 
-## Rules that hold
+## 成立的规则
 TypeOK, NoDeadlock

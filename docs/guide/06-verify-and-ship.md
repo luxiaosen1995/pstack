@@ -1,162 +1,162 @@
-# Verify the result and open a PR
+# 验证结果并创建 PR
 
-"It compiles" is not evidence. The [Prove It Works principle](../../skills/principle-prove-it-works/SKILL.md) makes the agent check the real artifact before it reports success, and your job is to make "the real artifact" checkable. This page covers stating a finish condition, vetting a measured number, generating a verification skill for your app, formally verifying a property tests rarely reach, opening the PR, and driving it to merged.
+“能编译”不是证据。[Prove It Works 原则](../../skills/principle-prove-it-works/SKILL.md)要求智能体在报告成功之前检查真实产物，而你的工作就是让“真实产物”变得可检查。本页涵盖：说明完成条件、核验实测数字、为你的应用生成验证技能、对测试很少触及的性质做形式化验证、创建 PR，以及推动它走到合并。
 
-Verification is the slowest step in most agent work, because it's the step that usually waits on a human. Make the agent able to do it, and you stop being the bottleneck. Skip it, and running more agents only gets you more unchecked work to review.
+验证是大多数智能体工作中最慢的一步，因为它通常要等人。让智能体有能力完成验证，你就不再是瓶颈。跳过验证，运行更多智能体只会让你得到更多未经检查的工作要评审。
 
-![A prototype plane flies a real test course while she times it with a stopwatch and robots film and checklist the run; the terminal reads verify: pass, evidence: captured.](./images/verification.jpg)
+![一架原型飞机在真实的测试航线上飞行，她拿着秒表计时，机器人负责拍摄和核对清单；终端上显示 verify: pass, evidence: captured。](./images/verification.jpg)
 
-## State the finish condition up front
+## 提前说明完成条件
 
-Put what done means in the first prompt, in whatever words fit:
-
-```text
-/poteto-mode add json output to this command. text output stays byte-identical, the json parses, both run against the sample project. show me the evidence.
-```
-
-Now the agent has three checks it can run, not a mood to satisfy. When the reply comes back, it should carry the exact commands and outputs. If a check couldn't run, a good reply says "inconclusive". A confident reply without evidence is a warning sign.
-
-Match the check to the change:
-
-- A CLI change runs the real command.
-- A UI change walks the changed flow in the running app. When it must match a reference pixel for pixel, the [Visual parity playbook](../../skills/poteto-mode/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye.
-- A parser or migration replays a saved input.
-- A perf change compares before and after profiles.
-- A storage change reads back the written value.
-
-Ask for the proof as an artifact you can inspect yourself: the failing test and then the passing one, a before-and-after video, the trace, the screenshot. If the fix already merged, ask for the same check again on main. An artifact beats a plausible explanation, because you can challenge it without replaying the whole run.
-
-For a small diff you don't fully trust, [`/blast-radius`](../../skills/blast-radius/SKILL.md) finds what it could break elsewhere. It finds the one fact that makes the change safe and proves that fact by running code, not by arguing for it.
-
-## Vet a measured number with `/benchmark-checklist`
-
-A before-and-after number is the easiest evidence to get wrong by accident. A warm cache, a debug build on one side, or work that never ran inside the timed region can each produce a convincing speedup. Before you report or act on a number, type:
+把什么算完成写在第一条提示词里，用什么措辞合适都行：
 
 ```text
-/benchmark-checklist vet the export speedup before it goes in the pr
+/poteto-mode 给这个命令加 json 输出。文本输出保持逐字节一致，json 能解析，两者都在示例项目上运行。给我看证据。
 ```
 
-[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) asks seven questions and wants evidence from a run for each:
+现在智能体有三项可以运行的检查，而不是一种要去满足的心情。当回复回来时，它应当带着确切的命令和输出。如果某项检查无法运行，好的回复会说“无定论”。没有证据却信心十足的回复是一个危险信号。
 
-1. What limits the number, and why isn't it double?
-2. Did every side run tuned the way production runs?
-3. Does the result break a physical limit, like disk bandwidth or core count?
-4. Did anything error or return wrong output?
-5. Does it reproduce over alternating runs, with a median and a range?
-6. Does it matter end to end, on the path a user waits on?
-7. Did the work actually happen inside the timed region?
+让检查与改动相匹配：
 
-The verdict comes back as faster, slower, no measurable difference, or inconclusive, with the run count, range, and limiter. It says inconclusive when it can't name the limiter or a side ran untuned. `/poteto-mode` already runs the checklist inside the Perf issue and Hillclimb playbooks, so you type it yourself when you measured something outside them, or when someone else's number looks too good. It's the working form of the [Explain the Number principle](../../skills/principle-explain-the-number/SKILL.md).
+- CLI 改动运行真实的命令。
+- UI 改动在运行中的应用里走一遍被改动的流程。当它必须与参照图逐像素一致时，[视觉一致性操作手册](../../skills/poteto-mode/playbooks/visual-parity.md)会把截图与冻结的基线做差异比较，而不是靠肉眼判断。
+- 解析器或迁移重放一份保存下来的输入。
+- 性能改动比较前后的 profile。
+- 存储改动回读写入的值。
 
-## Create a project verification skill
+要求把证明作为你能亲自检查的产物提供：先是失败的测试，然后是通过的测试，前后对比视频、追踪数据、截图。如果修复已经合并，就在 main 上再要求同样的检查。看得见的产物胜过看似合理的解释，因为你可以质疑它，而不必重放整个运行过程。
 
-The UI bullet above hides a real requirement. The agent needs a scripted way to drive your app. If your project has one, great. If not, run:
+对于一份你不完全信任的小差异，[`/blast-radius`](../../skills/blast-radius/SKILL.md) 会找出它可能在别处破坏什么。它会找到让这次改动安全的那一个事实，并通过运行代码来证明这个事实，而不是靠辩论。
+
+## 用 `/benchmark-checklist` 核验实测数字
+
+前后对比的数字是最容易不小心搞错的证据。一边是热缓存、一边是调试构建，或者计时区间里根本没有真正执行工作，都可能制造出令人信服的加速。在你报告或依据某个数字行动之前，输入：
+
+```text
+/benchmark-checklist 在它写进 pr 之前核验导出加速的数据
+```
+
+[`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) 会问七个问题，并要求每个问题都有一次运行带来的证据：
+
+1. 是什么限制了这个数字，为什么它不是两倍？
+2. 每一侧是否都按生产环境的调优方式运行？
+3. 结果是否突破了某个物理极限，比如磁盘带宽或核心数？
+4. 是否有任何操作报错或返回了错误输出？
+5. 在交替运行中能否复现，有中位数和范围吗？
+6. 它在端到端上重要吗，在用户会等待的路径上重要吗？
+7. 工作真的发生在计时区间之内吗？
+
+结论会以“更快”“更慢”“没有可测量的差异”或“无定论”返回，并附上运行次数、范围和限制因素。如果它无法指出限制因素，或者某一侧没有调优就运行了，它会说无定论。`/poteto-mode` 已经在性能问题操作手册和爬山操作手册内部运行这份清单，所以当你在这两个操作手册之外做了测量，或者别人的数字看起来好得不真实时，才需要自己输入它。它是 [Explain the Number 原则](../../skills/principle-explain-the-number/SKILL.md)的工作形态。
+
+## 创建项目验证技能
+
+上面关于 UI 的那一条藏着一个真实的需求：智能体需要一种脚本化的方式来驱动你的应用。如果你的项目已经有，那很好。如果没有，运行：
 
 ```text
 /create-verification-skill
 ```
 
-[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) interviews the repository, not you. It works out what a user touches, how the app launches locally, what can drive it (an existing harness first, otherwise browser and CDP, a PTY, or plain HTTP), what evidence proves behavior, and whether two instances can run side by side. It asks you only what the code can't answer.
+[`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 访谈的是仓库，而不是你。它会弄清楚：用户会触碰什么、应用如何在本地启动、什么可以驱动它（先找已有的 harness；否则用浏览器和 CDP、PTY 或纯 HTTP）、什么证据能证明行为，以及两个实例能否并排运行。它只问你代码回答不了的问题。
 
-It writes `.cursor/skills/verify-<app>/`, agent-facing instructions with exact Launch, Doctor, Drive, Evidence, and Cleanup sections, a Helpers section for any script it ships, plus a feature map under `features/` that indexes what the app does and what result proves each feature works. The skill ships a [worked feature-map example](../../skills/create-verification-skill/references/feature-map-example/) with a README index and one file per feature using the four required H2s. Before handing it over, the generator proves the skill once end to end: launch, doctor check, drive one feature, capture evidence, clean up, then confirm the evidence survived the cleanup. If that proof fails, don't use the output.
+它会写入 `.cursor/skills/verify-<app>/`，即面向智能体的说明，包含确切的 Launch、Doctor、Drive、Evidence 和 Cleanup 小节；一个 Helpers 小节，用于说明它附带的任何脚本；以及 `features/` 下的功能地图，索引应用做什么，以及什么结果能证明每项功能可用。该技能附带一个[完整的 feature-map 示例](../../skills/create-verification-skill/references/feature-map-example/)，包含 README 索引，以及每个功能一个文件，使用四个必需的 H2 标题。在交付之前，生成器会端到端地证明该技能一次：启动、执行 doctor 检查、驱动一个功能、捕获证据、清理，然后确认证据在清理之后仍然保留。如果这项证明失败，就不要使用输出。
 
-From then on, "verify it in the app" is a step any agent can execute, in this repo, with no setup conversation. Name it in the prompt when you want the proof in a specific form:
+从那时起，“在应用里验证它”就是任何智能体都能在这个仓库中执行的步骤，不需要再做配置对话。想以特定形式拿到证明时，就在提示词里点名它：
 
 ```text
-/poteto-mode build the bulk-archive action. use /verify-<app> to verify your changes and show me a video and screenshots as proof.
+/poteto-mode 构建批量归档操作。用 /verify-<app> 验证你的改动，并给我看视频和截图作为证明。
 ```
 
 ```text
-/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.
+/poteto-mode 用 /verify-<app> 复现这个问题。如果它在 main 上能复现，就修复它并给我看视频作为证明。
 ```
 
-Once the verify skill works, a [`/swarm`](../../skills/swarm/SKILL.md) can split a full pass by feature-map entry and aggregate the results. A swarm of verifiers also confirms a perf win over a big enough sample, or fuzzes the app for regressions before a PR ships.
+一旦 verify 技能可用，[`/swarm`](../../skills/swarm/SKILL.md) 就能按 feature-map 条目拆分一整轮验证并汇总结果。一组验证员也能在足够大的样本上确认性能提升，或者在 PR 交付前对应用做模糊测试以发现回归。
 
-Treat the verification skill as infrastructure, not a one-off. Commit it, so every person and every agent on the team drives the app the same way. Then [build the lever](../../skills/principle-build-the-lever/SKILL.md). When agents keep writing throwaway scripts to click through the app, ask for a small control CLI that the skill calls instead. Agents spend fewer tokens, and every run becomes repeatable. A CLI that agents use well has these traits:
+把验证技能当作基础设施，而不是一次性用品。提交它，让团队里的每个人和每个智能体都用同样的方式驱动应用。然后[打造杠杆](../../skills/principle-build-the-lever/SKILL.md)。当智能体不断编写一次性脚本来点击应用时，就要求一个小的控制 CLI，让技能调用它而不是零散脚本。智能体消耗更少的 token，每次运行也变得可重复。智能体用得好的 CLI 具备这些特征：
 
-- A few composable commands, each doing real work, rather than many thin ones.
-- A `--dry-run` option on anything destructive.
-- Subcommands that reveal features gradually instead of all at once.
-- Error messages that say what to do instead.
-- Rich `--help` text.
-- Machine-readable output, such as JSON.
+- 少量可组合的命令，每条都做真实的工作，而不是许多单薄的命令。
+- 任何破坏性操作都有 `--dry-run` 选项。
+- 子命令逐步揭示功能，而不是一次全部暴露。
+- 错误信息说明应该怎么做。
+- 丰富的 `--help` 文本。
+- 机器可读的输出，例如 JSON。
 
-While you're there, make the dev setup repeatable too: seeded data, test users, and one command that brings the environment up the same way every time.
+顺便把开发环境搭建也做成可重复的：预置数据、测试用户，以及一条命令，每次都以同样的方式拉起环境。
 
-## Keep the verification skill honest
+## 让验证技能保持诚实
 
-Apps change, and feature maps go out of date. Run this at least once a day, ideally from a scheduled automation so nobody has to remember:
+应用会变，功能地图也会过时。至少每天运行一次，最好由计划自动化来运行，这样没人需要记住：
 
 ```text
 /maintain-verification-skill
 ```
 
-[`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) audits the generated skill: one read-only source reader per feature in parallel, then one live pass that drives every mapped feature. It ends in exactly one of three outcomes. `clean` means full coverage and nothing to ship. `changed` means one PR of proven corrections, confined to the verification skill's own directory. `blocked` names the blocker. It never edits product code. If the live pass catches a product regression, it reports the regression instead of hiding it with a doc edit.
+[`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md) 会审计生成的技能：先是每个功能一个只读的源码阅读者并行工作，然后是一轮实时检查，驱动每个已映射的功能。它只会以三种结果之一结束。`clean` 表示覆盖完整、没有需要提交的东西。`changed` 表示一个只包含经验证修正的 PR，且仅限于验证技能自己的目录。`blocked` 会点明阻塞原因。它从不修改产品代码。如果实时检查发现了产品回归，它会报告该回归，而不是用文档修改来掩盖。
 
-## Prove a property with a formal verification skill
+## 用形式化验证技能证明一条性质
 
-A verification skill proves the paths you drive. Some bugs live on paths nobody drives: two retries that overlap, a lock that expires mid-write, a state change that arrives out of order. Tests rarely reach those cases. For code where such a bug is costly, run:
+验证技能证明的是你驱动的路径。有些缺陷存在于没有人驱动的路径上：两次重试重叠、锁在写入中途过期、状态变更乱序到达。测试很少触及这些情况。对于这类缺陷代价高昂的代码，运行：
 
 ```text
 /create-formal-verification-skill
 ```
 
-[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) picks the target from the code: a promise the code makes, where a break harms users and tests rarely reach the case that breaks it. It picks the strongest target, not the easiest to verify. Name an area or a bug to start there instead:
+[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) 会从代码中挑选目标：代码作出的某个承诺，一旦被破坏会伤害用户，而测试很少触及出错的情况。它会选择最强的目标，而不是最容易验证的目标。你也可以点名一个领域或一个缺陷，从那里开始：
 
 ```text
-/create-formal-verification-skill the job lease and retry logic. a job must never run twice at once.
+/create-formal-verification-skill 任务租约与重试逻辑。一个任务绝不能同时运行两次。
 ```
 
-The question picks the tool. Whether events can happen in a bad order suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code behaves for every input suits a verifier that runs on the code. If no verifier runs on your language, the agent says so and tests the real code with generated inputs, not a hand-written model of the function. A property that must hold at every size can need a proof. The agent tells you which tool it chose and why.
+问题决定工具。事件是否可能以错误的顺序发生，适合用针对设计的小模型运行的模型检查器，而 TLA+ 是任何语言下做这件事的默认选择。代码是否对每个输入都表现正确，适合用直接运行在代码上的验证器。如果没有验证器能运行在你的语言上，智能体就会说明这一点，并用生成的输入测试真实代码，而不是手写一个函数的模型。必须在任意规模下都成立的性质，可能需要一个证明。智能体会告诉你它选了哪个工具以及为什么。
 
-It verifies one property and shows that property failing on a broken variant of the code, because a check you've never seen fail proves nothing. When the current code already breaks the property, you get the counterexample as a short sequence of steps in your code's terms. The property stays as stated, so the finding stays a finding. Product code doesn't change unless you ask.
+它会验证一条性质，并展示该性质在代码的破损变体上失败，因为你从未见过失败的检查什么也证明不了。当当前代码已经违反该性质时，你会得到以你代码中的术语表示的简短步骤序列作为反例。性质保持原样陈述，因此发现仍然是发现。除非你要求，产品代码不会改变。
 
-It writes a project-local skill that tells the next agent whether a change touches the verified code, how to run the check with one command, and how to tell a real bug from a modeling error. Before handing it over, the generator follows that skill once on a scratch change that breaks the property, and the check must catch it. The handoff says what was verified, with which tool and bounds, what the check found, and what it doesn't cover. A pass covers the model or the bound, not the whole system.
+它会写入一个项目本地技能，告诉下一个智能体：这次改动是否触及被验证的代码、如何用一条命令运行检查，以及如何区分真实缺陷与建模错误。在交付之前，生成器会按照该技能，对一个会破坏该性质的临时改动执行一次，且检查必须抓住它。交接时会说明验证了什么、用了哪个工具和哪些边界、检查发现了什么，以及它不覆盖什么。一次通过覆盖的是模型或边界，而不是整个系统。
 
-The skill also records which code each check covers and the commit where the check last matched it. Merges and refactors that skip the skill can leave the check passing on a description of code that's gone. After them, run [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md). It updates the verification from the code, reruns it, shows that each updated check can still fail, and tells you whether each failure is drift in the verification or a bug in the code.
+该技能还会记录每个检查覆盖哪些代码，以及检查最后一次与代码匹配时的提交。跳过该技能的合并和重构，可能让检查继续在一个已经消失的代码描述上通过。在它们之后，运行 [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md)。它会根据代码更新验证，重新运行，展示每个更新后的检查仍然可以失败，并告诉你每个失败是验证本身的漂移，还是代码中的缺陷。
 
-## Show the behavior as a statechart
+## 用状态图展示行为
 
-A counterexample in model terms convinces you. The PM or designer who owns the behavior needs to see it in their terms. Run:
+用模型术语给出的反例能说服你，但负责该行为的 PM 或设计师需要从他们的视角看到它。运行：
 
 ```text
-/statechart what the user sees when they edit a note offline
+/statechart 用户离线编辑便签时看到什么
 ```
 
-[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug. It also compiles a Lean 4 proof into a lemma dependency flowchart and proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
+[`/statechart`](../../skills/statechart/SKILL.md) 会绘制一张用户所见内容的 Mermaid 状态图，它由 TLA+ 模型生成，因此图与被检查的模型不会彼此漂移。读者的规则（“离线时绝不会看到 Synced”）会变成不变式。图表会标出违反规则的每个状态，报告则用读者的语言给出到达它的最短路径。在交付之前，智能体会在真实代码中复现每条缺陷路径，避免建模错误作为缺陷到达读者面前。它还会把 Lean 4 证明编译成引理依赖流程图和证明树，标出未证明的缺口、失败的步骤、原生代码和自定义公理。
 
-## Open the PR
+## 创建 PR
 
 ```text
-/poteto-mode open the pr. small ordered commits, evidence in the description.
+/poteto-mode 创建 pr。按顺序做小的提交，在描述里附上证据。
 ```
 
-The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Stacked follow-ups beat a growing branch.
+[创建 PR 操作手册](../../skills/poteto-mode/playbooks/opening-a-pr.md)从工作树出发，把工作变基成小的、可落地的提交，清理差异，写一份一分钟简报作为正文，并以就绪状态创建 PR。堆叠的后续 PR 胜过一条不断变长的分支。
 
-## Drive the PR to merge-ready with Babysit
+## 用 Babysit 把 PR 推进到可合并状态
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/poteto-mode/playbooks/babysit.md):
+一个已创建的 PR 会立刻开始积累阻塞：检查失败、评审者评论、主干前进。把这些杂务交给 [Babysit 操作手册](../../skills/poteto-mode/playbooks/babysit.md)：
 
 ```text
-/poteto-mode babysit this pr. get it green.
+/poteto-mode 看护这个 pr。让它变绿。
 ```
 
-Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and Babysit answers without starting the loop:
+Babysit 会监视 PR，在可用时使用内置监视器或 Origin CLI，并按顺序处理阻塞：先是冲突，然后是评审讨论串，最后是 CI。它从不做变基或强制推送。冲突或过期的基础分支会连同需要变基的分支一起回到你这里。评论分诊是带着怀疑的，因为人和机器人都会在同一个列表里提交真实的发现和噪声。真实的问题会得到修复，噪声则会被驳回，并把反驳贴在讨论串上。当你只想要状态时，问得更小，Babysit 会直接回答而不启动循环：
 
 ```text
-/poteto-mode check on pr 123. anything outstanding?
+/poteto-mode 看看 pr 123 怎么样了。有什么还没处理完的吗？
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision.
+Babysit 停在可合并状态。即使一切顺利变绿，它也从不合并，因为合并是另一个决策。
 
-## Land the stack with Shipping
+## 用 Shipping 落地整个 PR 栈
 
-Green is not the same as safe. When you're ready to land, say so:
+全绿不等于安全。当你准备落地时，明确说出来：
 
 ```text
-/poteto-mode land the stack.
+/poteto-mode 落地整个栈。
 ```
 
-The [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) verifies each PR independently before it arms anything. One fresh agent per PR proves the behavior live, and the agent that judges a change is never the one that wrote it. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time through GitHub by default or Origin when its CLI is available, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
+[Shipping 操作手册](../../skills/poteto-mode/playbooks/shipping.md)会在启用任何东西之前独立验证每个 PR。每个 PR 由一个全新的智能体在实时环境中证明其行为，而评判改动的智能体绝不是写它的那一个。然后 Shipping 只从底部开始落地连续且已经验证的那一段，默认通过 GitHub 一次落地一个 PR，在 Origin CLI 可用时通过 Origin，并报告第一个破坏链条的 PR。一个已经验证的 PR 如果坐在未验证的 PR 上方，就会等待，因为合并它会把缺口拉到下面。
 
-Next: [Run work while you sleep](./07-overnight.md).
+下一页：[在你睡觉时继续干活](./07-overnight.md)。

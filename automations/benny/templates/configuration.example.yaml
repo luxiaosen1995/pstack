@@ -35,7 +35,7 @@ tracker:
     intake: "intake-label-placeholder"
     needs_repro: "needs-repro-label-placeholder"
   status: "intake-status-placeholder"
-  source_link_title: "Slack report"
+  source_link_title: "Slack 报告"
   require_compensation_action: true
 
 routing:

@@ -1,25 +1,25 @@
-### Eval
+### 评估（Eval）
 
-**You own the experiment design. Plan, blind, run, synthesize.** Scale the design to the change: skip full evals for mechanical fixes, and use only the controls that can change the merge decision.
+**你负责实验设计。计划、盲化、运行、综合。** 让设计的规模与改动相称：机械性修复跳过完整评估，只用那些能改变合并决定的对照。
 
-**Non-negotiables for blinding:**
+**盲化的不可妥协规则：**
 
-- No `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, or `arena` in any directory, file, or prompt the candidate sees.
-- The candidate prompt looks like an organic user request. State the goal, not the meta.
-- No chain-eliciting cues. Don't ask the candidate to list which skills, principles, or files they applied. Ask for design notes generally and grade chain-following from code shape, not self-report.
-- Sanitize directory and slug names. Use project-shaped names a user might pick.
-- Don't tell the candidate other candidates exist.
-- The judge can know it's judging but sees outputs by sanitized label only, never by model name.
-- Comparing two variants: one judge scores both sets in a single pass on one scale, blind to which set each output came from. For pairwise judging, swap A/B order across two passes (count order flips as ties) to cancel position bias, and check whether winners are simply longer (verbosity bias).
+- 候选者能看到的任何目录、文件或提示词里，都不得出现 `eval`、`test`、`judge`、`experiment`、`rubric`、`score`、`compare`、`benchmark`、`candidate` 或 `arena`。
+- 给候选者的提示词要像一条自然的用户请求。陈述目标，不暴露元信息。
+- 不要有诱导推理链的线索。不要让候选者列出它应用了哪些技能、原则或文件。只泛泛地要设计说明，从代码形态而非自述来给遵循链条的程度打分。
+- 净化目录名和 slug 名。用用户可能选的项目风格的名称。
+- 不要告诉候选者存在其他候选者。
+- 裁判可以知道自己在评审，但只能通过净化后的标签看输出，绝不看模型名。
+- 比较两个变体时：一名裁判在一轮里用同一把尺子给两组输出打分，且不知道每份输出来自哪一组。两两比较时，在两轮里交换 A/B 顺序（顺序翻转记为平局）以抵消位置偏差，并检查胜者是否只是更长（冗长偏差）。
 
-**Steps:**
+**步骤：**
 
-1. **Frame and preregister.** Freeze the variants, tasks, grading checks, exclusion rule, and promote threshold before running. Pair the variant against an unmodified control arm on identical `(task, model)` cells. Add a negative-control task when the edit could over-trigger or bloat unrelated work. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Define deterministic behavioral checks first; write a 3-6 criterion rubric only for subjective dimensions a judge must score, and hold both back from candidates.
-2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
-3. **Author organic prompts.** Use what a user would type. No leakage of what's being measured. Pilot baseline once to rule out ceiling or floor effects before scaling up.
-4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir with the same prompt per `(task, model)` cell. Run `k >= 2` independent trials per cell when stochastic variance could flip the verdict (report spread or `pass^k`, and call gaps inside noise inconclusive). Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
-5. **Grade deterministically first, then spawn one blinded judge** from a vendor other than yours, per the **arena** skill's Phase C (skip the judge when deterministic checks decide the outcome). Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
-6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript in the active workspace's session directory (in Cursor, the `agent-transcripts/` directory the system prompt names. Other harnesses: see **Harness** in SKILL.md). Do not glob across every project's directory. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
+1. **划定并预注册。** 运行前冻结变体、任务、评分检查、排除规则和晋升阈值。在完全相同的 `(task, model)` 单元上，把变体与未修改的对照组配对。当改动可能过度触发或膨胀无关工作时，加一个负对照任务。对于多部分改动，做消融（最小子集或留一法），让死条款不能搭便车。先定义确定性的行为检查；只对裁判必须打分的主观维度写 3–6 条标准的评分表，并把两者都向候选者保密。
+2. **搭建净化环境。** 每个候选者一个工作目录，放好变体。种入自然任务会有的上下文：项目骨架、候选者自然会读的技能。
+3. **撰写自然的提示词。** 用用户会打的字。不泄露正在测量的内容。在扩大规模前，先对基线试跑一次，排除天花板或地板效应。
+4. **按 **arena** 技能的 Phase B，在不同模型上派生 N 个并行候选者。** 每个候选者在自己净化的目录里工作，同一 `(task, model)` 单元用同一份提示词。当随机方差可能翻转结论时，每个单元跑 `k >= 2` 次独立试验（报告离散度或 `pass^k`，噪声范围内的差距称为无定论）。按“子代理”一节为每个子代理的工作挑选推理档位。只做派发、轮询或打包结果的代理，跑在 `claude-opus-5-5-medium-fast` 上。
+5. **先做确定性评分，再按 **arena** 技能的 Phase C 从非你本人的厂商派生一名盲化裁判**（确定性检查已经决定结果时跳过裁判）。裁判只通过净化后的标签和主观评分表看输出，绝不看模型名。
+6. **从对话记录而非自述来验证操作依从性和零污染。** 读每个候选者在当前活动工作区会话目录里的本地对话记录（Cursor 里是系统提示词指名的 `agent-transcripts/` 目录。其他外壳：参见 SKILL.md 的 **外壳（Harness）** 一节）。不要跨每个项目的目录做 glob。那会越过工作区边界，读到无关项目的私人对话。确认实验组打开了变体，对照组从未读过兄弟变体、git 历史或其他运行。根据真正读过的文件加上输出形态来评遵循链条的程度，绝不自述。出现退出者或不依从时，先报告覆盖所有已分配运行的意向治疗（intention-to-treat）汇总，再看符合方案（per-protocol）的切片。
+7. **亲自从头到尾读每一条候选输出。** 与裁判的裁决比较。不一致意味着某个模型有偏差，或评分表有歧义。当输出质量体现为需要人读的文字或判断时，附上盲化的基线对变体配对，让操作者能直接判断质量。然后综合。
 
-**Reply:** variant under test, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), your synthesis, and a recommendation for whether to promote, trim, or reject the variant.
+**回复：** 受测变体、检查与评分表、每个候选者的备注、裁判裁决（如果运行了）、盲化配对（文字或判断重要时）、你的综合，以及关于晋升、裁剪还是拒绝该变体的建议。

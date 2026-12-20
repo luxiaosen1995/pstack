@@ -1,205 +1,205 @@
-# Feature-map example
+# 功能地图示例
 
-Map every user-facing feature Benny may reproduce. Read the relevant section before driving the app. Keep this map at the user point of view. Discover internals and current code paths at runtime instead of freezing them here.
+为 Benny 可能复现的每个面向用户的功能建立地图。在驱动应用之前阅读相关小节。让这份地图保持用户视角。在运行时发现内部实现和当前代码路径，而不是把它们固化在这里。
 
-Copy this file outside `.cursor/automations/benny/`, for example to `.cursor/benny/feature-map.md`, and set `control.feature_map_path` to the copy. Pack refreshes must not overwrite it.
+把本文件复制到 `.cursor/automations/benny/` 之外，例如 `.cursor/benny/feature-map.md`，并把 `control.feature_map_path` 设为该副本。刷新包时不得覆盖它。
 
-## Per-feature template
+## 每个功能的模板
 
-### `<feature name>`
+### `<功能名称>`
 
-`<one-line user-visible purpose>`
+`<一句话说明用户可见的用途>`
 
-#### How a user gets there
+#### 用户如何到达
 
-- Click path: `<screen> -> <menu, tab, or panel> -> <control>`
-- Keyboard shortcut: `<shortcut or none>`
+- 点击路径：`<界面> -> <菜单、标签页或面板> -> <控件>`
+- 键盘快捷键：`<快捷键，或 none>`
 
-#### How the control adapter drives it
+#### 控制适配器如何驱动它
 
-- `<adapter action>` with `<inputs>` should `<visible result>`.
-- Reset: `<how the adapter returns to a fresh state>`.
+- 带 `<输入>` 的 `<适配器动作>` 应当产生 `<可见结果>`。
+- 重置：`<适配器如何回到全新的状态>`。
 
-#### Stable selectors
+#### 稳定的选择器
 
-- `<role and accessible name>`
-- `<ARIA relationship>`
-- `<data-component or purpose-named data attribute>`
+- `<角色和可访问名称>`
+- `<ARIA 关系>`
+- `<data-component 或按用途命名的 data 属性>`
 
-Never use generated CSS or StyleX classes, dynamic hashes, child indexes, or brittle DOM position.
+绝不使用生成的 CSS 或 StyleX 类名、动态哈希、子节点索引或脆弱的 DOM 位置。
 
-#### States to exercise
+#### 要操作的状态
 
-- Default, hover, focus-visible, active, disabled
-- Loading, empty, error
-- Selected, open, expanded
-- `<relevant feature-specific variants>`
+- 默认（Default）、hover、focus-visible、active、disabled
+- 加载、空、错误
+- 选中、打开、展开
+- `<相关的功能特有变体>`
 
-Mark states that do not apply.
+标出不适用的状态。
 
-#### Preconditions and setup
+#### 前置条件和设置
 
-- Auth: `<account state>`
-- Data: `<fixture>`
-- Permissions: `<role>`
-- Flags: `<flag or none>`
-- Services: `<required availability>`
+- 认证：`<账户状态>`
+- 数据：`<fixture>`
+- 权限：`<角色>`
+- 标志：`<标志，或 none>`
+- 服务：`<所需的可用性>`
 
-#### Evidence and cross-check
+#### 证据与交叉核对
 
-- Screenshot: `<app identity, feature, and discriminating state>`
-- Video: `<entry path, interaction, and final state>`
-- Cross-check: `<read-only state or value that confirms the UI>`
+- 截图：`<应用身份、功能和有区分度的状态>`
+- 视频：`<进入路径、交互和最终状态>`
+- 交叉核对：`<确认 UI 的只读状态或值>`
 
-#### Gotchas
+#### 易错点
 
-- `<known dead end or wrong surface>`
-- `<safe environment translation>`
+- `<已知的死胡同或错误的界面>`
+- `<安全的环境转译>`
 
-## Fictional example
+## 虚构示例
 
-These features belong to a fictional task app. They are examples, not required Benny features.
+这些功能属于一个虚构的任务应用。它们是示例，不是 Benny 必需的功能。
 
-### Sign in
+### 登录
 
-Lets a user enter the task app.
+让用户进入任务应用。
 
-#### How a user gets there
+#### 用户如何到达
 
-- Open the app and choose `Sign in`. No shortcut.
+- 打开应用并选择 `Sign in`。没有快捷键。
 
-#### How the control adapter drives it
+#### 控制适配器如何驱动它
 
-- `open_app`, `click Sign in`, `fill credentials`, and `click Continue` should open the item list.
-- Reset by signing out and clearing the disposable session.
+- `open_app`、`click Sign in`、`fill credentials` 和 `click Continue` 应当打开条目列表。
+- 通过退出登录并清除一次性会话来重置。
 
-#### Stable selectors
+#### 稳定的选择器
 
-- Button `Sign in`, textboxes `Email` and `Password`, `data-component="sign-in-form"`
+- 按钮 `Sign in`，文本框 `Email` 和 `Password`，`data-component="sign-in-form"`
 
-#### States to exercise
+#### 要操作的状态
 
-- Default, focus-visible, submitting, disabled, loading, error
+- Default、focus-visible、submitting、disabled、loading、error
 
-#### Preconditions and setup
+#### 前置条件和设置
 
-- Disposable account and available authentication service
+- 一次性账户和可用的认证服务
 
-#### Evidence and cross-check
+#### 证据与交叉核对
 
-- Record landing page through item list. Check read-only session state.
+- 录制从落地页到条目列表的过程。检查只读的会话状态。
 
-#### Gotchas
+#### 易错点
 
-- A marketing page is the wrong surface. A missing auth service is a block.
+- 营销页面是错误的界面。缺失认证服务是阻塞。
 
-### Item list and detail
+### 条目列表与详情
 
-Lets a user browse items and open one.
+让用户浏览条目并打开其中一个。
 
-#### How a user gets there
+#### 用户如何到达
 
-- Open the `Items` tab, then choose a row.
+- 打开 `Items` 标签页，然后选择一行。
 
-#### How the control adapter drives it
+#### 控制适配器如何驱动它
 
-- `select_tab Items` and `click <fixture item>` should open its detail.
-- Reset by closing the detail and clearing selection.
+- `select_tab Items` 和 `click <fixture item>` 应当打开它的详情。
+- 通过关闭详情并清除选择来重置。
 
-#### Stable selectors
+#### 稳定的选择器
 
-- Tab and list named `Items`, fixture-named row, `data-component="item-detail"`
+- 名为 `Items` 的标签页和列表、以 fixture 命名的行、`data-component="item-detail"`
 
-#### States to exercise
+#### 要操作的状态
 
-- Loading, empty, error, selected, open, expanded
+- Loading、empty、error、selected、open、expanded
 
-#### Preconditions and setup
+#### 前置条件和设置
 
-- Named fixture items, read permission, available item service
+- 已命名的 fixture 条目、读取权限、可用的条目服务
 
-#### Evidence and cross-check
+#### 证据与交叉核对
 
-- Show selection and matching detail title. Check selected-item ID.
+- 展示选中的条目和匹配的详情标题。检查选中条目的 ID。
 
-#### Gotchas
+#### 易错点
 
-- Search results may look similar but use a different path.
+- 搜索结果的界面看起来可能相似，但走的是不同的路径。
 
-### Item editor
+### 条目编辑器
 
-Lets a user create or edit an item.
+让用户创建或编辑条目。
 
-#### How a user gets there
+#### 用户如何到达
 
-- Choose `Edit` from detail or `New item` from the list.
+- 从详情中选择 `Edit`，或从列表中选择 `New item`。
 
-#### How the control adapter drives it
+#### 控制适配器如何驱动它
 
-- `click Edit`, `fill <field>`, and `click Save` should update detail.
-- Reset by restoring the fixture.
+- `click Edit`、`fill <field>` 和 `click Save` 应当更新详情。
+- 通过恢复 fixture 来重置。
 
-#### Stable selectors
+#### 稳定的选择器
 
-- Buttons `Edit`, `New item`, `Save`, form `Item editor`, label-linked fields
+- 按钮 `Edit`、`New item`、`Save`，表单 `Item editor`，与标签关联的字段
 
-#### States to exercise
+#### 要操作的状态
 
-- Default, focus-visible, dirty, validating, disabled, saving, error, success
+- Default、focus-visible、dirty、validating、disabled、saving、error、success
 
-#### Preconditions and setup
+#### 前置条件和设置
 
-- Editable fixture, write permission, available save service
+- 可编辑的 fixture、写权限、可用的保存服务
 
-#### Evidence and cross-check
+#### 证据与交叉核对
 
-- Show field change through updated detail. Check the stored item value read-only.
+- 通过更新后的详情展示字段变化。以只读方式检查存储的条目值。
 
-#### Gotchas
+#### 易错点
 
-- Do not inject form state. A read-only detail field is not the editor.
+- 不要注入表单状态。只读的详情字段不是编辑器。
 
-### Settings
+### 设置
 
-Lets a user change personal preferences.
+让用户更改个人偏好。
 
-#### How a user gets there
+#### 用户如何到达
 
-- Open the profile menu, then choose `Settings`.
+- 打开个人资料菜单，然后选择 `Settings`。
 
-#### How the control adapter drives it
+#### 控制适配器如何驱动它
 
-- `open_menu Profile`, `click Settings`, and `toggle <preference>` should update the control.
-- Reset by restoring the starting preference.
+- `open_menu Profile`、`click Settings` 和 `toggle <preference>` 应当更新该控件。
+- 通过恢复起始偏好来重置。
 
-#### Stable selectors
+#### 稳定的选择器
 
-- Button `Profile`, menu item `Settings`, region `Settings`, purpose-named preference attribute
+- 按钮 `Profile`、菜单项 `Settings`、区域 `Settings`、按用途命名的偏好属性
 
-#### States to exercise
+#### 要操作的状态
 
-- Closed, open, selected, focus-visible, disabled, loading, error
+- Closed、open、selected、focus-visible、disabled、loading、error
 
-#### Preconditions and setup
+#### 前置条件和设置
 
-- Signed-in test account, known preferences, available preference service
+- 已登录的测试账户、已知的偏好、可用的偏好服务
 
-#### Evidence and cross-check
+#### 证据与交叉核对
 
-- Show the menu path and final control state. Check the preference value read-only.
+- 展示菜单路径和最终的控件状态。以只读方式检查偏好值。
 
-#### Gotchas
+#### 易错点
 
-- Operating-system settings are a different surface.
+- 操作系统设置是不同的界面。
 
-## Completeness checklist
+## 完整性清单
 
-- Every reproducible user-facing feature has a section.
-- Every section names a user path, adapter actions, and reset.
-- Selectors use roles, names, ARIA, stable component markers, or purpose-named attributes.
-- No selector uses generated classes or DOM position.
-- Relevant interaction, loading, empty, error, selected, and expanded states are covered.
-- Auth, fixtures, permissions, flags, and services are explicit.
-- Screenshot, video, and underlying cross-check requirements are explicit.
-- Wrong surfaces, dead ends, and safe environment translations are listed.
-- Implementation details remain runtime discoveries.
+- 每个可复现的面向用户功能都有一个小节。
+- 每个小节都点名用户路径、适配器动作和重置方式。
+- 选择器使用角色、名称、ARIA、稳定的组件标记或按用途命名的属性。
+- 没有选择器使用生成的类名或 DOM 位置。
+- 相关的交互、加载、空、错误、选中和展开状态都已覆盖。
+- 认证、fixture、权限、标志和服务都明确。
+- 截图、视频和底层交叉核对要求都明确。
+- 列出了错误的界面、死胡同和安全的环境转译。
+- 实现细节仍然是运行时发现的内容。

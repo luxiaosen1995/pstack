@@ -350,9 +350,9 @@ function compilerAnswers(r: Run, c: Case) {
   const lines = r.stdout.split("\n");
   const rules = new Map<string, Claim>();
   for (const [i, line] of lines.entries()) {
-    const broken = /^## (\S+) breaks$/.exec(line);
+    const broken = /^## (\S+) 被违反$/.exec(line);
     if (broken) {
-      const shortest = /^The shortest path has (\d+) steps?:$/.exec(lines[i + 1]);
+      const shortest = /^最短路径有 (\d+) 个步骤：$/.exec(lines[i + 1]);
       rules.set(
         broken[1],
         broken[1] === c.property
@@ -360,10 +360,10 @@ function compilerAnswers(r: Run, c: Case) {
           : { breaks: true, steps: Number(shortest?.[1]) },
       );
     }
-    if (line === "## Rules that hold")
+    if (line === "## 成立的规则")
       for (const name of lines[i + 1].split(", ")) rules.set(name, { breaks: false });
   }
-  const states = /^TLC reached (\d+) states/m.exec(r.stdout);
+  const states = /^TLC 到达了 (\d+) 个状态/m.exec(r.stdout);
   return { status: r.status, states: states ? Number(states[1]) : r.stderr, rules };
 }
 
@@ -386,7 +386,7 @@ async function answer(c: Case) {
     const refused =
       c.view !== undefined &&
       viewed.status === 2 &&
-      /^(The view's |The chart draws the step )/.test(viewed.stderr);
+      /^(视图|图表)/.test(viewed.stderr);
     const compiled = refused ? await compile([]) : viewed;
     assert.deepEqual(compilerAnswers(compiled, c), plain);
     return compiled.stdout;
@@ -448,7 +448,7 @@ for (const [what, c, says] of [
       invariants: ["NotString"],
       deadlock: true,
     },
-    ['The shortest path has 0 steps:\n0. "A"\n'],
+    ['最短路径有 0 个步骤：\n0. "A"\n'],
   ],
   [
     "a state that holds an interval reads, and equals the set that TLC builds for it",
@@ -534,7 +534,7 @@ for (const [what, c, says] of [
       invariants: ["Ok"],
       deadlock: true,
     },
-    ["## NoDeadlock breaks\nThe shortest path has 2 steps:"],
+    ["## NoDeadlock 被违反\n最短路径有 2 个步骤："],
   ],
   [
     "a spec that prints a line in the shape of a bad mark is not an error",
@@ -545,7 +545,7 @@ for (const [what, c, says] of [
       invariants: ["Ok"],
       deadlock: false,
     },
-    ["## Rules that hold\nOk\n"],
+    ["## 成立的规则\nOk\n"],
   ],
   [
     "a spec that prints a mark for a rule the config does not have is not an error",
@@ -556,7 +556,7 @@ for (const [what, c, says] of [
       invariants: ["Ok"],
       deadlock: false,
     },
-    ["## Rules that hold\nOk\n"],
+    ["## 成立的规则\nOk\n"],
   ],
 ] satisfies [string, Case, string[]][])
   test(`${what}, as plain TLC answers`, { skip }, async () => {

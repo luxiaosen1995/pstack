@@ -1,11 +1,11 @@
 # CounterStart
 
-TLC reached 3 states and 2 steps. The chart draws 4 states and 2 arrows.
-1 state outside the constraints ends a rule's path, and the chart includes it. TLC checks the rules in a state outside the constraints, but it does not explore past it.
+TLC 到达了 3 个状态和 2 个步骤。图表绘制了 4 个状态和 2 条箭头。
+有 1 个约束之外的状态结束了一条规则的路径，图表也包含它。TLC 会在约束之外的状态中检查规则，但不会继续探索该状态之后的状态。
 
-## TypeOK breaks
-The shortest path has 0 steps:
+## TypeOK 被违反
+最短路径有 0 个步骤：
 0. 7
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

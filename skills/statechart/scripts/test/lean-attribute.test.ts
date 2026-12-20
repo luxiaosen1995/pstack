@@ -279,7 +279,7 @@ test("checkTree rejects gone reachable goals and multi-parent goals", () => {
           notes: [],
         },
       }),
-    /is gone/,
+    /已消失/,
   );
 
   const scriptMulti: Script = {
@@ -305,7 +305,7 @@ test("checkTree rejects gone reachable goals and multi-parent goals", () => {
           notes: [],
         },
       }),
-    /multiple parents/,
+    /有多个父目标/,
   );
 });
 

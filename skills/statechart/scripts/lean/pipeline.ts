@@ -108,11 +108,11 @@ export function compileLean(facts: Facts, options: LeanCompileOptions = {}): Com
 
   const reasons: string[] = [];
   if (trust.paths.length > 0) {
-    reasons.push(`${trust.paths.length} unproven ${trust.paths.length === 1 ? "path" : "paths"}`);
+    reasons.push(`${trust.paths.length} 条未证明路径`);
   }
-  if (hasOpenGoals) reasons.push("open goals");
-  if (hasErrors) reasons.push("failing steps");
-  if (hasProofFindings && reasons.length === 0) reasons.push("unproven proof steps");
+  if (hasOpenGoals) reasons.push("未关闭的目标");
+  if (hasErrors) reasons.push("失败的步骤");
+  if (hasProofFindings && reasons.length === 0) reasons.push("未证明的证明步骤");
 
   const verdict: Verdict = {
     clean: !targetHasDoubt && !hasErrors && !hasOpenGoals && !hasProofFindings,

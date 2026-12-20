@@ -8,24 +8,23 @@ import { killGroup } from "./kill.ts";
 import { shortName } from "./lean/ir.ts";
 import { messageOf } from "./run.ts";
 
-const USAGE = `Usage: statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
+const USAGE = `用法：statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
        statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
 
-Checks SPEC.tla with TLC and draws its state graph as Mermaid, or elaborates FILE.lean and
-compiles THEOREM's lemma dependency graph and proof tree to Mermaid flowcharts.
-  --config FILE  TLC config (TLA+ only). Default: SPEC.cfg beside the spec.
-  --view FILE    A module supplying plain-English labels, titles, and grouping.
-                 TLA+ exports: state(vars), step(action, from, to), group(vars), colors, title.
-                 state() returns a string for a flat chart, an array for parent states, or an
-                 object for regions. colors gives each group blue, orange, purple, yellow,
-                 teal, tan, or pink.
-                 Lean exports: title, lemma(info), group(info), branch(info), caseLabel(tag, info).
-  --tactics      Show raw Lean tactic lines inside proof-tree boxes (Lean only).
-  --out DIR      Output folder (must be new or empty).
-                 TLA+ default: SPEC-chart. Lean default: <short-theorem>-proof beside FILE.lean.
-Exit code: 0 when every rule holds or the proof is clean, 1 when a rule breaks or the proof has
-an audit finding (sorry, error, open goal, native computation, or non-standard axiom), 2 on
-tool/check error, 130 or 143 on SIGINT or SIGTERM. Only exits 0 and 1 write output.`;
+用 TLC 检查 SPEC.tla 并把状态图绘制为 Mermaid，或者展开 FILE.lean 并把 THEOREM 的
+引理依赖图和证明树编译为 Mermaid 流程图。
+  --config FILE  TLC 配置（仅限 TLA+）。默认：规范旁边的 SPEC.cfg。
+  --view FILE    提供可读标签、标题和分组的模块。
+                 TLA+ 导出：state(vars)、step(action, from, to)、group(vars)、colors、title。
+                 state() 对平面图返回字符串，对父状态返回数组，或对区域返回对象。
+                 colors 为每个分组指定 blue、orange、purple、yellow、teal、tan 或 pink。
+                 Lean 导出：title、lemma(info)、group(info)、branch(info)、caseLabel(tag, info)。
+  --tactics      在证明树方框中显示原始 Lean 策略行（仅限 Lean）。
+  --out DIR      输出文件夹（必须是新文件夹或空文件夹）。
+                 TLA+ 默认：SPEC-chart。Lean 默认：FILE.lean 旁边的 <short-theorem>-proof。
+退出码：每条规则都成立或证明通过时为 0；规则被违反或证明存在审计发现（sorry、错误、
+未关闭目标、原生计算或非标准公理）时为 1；工具或检查出错时为 2；收到 SIGINT 或 SIGTERM
+时为 130 或 143。只有退出码为 0 和 1 时才写出输出。`;
 
 let stop: NodeJS.Signals | undefined;
 const stopped = new Promise<void>((resolve) => {
@@ -70,8 +69,8 @@ try {
   const first = args.positionals[0];
   const isLean = first !== undefined && first.endsWith(".lean");
   if (isLean) {
-    if (flags.config !== undefined) throw new Error("--config applies only to TLA+ specs.");
-    if (args.positionals.length !== 2) throw new Error("Give FILE.lean and THEOREM.");
+    if (flags.config !== undefined) throw new Error("--config 仅适用于 TLA+ 规范。");
+    if (args.positionals.length !== 2) throw new Error("请给出 FILE.lean 和 THEOREM。");
     const [leanFile, theorem] = args.positionals;
     const out =
       flags.out ??
@@ -85,8 +84,8 @@ try {
       out,
     };
   } else {
-    if (flags.tactics === true) throw new Error("--tactics applies only to Lean files.");
-    if (args.positionals.length !== 1) throw new Error("Give one SPEC.tla.");
+    if (flags.tactics === true) throw new Error("--tactics 仅适用于 Lean 文件。");
+    if (args.positionals.length !== 1) throw new Error("请给出一个 SPEC.tla。");
     const [specFile] = args.positionals;
     const configFile = flags.config ?? specFile.replace(/\.tla$/, ".cfg");
     const out = flags.out ?? specFile.replace(/\.tla$/, "-chart");
@@ -102,15 +101,15 @@ const codeOf = (error: unknown) =>
 
 try {
   if (command.mode === "tla" && !fs.existsSync(command.configFile))
-    throw new Error(`Cannot find the TLC config ${command.configFile}. Pass --config FILE.`);
+    throw new Error(`找不到 TLC 配置 ${command.configFile}。请用 --config FILE 指定。`);
   if (
     command.mode === "lean" &&
     !process.env.STATECHART_LEAN_REPLAY &&
     !fs.existsSync(command.leanFile)
   )
-    throw new Error(`Cannot find Lean file ${command.leanFile}.`);
+    throw new Error(`找不到 Lean 文件 ${command.leanFile}。`);
   if (command.mode === "lean" && command.viewFile && !fs.existsSync(command.viewFile))
-    throw new Error(`Cannot find the view file ${command.viewFile}.`);
+    throw new Error(`找不到视图文件 ${command.viewFile}。`);
 
   const { out } = command;
   let entries: string[] = [];
@@ -121,19 +120,19 @@ try {
   } catch (error) {
     if (codeOf(error) !== "ENOENT")
       throw new Error(
-        `${out} cannot be the output folder. ${messageOf(error)}. Pass --out with a new folder.`,
+        `${out} 不能作为输出文件夹。${messageOf(error)}。请用 --out 指定一个新文件夹。`,
         { cause: error },
       );
     if (fs.lstatSync(out, { throwIfNoEntry: false }))
       throw new Error(
-        `${out} cannot be the output folder. It is a broken link. Pass --out with a new folder.`,
+        `${out} 不能作为输出文件夹。它是一个失效的链接。请用 --out 指定一个新文件夹。`,
         { cause: error },
       );
     dest = path.resolve(out);
   }
   if (entries.length)
     throw new Error(
-      `${out} is not empty. It has ${entries.sort()[0]}. The command writes only to a new or empty folder. Pass --out with a new folder.`,
+      `${out} 不是空文件夹。它里面有 ${entries.sort()[0]}。本命令只写入新文件夹或空文件夹。请用 --out 指定一个新文件夹。`,
     );
 
   let base = path.dirname(dest);
@@ -201,10 +200,10 @@ try {
     if (worker.pid !== undefined && (running || groupOutlivesWorker)) await killGroup(worker.pid);
     const verdict = await exited;
     if (stop) {
-      console.error(`${stop} stopped the check, so the command wrote nothing.`);
+      console.error(`${stop} 中止了检查，因此命令没有写出任何内容。`);
       exitCode = 128 + os.constants.signals[stop];
     } else if (worker.signalCode) {
-      console.error(`${worker.signalCode} killed the check, so the command wrote nothing.`);
+      console.error(`${worker.signalCode} 终止了检查，因此命令没有写出任何内容。`);
       exitCode = 2;
     } else if ((verdict === 0 || verdict === 1) && fs.existsSync(done)) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -213,12 +212,12 @@ try {
       } catch (error) {
         if (codeOf(error) !== "ENOTEMPTY" && codeOf(error) !== "EEXIST") throw error;
         throw new Error(
-          `${path.join(out, fs.readdirSync(dest).sort()[0])} appeared while the check ran, so the command wrote nothing. Pass --out with a new folder.`,
+          `检查运行期间出现了 ${path.join(out, fs.readdirSync(dest).sort()[0])}，因此命令没有写出任何内容。请用 --out 指定一个新文件夹。`,
           { cause: error },
         );
       }
       process.stdout.write(fs.readFileSync(path.join(dest, "report.md")));
-      console.log(`\nWrote ${out}`);
+      console.log(`\n已写出 ${out}`);
       exitCode = verdict;
     } else exitCode = 2;
   } finally {

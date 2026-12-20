@@ -1,11 +1,11 @@
 # HiddenClock
 
-TLC reached 2 states and 2 steps. The chart draws 2 states and 1 arrows.
-The chart does not draw 1 steps that stay in one chart state.
-With VIEW, TLC keeps one representative for each group of states that it counts as the same. An arrow can lead to the representative rather than to the state that the step reaches.
+TLC 到达了 2 个状态和 2 个步骤。图表绘制了 2 个状态和 1 条箭头。
+图表不绘制停留在同一个图表状态内的 1 个步骤。
+存在 VIEW 时，TLC 会为每组它视为相同的状态保留一个代表。箭头可能指向该代表，而不是步骤实际到达的状态。
 
-## EndsAtZero breaks
-TLC's counterexample is in tlc-EndsAtZero.out. It has 1 step:
+## EndsAtZero 被违反
+TLC 的反例位于 tlc-EndsAtZero.out。反例有 1 个步骤：
 0. x=0 clock=0
 1. Tick: x=1 clock=1
-The run stops in "x=1 clock=1" forever.
+运行永远停在 "x=1 clock=1"。

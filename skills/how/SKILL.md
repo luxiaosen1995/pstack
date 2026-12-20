@@ -1,21 +1,21 @@
 ---
 name: how
-description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+description: "用于「X 是怎么工作的」、改动前的代码走读，以及放置／归属／分层问题（「这个应该放在哪里」「哪个包负责它」「这是不是正确的层」）。解释子系统架构、运行时流程和上手心智模型。动机问题请用 why。"
 disable-model-invocation: true
 ---
 
-# How
+# 如何运作
 
-Explore the codebase to answer "how does X work?" questions.
+探索代码库，回答「X 是怎么工作的」这类问题。
 
-If the scope is ambiguous, state your interpretation and explore. The user can redirect.
+如果范围有歧义，先说明你的理解再开始探索。用户可以随时纠正方向。
 
-## 1. Explain
+## 1. 解释
 
-Spawn one read-only general-purpose subagent that explores and explains in one pass: `Task` with `subagent_type: generalPurpose` and `readonly: true` in Cursor, `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. If your harness has no subagent tool, as in Pi without an extension, do the exploring and writing yourself. Give it the user's question and this brief:
+派生一个只读的通用子代理，让它在一次探索中同时完成探索和解释：在 Cursor 中用 `Task`，带 `subagent_type: generalPurpose` 和 `readonly: true`；在 Claude Code 中用 `Agent`（`subagent_type: general-purpose`）；在 OpenCode 中用 `task`（`subagent_type: general`）；在 Codex 中用 `spawn_agent`。如果你的外壳没有子代理工具（例如未装扩展的 Pi），就自己完成探索和写作。把用户的问题和下面这段简报交给它：
 
-> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
+> 你正在为一位资深工程师撰写架构说明。探索代码库并写出解释，让一位不熟悉该领域的资深工程师读完后能带走扎实的心智模型。他们应当足够理解这套架构，从而有信心开始在其上工作。你对代码库只有只读权限。
 
-## 2. Present
+## 2. 呈现
 
-Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
+呈现子代理的输出。为提高清晰度或补充对话中的背景，可以做轻微编辑。不要大幅改写。

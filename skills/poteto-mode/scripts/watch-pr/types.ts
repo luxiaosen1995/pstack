@@ -4,9 +4,9 @@ export type NonEmpty<T> = readonly [T, ...T[]];
 export function nonEmpty<T>(items: readonly T[]): NonEmpty<T> | null {
   return items.length === 0 ? null : [items[0], ...items.slice(1)];
 }
-export function parsePrNumber(value: unknown, label = "PR number"): PrNumber {
+export function parsePrNumber(value: unknown, label = "PR 编号"): PrNumber {
   if (typeof value !== "number" || !Number.isInteger(value) || value <= 0)
-    throw new Error(`${label} must be a positive integer`);
+    throw new Error(`${label} 必须是正整数`);
   return value as PrNumber;
 }
 export interface Repository {
@@ -231,15 +231,13 @@ export type QueryFailure =
       readonly rawValue: string;
     };
 /**
- * `frontier` names the lowest unmerged PR that is actually waiting, and
- * `pending` is that PR's checks only. Pooling every row's pending under the
- * bottom PR's number misattributed upstack waits to the frontier.
+ * `frontier` 指向真正在等待的最低未合并 PR，`pending` 只包含那个 PR 的检查。
+ * 把所有行的 pending 都归到最底层 PR 的编号下，会把上层栈的等待错误地
+ * 归因给前沿。
  *
- * This decision serves single and `--stack` mode. Queued mode deliberately
- * reports its own merge frontier instead: when that PR is blocker-free it
- * emits a merge-queue wait that ignores upstack pending, because upstack
- * checks do not block the frontier's merge. That is the Python watcher's
- * contract, not an attribution bug.
+ * 这个决策服务于 single 和 `--stack` 模式。队列模式有意报告自己的合并
+ * 前沿：当那个 PR 没有阻塞时，它发出一个忽略上层栈 pending 的合并队列等待，
+ * 因为上层栈的检查不阻塞前沿的合并。这是 Python 监视器的契约，不是归因 bug。
  */
 export interface WaitingDecision {
   readonly kind: "waiting";

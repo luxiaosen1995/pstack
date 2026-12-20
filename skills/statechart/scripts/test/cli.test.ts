@@ -208,7 +208,7 @@ for (const [what, bin] of [
     assert.equal(r.status, 127);
     assert.equal(
       r.stderr,
-      "statechart needs Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later.\n",
+      "statechart 需要 Node 22.18 至 22.x、Node 23.6 或更高版本、Bun 1.1.5 或更高版本，或 Deno 2.0 或更高版本。\n",
     );
     assert.deepEqual(r.files, []);
   });
@@ -296,7 +296,7 @@ async function signalWhile<T extends { dir: string; reached: (parent: string) =>
     assert.ok(Date.now() < end, "The command did not reach the phase.");
   child.kill(signal);
   const [status] = await closed;
-  assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
+  assert.equal(stderr, `${signal} 中止了检查，因此命令没有写出任何内容。\n`);
   assert.equal(status, 128 + os.constants.signals[signal]);
   assert.deepEqual(fs.readdirSync(parent), []);
   assert.deepEqual(fs.readdirSync(tmpdir), []);
@@ -310,7 +310,7 @@ async function assertGone(pid: number) {
       process.kill(pid, 0);
     } catch (error) {
       code = (error as NodeJS.ErrnoException).code;
-      // macOS gives EPERM for a process group of only zombies, until they are reaped.
+      // macOS 对只包含僵尸进程的进程组会给出 EPERM，直到这些进程被回收。
       if (code !== "EPERM") {
         assert.equal(code, "ESRCH");
         return;
@@ -431,7 +431,7 @@ test(
     const ps = spawnSync("ps", ["-o", "ppid=", "-p", read(pidFile)], { encoding: "utf8" });
     process.kill(Number(ps.stdout), "SIGKILL");
     const [status] = await closed;
-    assert.equal(stderr, "SIGKILL killed the check, so the command wrote nothing.\n");
+    assert.equal(stderr, "SIGKILL 终止了检查，因此命令没有写出任何内容。\n");
     assert.equal(status, 2);
     assert.deepEqual(fs.readdirSync(parent), []);
   },
@@ -523,7 +523,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(sendWhileRead)}, dot, command, $
       { mode: 0o755 },
     );
     const r = run(path.join(corpus, "Login"), { java, env: { TMPDIR: tmpdir } });
-    assert.equal(r.stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
+    assert.equal(r.stderr, `${signal} 中止了检查，因此命令没有写出任何内容。\n`);
     assert.equal(r.status, 128 + os.constants.signals[signal]);
     assert.deepEqual(fs.readdirSync(tmpdir), []);
     assert.equal(fs.existsSync(r.out), false);
@@ -535,7 +535,7 @@ test("a broken property is named in the report, and its TLC trace is in tlc-NAME
   const r = run(dir);
   assert.equal(r.status, 1);
   for (const p of ["EventuallyPlays", "QuietWhenStopped"]) {
-    assert.match(r.report, new RegExp(`^## ${p} breaks\n.*tlc-${p}\\.out`, "m"));
+    assert.match(r.report, new RegExp(`^## ${p} 被违反\n.*tlc-${p}\\.out`, "m"));
     const out = read(path.join(r.out, `tlc-${p}.out`));
     const from: string[] = [];
     for (const name of Object.keys(r.configs)) {
@@ -548,7 +548,7 @@ test("a broken property is named in the report, and its TLC trace is in tlc-NAME
     assert.doesNotMatch(out, /@!@!@/);
   }
   assert.match(read(path.join(r.out, "tlc-QuietWhenStopped.out")), /^State 2: <YouTurnItUp /m);
-  assert.match(r.report, /^## Rules that hold\n.*\bEventuallyStops\b.*\bStaysTyped\b/m);
+  assert.match(r.report, /^## 成立的规则\n.*\bEventuallyStops\b.*\bStaysTyped\b/m);
 });
 
 test("TLC checks the rules and draws the chart with VIEW and SYMMETRY, and the report says an arrow can lead to a representative", () => {
@@ -565,9 +565,9 @@ test("TLC checks the rules and draws the chart with VIEW and SYMMETRY, and the r
   }
   assert.match(
     r.report,
-    /^With VIEW and SYMMETRY, TLC keeps one representative for each group of states that it counts as the same\. An arrow can lead to the representative rather than to the state that the step reaches\.$/m,
+    /^存在 VIEW 和 SYMMETRY 时，TLC 会为每组它视为相同的状态保留一个代表。箭头可能指向该代表，而不是步骤实际到达的状态。$/m,
   );
-  assert.doesNotMatch(run(path.join(corpus, "MediaPlayer")).report, /representative/);
+  assert.doesNotMatch(run(path.join(corpus, "MediaPlayer")).report, /代表/);
 });
 
 const overBudget = (file: string) =>
@@ -584,10 +584,10 @@ test("a check above the chart budget skips the drawing run and draws only the bu
   assert.ok(r.files.includes("chart.mmd"));
   assert.match(
     r.report,
-    /^TLC reached more states than the chart budget of 500, so the chart draws only the bug paths: 4 states and 3 arrows\.$/m,
+    /^TLC 到达的状态数超过图表预算 500，因此图表只绘制缺陷路径：4 个状态、3 条箭头。$/m,
   );
   for (const rule of ["NotOne", "NotOneOrThree", "AlsoNotOne", "NoDeadlock"])
-    assert.match(r.report, new RegExp(`^## ${rule} breaks$`, "m"));
+    assert.match(r.report, new RegExp(`^## ${rule} 被违反$`, "m"));
 });
 
 test("a passing check above the chart budget writes no chart.mmd and gives the state count", () => {
@@ -598,9 +598,9 @@ test("a passing check above the chart budget writes no chart.mmd and gives the s
   assert.deepEqual(r.files, ["report.md", "tlc.out"]);
   assert.match(
     r.report,
-    /^TLC reached 1,234 states, more than the chart budget of 500, so the command wrote no chart\.mmd\.$/m,
+    /^TLC 到达了 1,234 个状态，超过图表预算 500，因此命令没有写出 chart.mmd。$/m,
   );
-  assert.match(r.report, /^## Rules that hold\nTypeOK, NoDeadlock$/m);
+  assert.match(r.report, /^## 成立的规则\nTypeOK, NoDeadlock$/m);
 });
 
 test("a property that INSTANCE actions break above the chart budget draws their qualified names and the loop", () => {
@@ -610,7 +610,7 @@ test("a property that INSTANCE actions break above the chart budget draws their 
   assert.equal(r.configs.ChartRun, undefined);
   assert.match(
     r.report,
-    /^1\. C!Up: 1\n2\. C!Up: 2\n3\. C!Back: 1\nThe run loops through "1" and "2" forever\.$/m,
+    /^1\. C!Up: 1\n2\. C!Up: 2\n3\. C!Back: 1\n运行永远在 "1" 和 "2" 之间循环。$/m,
   );
   assert.match(read(path.join(r.out, "chart.mmd")), /^  s\d+ --> s\d+: C!Back$/m);
 });
@@ -622,19 +622,19 @@ test("a drawing run that counts more states than the chart budget gives only the
   assert.match(r.configs.ChartRun, /^CONSTRAINT ChartBudget$/m);
   assert.match(
     r.report,
-    /^TLC reached more states than the chart budget of 500, so the chart draws only the bug paths: 4 states and 3 arrows\.$/m,
+    /^TLC 到达的状态数超过图表预算 500，因此图表只绘制缺陷路径：4 个状态、3 条箭头。$/m,
   );
 });
 
 test("a property with no temporal operator says TLC checked it only in the initial states", () => {
   const r = run(path.join(corpus, "Counter"));
   assert.equal(r.status, 0);
-  assert.match(r.report, /^## Rules that hold\nLow, StaysSmall\n/m);
+  assert.match(r.report, /^## 成立的规则\nLow, StaysSmall\n/m);
   assert.match(
     r.report,
-    /^TLC checked Low only in the initial states, because it has no \[\], <>, or ~>\. List it as an INVARIANT to check every state\.$/m,
+    /^TLC 只在初始状态中检查了 Low，因为它不含 \[\]、<> 或 ~>。请把它列为 INVARIANT，以便检查每个状态。$/m,
   );
-  assert.doesNotMatch(r.report, /TLC checked StaysSmall/);
+  assert.doesNotMatch(r.report, /TLC 只在初始状态中检查了 StaysSmall/);
 });
 
 test("a property that the config replaces with a state predicate gets the initial-states note", () => {
@@ -646,15 +646,15 @@ test("a property that the config replaces with a state predicate gets the initia
   );
   const r = run(dir);
   assert.equal(r.status, 0);
-  assert.match(r.report, /^TLC checked StaysSmall only in the initial states, /m);
+  assert.match(r.report, /^TLC 只在初始状态中检查了 StaysSmall，/m);
 });
 
 test("a property that an extended module also defines as LOCAL takes the root definition's level", () => {
   const r = run(path.join(corpus, "Shadow"));
   assert.equal(r.status, 0);
-  assert.doesNotMatch(r.report, /TLC checked Shadow/);
-  assert.match(r.report, /^TLC checked Shade only in the initial states, /m);
-  assert.match(r.report, /^TLC checked Hold only in the initial states, /m);
+  assert.doesNotMatch(r.report, /TLC 只在初始状态中检查了 Shadow/);
+  assert.match(r.report, /^TLC 只在初始状态中检查了 Shade，/m);
+  assert.match(r.report, /^TLC 只在初始状态中检查了 Hold，/m);
 });
 
 test("a property from an extended module gets the initial-states note too", () => {
@@ -663,15 +663,15 @@ test("a property from an extended module gets the initial-states note too", () =
     fs.copyFileSync(path.join(d, "verdict-6.out"), path.join(d, "verdict-7.out"));
   });
   const r = run(dir);
-  assert.match(r.report, /^TLC checked TypeOK only in the initial states, /m);
-  assert.doesNotMatch(r.report, /TLC checked (EventuallyStops|StaysTyped)/);
+  assert.match(r.report, /^TLC 只在初始状态中检查了 TypeOK，/m);
+  assert.doesNotMatch(r.report, /TLC 只在初始状态中检查了 (EventuallyStops|StaysTyped)/);
 });
 
 test("a spec that SANY cannot read stops the command with exit 2", () => {
   const dir = copyCase("MediaPlayer", (d) => fs.writeFileSync(path.join(d, "sany.exit"), "150\n"));
   const r = run(dir);
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /SANY could not read .*MediaPlayer\.tla \(exit 150\)/);
+  assert.match(r.stderr, /SANY 无法读取 .*MediaPlayer\.tla（退出码 150）/);
   assert.deepEqual(r.files, []);
 });
 
@@ -679,7 +679,7 @@ test("a first verdict run that TLC cannot finish stops the command with exit 2",
   const dir = copyCase("Login", (d) => fs.writeFileSync(path.join(d, "verdict-1.exit"), "150\n"));
   const r = run(dir);
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /TLC could not check .*Login\.tla \(exit 150\)/);
+  assert.match(r.stderr, /TLC 无法检查 .*Login\.tla（退出码 150）/);
   assert.deepEqual(r.files, []);
 });
 
@@ -689,10 +689,10 @@ test("a later verdict run that TLC cannot finish keeps the exit and leaves its r
   );
   const r = run(dir);
   assert.equal(r.status, 1);
-  assert.match(r.report, /^## NotThree breaks$/m);
+  assert.match(r.report, /^## NotThree 被违反$/m);
   assert.match(
     r.report,
-    /^## Rules not checked\nNoDeadlock\nTLC stopped with exit 150 before it checked this rule:$/m,
+    /^## 未检查的规则\nNoDeadlock\nTLC 在检查这条规则之前以退出码 150 停止了：$/m,
   );
 });
 
@@ -703,7 +703,7 @@ test("a drawing run that TLC cannot finish stops the command with exit 2", () =>
   });
   const r = run(dir);
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /TLC could not check .*Login\.tla \(exit 150\)/);
+  assert.match(r.stderr, /TLC 无法检查 .*Login\.tla（退出码 150）/);
 });
 
 test("a java that cannot start stops the command with exit 2 on a runtime that emits no close for it", () => {
@@ -734,7 +734,7 @@ syncBuiltinESMExports();
       path.join(here, "../statechart.ts"),
     ],
   });
-  assert.equal(r.stderr, `SANY could not read ${spec} (exit null):\nspawn ${java} ENOENT\n`);
+  assert.equal(r.stderr, `SANY 无法读取 ${spec}（退出码 null）：\nspawn ${java} ENOENT\n`);
   assert.equal(r.status, 2);
   assert.equal(fs.existsSync(r.out), false);
 });
@@ -754,7 +754,7 @@ test("a step hidden by the view is not drawn, and the report counts it", () => {
   assert.equal(r.status, 1);
   assert.match(
     r.report,
-    new RegExp(`^The view hides ${hidden} steps, so the chart does not draw them\\.$`, "m"),
+    new RegExp(`^视图隐藏了 ${hidden} 个步骤，因此图表不绘制它们。$`, "m"),
   );
   assert.doesNotMatch(read(path.join(r.out, "chart.mmd")), /a call comes in/);
   assert.match(r.report, /^1\. you turn it up: Playback Stopped, Volume Loud$/m);
@@ -775,13 +775,13 @@ test("a view that hides a step of a bug path stops the command with exit 2", () 
 });
 
 for (const [what, body, words] of [
-  ["state() returns a number", "export const state = (v) => 7;", /state\(\) returned 7/],
+  ["state() returns a number", "export const state = (v) => 7;", /state\(\) 为状态 .* 返回了 7/],
   ["state() reads a missing variable", "export const state = (v) => `${v.nope}`;", /undefined/],
-  ["step() returns an empty label", 'export const step = () => "";', /step\(\) returned ""/],
+  ["step() returns an empty label", 'export const step = () => "";', /step\(\) 为步骤 .* 返回了 ""/],
   [
     "group() names no color",
     'export const group = () => "Busy";\nexport const colors = {};',
-    /group\(\) returned "Busy"/,
+    /group\(\) 返回了 "Busy"/,
   ],
 ] satisfies [string, string, RegExp][]) {
   test(`a view whose ${what} stops the command with exit 2`, () => {
@@ -808,12 +808,12 @@ for (const [what, body, words] of [
   [
     "gives a group a color outside the theme",
     'export const group = () => "Lost";\nexport const colors = { Lost: "red" };',
-    /^The view's colors give "Lost" the color "red"\. Give each group blue, orange, purple, yellow, teal, tan or pink\.\n$/,
+    /^视图的 colors 中有无效项："Lost" 使用了颜色 "red"。每个分组只能使用 blue、orange、purple、yellow、teal、tan 或 pink 之一。\n$/,
   ],
   [
     "exports colors as a Map",
     'export const colors = new Map([["Busy", "blue"]]);',
-    /^The view's colors must be a plain object\.\n$/,
+    /^视图配置有误：colors 必须是普通对象。\n$/,
   ],
   [
     "exports group() but no colors",
@@ -826,8 +826,8 @@ for (const [what, body, words] of [
     /\bsteps\b[\s\S]*\bstep\b/,
   ],
   ["has a default export", "export default { state: (v) => v.main };", /\bdefault\b/],
-  ["exports colors as a string", 'export const colors = "blue";', /\bcolors\b[\s\S]*\bobject\b/],
-  ["exports a number as its title", "export const title = 7;", /\btitle\b[\s\S]*\bstring\b/],
+  ["exports colors as a string", 'export const colors = "blue";', /\bcolors\b[\s\S]*普通对象/],
+  ["exports a number as its title", "export const title = 7;", /\btitle\b[\s\S]*字符串/],
 ] satisfies [string, string, RegExp][]) {
   test(`a view that ${what} stops the command with exit 2 before TLC runs`, () => {
     const r = run(path.join(corpus, "Login"), { view: writeView(body) });
@@ -889,7 +889,7 @@ test("a group that only a mixed chart state gets still needs a color", () => {
   );
   const r = run(path.join(corpus, "Login"), { view });
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /group\(\) returned "Checking"/);
+  assert.match(r.stderr, /group\(\) 返回了 "Checking"/);
   assert.deepEqual(r.files, []);
 });
 
@@ -931,7 +931,7 @@ test("a flat view names a label with U+0000 as written when a loop cannot take a
   assert.equal(r.status, 2);
   assert.equal(
     r.stderr,
-    "The chart draws the step TheCallEnds out of a\0b, but the EventuallyPlays loop cannot take it there. Show in a label what stops it.\n",
+    "图表画出了从 a\0b 出发的步骤 TheCallEnds，但 EventuallyPlays 的循环无法沿它走到那里。请在标签中说明是什么阻止了它。\n",
   );
   assert.deepEqual(r.files, []);
 });
@@ -945,7 +945,7 @@ for (const [what, c] of [
       status: 0,
       states: ["ab", "a", "b", "c", "d"],
       arrows: ["a start --> b", "ab --> a: Inc", "b --> c: Inc", "c --> d: Inc"],
-      says: /^TLC reached 4 states and 3 steps\. The chart draws 4 states and 3 arrows\.$/m,
+      says: /^TLC 到达了 4 个状态和 3 个步骤。图表绘制了 4 个状态和 3 条箭头。$/m,
     },
   ],
   [
@@ -968,7 +968,7 @@ for (const [what, c] of [
         "S p --> R ab: Inc",
         "S p --> R a: Inc",
       ],
-      says: /^The regions chart lets R f, S p go to R a\0b, S r by Inc, which the model never does\. So the chart draws parent states in place of regions\.$/m,
+      says: /^区域图允许通过 Inc 从 R f, S p 走到 R a\0b, S r，但模型从未这样做。 因此图表改为绘制父状态，而不是区域。$/m,
     },
   ],
   [
@@ -979,7 +979,7 @@ for (const [what, c] of [
       status: 0,
       states: ["a\u0001b", "a", "b", "c"],
       arrows: ["a\u0001b --> a: Inc", "a --> b: Inc", "b --> c: Inc"],
-      says: /^TLC reached 4 states and 3 steps\. The chart draws 4 states and 3 arrows\.$/m,
+      says: /^TLC 到达了 4 个状态和 3 个步骤。图表绘制了 4 个状态和 3 条箭头。$/m,
     },
   ],
   [
@@ -990,7 +990,7 @@ for (const [what, c] of [
       status: 0,
       states: ["a\u0001b", "a", "b", "c", "d"],
       arrows: ["a start --> b", "a\u0001b --> a: Inc", "b --> c: Inc", "c --> d: Inc"],
-      says: /^TLC reached 4 states and 3 steps\. The chart draws 4 states and 3 arrows\.$/m,
+      says: /^TLC 到达了 4 个状态和 3 个步骤。图表绘制了 4 个状态和 3 条箭头。$/m,
     },
   ],
   [
@@ -1006,7 +1006,7 @@ for (const [what, c] of [
       status: 0,
       states: ["a\u0001b", "c", "d", "e", "p"],
       arrows: ["a\u0001b --> c: Inc", "c --> d: Inc", "d --> e: Inc"],
-      says: /^TLC reached 4 states and 3 steps\. The chart draws 5 states and 3 arrows\.$/m,
+      says: /^TLC 到达了 4 个状态和 3 个步骤。图表绘制了 5 个状态和 3 条箭头。$/m,
     },
   ],
   [
@@ -1017,7 +1017,7 @@ for (const [what, c] of [
       status: 1,
       states: ["a", "b\u0002c", "d", "e"],
       arrows: ["a --> b\u0002c: Next", "b\u0002c --> d: Next", "d --> e: Next"],
-      says: /^## NotOne breaks\nThe shortest path has 1 step:\n0\. a\n1\. Next: b\cBc$/m,
+      says: /^## NotOne 被违反\n最短路径有 1 个步骤：\n0\. a\n1\. Next: b\cBc$/m,
     },
   ],
   [
@@ -1028,7 +1028,7 @@ for (const [what, c] of [
       status: 1,
       states: ["a", "P", "b\u0002c", "d", "e"],
       arrows: ["P start --> b\u0002c", "a --> P: Next", "b\u0002c --> d: Next", "d --> e: Next"],
-      says: /^## NotOne breaks\nThe shortest path has 1 step:\n0\. a\n1\. Next: P \/ b\cBc$/m,
+      says: /^## NotOne 被违反\n最短路径有 1 个步骤：\n0\. a\n1\. Next: P \/ b\cBc$/m,
     },
   ],
   [
@@ -1044,7 +1044,7 @@ for (const [what, c] of [
       status: 1,
       states: ["a", "b\u0002c", "d", "e", "p"],
       arrows: ["a --> b\u0002c: Next", "b\u0002c --> d: Next", "d --> e: Next"],
-      says: /^## NotOne breaks\nThe shortest path has 1 step:\n0\. R a, S p\n1\. Next: R b\cBc, S p$/m,
+      says: /^## NotOne 被违反\n最短路径有 1 个步骤：\n0\. R a, S p\n1\. Next: R b\cBc, S p$/m,
     },
   ],
   [
@@ -1074,7 +1074,7 @@ for (const [what, c] of [
         "S p --> R X\u0003a: Go",
         "S p --> R X\u0003b: Go",
       ],
-      says: /^The regions chart lets R f, S p go to R a, S q by Go\cCX, which the model never does\. So the chart draws parent states in place of regions\.$/m,
+      says: /^区域图允许通过 Go\cCX 从 R f, S p 走到 R a, S q，但模型从未这样做。 因此图表改为绘制父状态，而不是区域。$/m,
     },
   ],
 ] satisfies [
@@ -1106,12 +1106,12 @@ for (const [what, c] of [
 }
 
 for (const [what, args, words] of [
-  ["an unknown option", ["--bogus"], /Unknown option '--bogus'[\s\S]*Usage:/],
-  ["a second spec", ["Other.tla"], /Give one SPEC\.tla\.[\s\S]*Usage:/],
+  ["an unknown option", ["--bogus"], /Unknown option '--bogus'[\s\S]*用法：/],
+  ["a second spec", ["Other.tla"], /请给出一个 SPEC\.tla。[\s\S]*用法：/],
   [
     "a config that does not exist",
     ["--config", "Missing.cfg"],
-    /Cannot find the TLC config Missing\.cfg/,
+    /找不到 TLC 配置 Missing\.cfg/,
   ],
 ] satisfies [string, string[], RegExp][]) {
   test(`${what} stops the command with exit 2 before TLC runs`, () => {
@@ -1141,7 +1141,7 @@ for (const [what, make, words] of [
       fs.writeFileSync(path.join(out, "report.md"), "# My quarterly report\n");
       fs.writeFileSync(path.join(out, "tlc-Build.out"), "build log\n");
     },
-    /is not empty\. It has \.bashrc\./,
+    /不是空文件夹。它里面有 \.bashrc。/,
   ],
   [
     "a folder that holds only a dotfile",
@@ -1149,23 +1149,23 @@ for (const [what, make, words] of [
       fs.mkdirSync(out);
       fs.writeFileSync(path.join(out, ".bashrc"), "export PATH\n");
     },
-    /is not empty\. It has \.bashrc\./,
+    /不是空文件夹。它里面有 \.bashrc。/,
   ],
   [
     "the folder of an earlier run",
     (out) =>
       assert.equal(run(path.join(corpus, "MediaPlayerProps"), { args: ["--out", out] }).status, 1),
-    /is not empty\. It has chart\.mmd\./,
+    /不是空文件夹。它里面有 chart\.mmd。/,
   ],
   [
     "a file",
     (out) => fs.writeFileSync(out, "keep me\n"),
-    /cannot be the output folder\. ENOTDIR: not a directory/,
+    /不能作为输出文件夹。ENOTDIR: not a directory/,
   ],
   [
     "a broken link",
     (out) => fs.symlinkSync(path.join(path.dirname(out), "gone"), out),
-    /cannot be the output folder\. It is a broken link\./,
+    /不能作为输出文件夹。它是一个失效的链接。/,
   ],
 ] satisfies [string, (out: string) => void, RegExp][]) {
   test(`an --out that is ${what} stops the command with exit 2 before TLC runs, and keeps what is there`, () => {
@@ -1176,7 +1176,7 @@ for (const [what, make, words] of [
     assert.equal(r.status, 2);
     assert.ok(r.stderr.includes(out), r.stderr);
     assert.match(r.stderr, words);
-    assert.match(r.stderr, /Pass --out with a new folder\.\n$/);
+    assert.match(r.stderr, /请用 --out 指定一个新文件夹。\n$/);
     assert.deepEqual(r.configs, {});
     assert.deepEqual(contents(out), before);
   });
@@ -1212,87 +1212,87 @@ for (const [what, config, words] of [
   [
     "a misspelled first keyword",
     "\\* The rules\nINVARIENT NeverLocked\nSPECIFICATION Spec\n",
-    /^TLC refuses .*Login\.cfg at line 2\. It was expecting a keyword, but did not find it\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg 的第 2 行。这里需要一个关键字，但没有找到。$/m,
   ],
   [
     "a CHECK_DEADLOCK value in lower case",
     "SPECIFICATION Spec\nINVARIANT TypeOK\nCHECK_DEADLOCK false\n",
-    /Login\.cfg at line 3\. It was expecting TRUE or FALSE, but did not find it\./,
+    /Login\.cfg 的第 3 行。这里需要 TRUE 或 FALSE，但没有找到。/,
   ],
   [
     "an ALIAS line",
     "SPECIFICATION Spec\nINVARIANT TypeOK\nVIEW vars\nALIAS Pretty\n",
-    /Login\.cfg at line 4\. It was expecting a keyword, but did not find it\./,
+    /Login\.cfg 的第 4 行。这里需要一个关键字，但没有找到。/,
   ],
   [
     "a comma between invariants",
     "SPECIFICATION Spec\nINVARIANT TypeOK, NeverLocked\n",
-    /Login\.cfg at line 2\. The invariant , specified in the configuration file is not defined in the specification\./,
+    /Login\.cfg 的第 2 行。配置文件中指定的不变式 , 未在规范中定义。/,
   ],
   [
     "a keyword two times",
     "SPECIFICATION Spec\nINVARIANT TypeOK\nSPECIFICATION Spec\n",
-    /Login\.cfg at line 3\. The keyword SPECIFICATION appeared twice\./,
+    /Login\.cfg 的第 3 行。关键字 SPECIFICATION 出现了两次。/,
   ],
   [
     "a constant value that TLC cannot read",
     "CONSTANT N = -1\nSPECIFICATION Spec\n",
-    /Login\.cfg at line 1\..*"-"/,
+    /Login\.cfg 的第 1 行。.*"-"/,
   ],
   [
     "both SPECIFICATION and NEXT",
     "SPECIFICATION Spec\nNEXT Next\nINVARIANT TypeOK\n",
-    /^TLC refuses the config .*Login\.cfg\. The configuration file cannot specify both INIT\/NEXT and SPECIFICATION fields\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg。配置文件不能同时指定 INIT\/NEXT 和 SPECIFICATION 字段。$/m,
   ],
   [
     "no SPECIFICATION and no INIT",
     "\\* The rules\nINVARIANT TypeOK\n",
-    /^TLC refuses the config .*Login\.cfg\. The configuration file did not specify the initial state predicate\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg。配置文件没有指定初始状态谓词。$/m,
   ],
   [
     "an operator constant with no arguments",
     "CONSTANT f() = 1\nSPECIFICATION Spec\n",
-    /^TLC refuses .*Login\.cfg at line 1\. TLC gives no reason here\. An operator's arguments are one or more values in \( \), with commas between them\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg 的第 1 行。TLC 在这里没有给出原因。运算符的参数是括号 \( \) 中的一个或多个值，用逗号分隔。$/m,
   ],
   [
     "operator arguments with no closing parenthesis",
     "SPECIFICATION Spec\n\nCONSTANT f(1, 2 = 3\n",
-    /^TLC refuses .*Login\.cfg at line 3\. TLC gives no reason here\. An operator's arguments are one or more values in \( \), with commas between them\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg 的第 3 行。TLC 在这里没有给出原因。运算符的参数是括号 \( \) 中的一个或多个值，用逗号分隔。$/m,
   ],
   [
     "a CONSTANT keyword on its own line before operator arguments with no closing parenthesis",
     "SPECIFICATION Spec\nCONSTANT\nf(1, 2\n= 3\n",
-    /^TLC refuses .*Login\.cfg at line 2\. TLC gives no reason here\. An operator's arguments are one or more values in \( \), with commas between them\.$/m,
+    /^TLC 拒绝配置文件 .*Login\.cfg 的第 2 行。TLC 在这里没有给出原因。运算符的参数是括号 \( \) 中的一个或多个值，用逗号分隔。$/m,
   ],
   [
     "a comma invariant before a CHECK_DEADLOCK value in lower case",
     "SPECIFICATION Spec\nINVARIANT ,\nCHECK_DEADLOCK false\n",
-    /Login\.cfg at line 3\. It was expecting TRUE or FALSE, but did not find it\./,
+    /Login\.cfg 的第 3 行。这里需要 TRUE 或 FALSE，但没有找到。/,
   ],
   [
     "a comment that does not end",
     "SPECIFICATION Spec\nINVARIANT TypeOK\n(* The view\nVIEW vars\n",
-    /Login\.cfg at line 3\..*\bcomment\b/,
+    /Login\.cfg 的第 3 行。.*注释/,
   ],
   [
     "CHECK_DEADLOCK FALSE in a comment that does not end",
     "INVARIANT TypeOK\nSPECIFICATION Spec\n(* CHECK_DEADLOCK FALSE\n",
-    /Login\.cfg at line 3\. A comment starts here and does not end\./,
+    /Login\.cfg 的第 3 行。注释从这里开始，但没有结束。/,
   ],
   [
     "a no-break space before CHECK_DEADLOCK FALSE",
     "SPECIFICATION Spec\nINVARIANT TypeOK\n\u00a0CHECK_DEADLOCK FALSE\n",
-    /Login\.cfg at line 3\. It cannot read the character "\u00a0" \(U\+00A0\) outside a string\./,
+    /Login\.cfg 的第 3 行。无法读取字符 "\u00a0" \(U\+00A0\)（位于字符串外）。/,
   ],
   [
     "a line separator before CHECK_DEADLOCK FALSE",
     "SPECIFICATION Spec\nINVARIANT TypeOK\u2028CHECK_DEADLOCK FALSE\n",
-    /Login\.cfg at line 2\. It cannot read the character "\u2028" \(U\+2028\) outside a string\./,
+    /Login\.cfg 的第 2 行。无法读取字符 "\u2028" \(U\+2028\)（位于字符串外）。/,
   ],
   [
     "a byte order mark",
     "\uFEFFSPECIFICATION Spec\nINVARIANT TypeOK\n",
-    /Login\.cfg at line 1\. The file starts with a byte order mark\. Save it as UTF-8 without one\.$/m,
+    /Login\.cfg 的第 1 行。文件以字节顺序标记开头。请将其保存为不带 BOM 的 UTF-8。$/m,
   ],
 ] satisfies [string, string, RegExp][]) {
   test(`a config with ${what} stops the command with exit 2 before TLC runs`, () => {

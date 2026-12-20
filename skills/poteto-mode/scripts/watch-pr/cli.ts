@@ -34,34 +34,34 @@ export interface CliOptions {
 function positiveNumber(value: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0)
-    throw new InvalidArgumentError("must be greater than zero");
+    throw new InvalidArgumentError("必须大于零");
   return parsed;
 }
 function nonNegativeNumber(value: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < 0)
-    throw new InvalidArgumentError("must be zero or greater");
+    throw new InvalidArgumentError("必须大于或等于零");
   return parsed;
 }
 function positiveInteger(value: string): number {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0)
-    throw new InvalidArgumentError("must be a positive integer");
+    throw new InvalidArgumentError("必须是正整数");
   return parsed;
 }
 function prNumber(value: string): T.PrNumber {
   try {
     return parsePrNumber(Number(value.replace(/^#/, "")));
   } catch {
-    throw new InvalidArgumentError("must be a positive integer");
+    throw new InvalidArgumentError("必须是正整数");
   }
 }
 function stackPrList(value: string): T.NonEmpty<T.PrNumber> {
   const numbers = value.split(",").map((part) => prNumber(part.trim()));
   if (new Set(numbers).size !== numbers.length)
-    throw new InvalidArgumentError("contains a duplicate PR");
+    throw new InvalidArgumentError("包含重复的 PR");
   const parsed = nonEmpty(numbers);
-  if (parsed === null) throw new InvalidArgumentError("cannot be empty");
+  if (parsed === null) throw new InvalidArgumentError("不能为空");
   return parsed;
 }
 interface RawOptions {
@@ -85,54 +85,54 @@ export function parseArgs(
 ): CliOptions {
   const program = new Command("watch-pr")
     .description(
-      "Watch one pull request, a connected stack, or an immutable queued stack.\nJSON (NDJSON while polling) is the default; --pretty renders human text."
+      "监视一个 PR、一个相连的栈，或一个不可变的排队栈。\n默认输出 JSON（轮询期间为 NDJSON）；--pretty 渲染为人类可读文本。"
     )
     .configureOutput({ writeOut: io.stdout, writeErr: io.stderr })
     .exitOverride()
-    .option("--owner <owner>", "GitHub repository owner")
-    .option("--repo <repo>", "GitHub repository name")
-    .option("--pr <number>", "pull request number", prNumber)
+    .option("--owner <owner>", "GitHub 仓库所有者")
+    .option("--repo <repo>", "GitHub 仓库名称")
+    .option("--pr <number>", "PR 编号", prNumber)
     .addOption(
-      new Option("--stack", "watch the connected open stack")
+      new Option("--stack", "监视相连的开放栈")
         .default(false)
         .conflicts("queuedStack")
     )
     .option(
       "--queued-stack",
-      "watch the captured stack until all PRs merge",
+      "监视已捕获的栈，直到所有 PR 合并",
       false
     )
     .option(
       "--stack-prs <n,...>",
-      "frozen bottom-to-top queue (queued mode only)",
+      "冻结的队列，自底向上排列（仅 queued 模式）",
       stackPrList
     )
-    .option("--interval <seconds>", "poll interval", positiveNumber, 60)
+    .option("--interval <seconds>", "轮询间隔", positiveNumber, 60)
     .option(
       "--sweep-interval <seconds>",
-      "whole-stack sweep interval",
+      "整栈清扫间隔",
       positiveNumber,
       300
     )
     .option(
       "--timeout <seconds>",
-      "deadline; 0 disables it",
+      "截止时间；0 表示禁用",
       nonNegativeNumber,
       0
     )
     .option(
       "--max-query-errors <count>",
-      "consecutive query-error budget",
+      "连续查询错误的预算",
       positiveInteger,
       5
     )
-    .option("--status-only", "print one status table and exit 0", false)
-    .option("--allow-draft", "do not treat a draft as a merge gate", false)
-    .option("--pretty", "render human text instead of JSON", false);
+    .option("--status-only", "打印一张状态表并以 0 退出", false)
+    .option("--allow-draft", "不把草稿视为合并关卡", false)
+    .option("--pretty", "渲染人类可读文本而不是 JSON", false);
   program.parse(argv, { from: "user" });
   const raw = program.opts<RawOptions>();
   if (raw.stackPrs !== undefined && !raw.queuedStack)
-    program.error("error: --stack-prs requires --queued-stack");
+    program.error("错误：--stack-prs 需要配合 --queued-stack");
   return {
     owner: raw.owner ?? null,
     repo: raw.repo ?? null,

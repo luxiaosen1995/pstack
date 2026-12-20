@@ -233,11 +233,11 @@ test(
       assert.ok(want, `TLC printed nothing for config ${i}`);
       const where = `config ${i} of seed ${SEED}: ${JSON.stringify(text)}\nTLC reads ${JSON.stringify(want)}`;
       if (skill instanceof Error) {
-        if (skill.message.startsWith("TLC refuses"))
+        if (skill.message.startsWith("TLC 拒绝配置文件"))
           assert.ok(!passesTlcStartChecks(want), `The skill says TLC refuses ${where}`);
         else
           assert.ok(
-            mutated && skill.message.startsWith("The command cannot read"),
+            mutated && skill.message.startsWith("命令无法读取配置文件"),
             `${skill.message}\n${where}`,
           );
         continue;

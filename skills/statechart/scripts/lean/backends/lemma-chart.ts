@@ -46,7 +46,7 @@ function displayNames(
 
 function doubtSummary(doubts: readonly Doubt[], ownerUserName: string): string | undefined {
   const tags: string[] = [];
-  if (doubts.some((d) => d.kind === "error")) tags.push("Failing step");
+  if (doubts.some((d) => d.kind === "error")) tags.push("失败的步骤");
   const sorryDoubts = doubts.filter(
     (d): d is Extract<Doubt, { kind: "sorry" | "error" }> => d.kind === "sorry",
   );
@@ -55,24 +55,24 @@ function doubtSummary(doubts: readonly Doubt[], ownerUserName: string): string |
       ...new Set(sorryDoubts.map((d) => d.in).filter((o) => o !== ownerUserName)),
     ].sort(byText);
     if (otherOwners.length > 0 && sorryDoubts.every((d) => d.in !== ownerUserName)) {
-      tags.push(clipLine(`Unproven gap (sorry in ${otherOwners.join(", ")})`, LINE_WIDTH));
+      tags.push(clipLine(`未证明的缺口（sorry 位于 ${otherOwners.join(", ")}）`, LINE_WIDTH));
     } else {
-      tags.push("Unproven gap (sorry)");
+      tags.push("未证明的缺口（sorry）");
     }
   }
-  if (doubts.some((d) => d.kind === "native")) tags.push("Unchecked native code");
-  if (doubts.some((d) => d.kind === "axiom")) tags.push("Custom axiom");
-  return tags.length > 0 ? tags.join(", ") : undefined;
+  if (doubts.some((d) => d.kind === "native")) tags.push("未校验的原生代码");
+  if (doubts.some((d) => d.kind === "axiom")) tags.push("自定义公理");
+  return tags.length > 0 ? tags.join("，") : undefined;
 }
 
 function doubtPathLegendLabel(kinds: ReadonlySet<DoubtKind>): string {
   const parts: string[] = [];
-  if (kinds.has("sorry")) parts.push("unproven gap");
-  if (kinds.has("error")) parts.push("failing step");
-  if (kinds.has("axiom")) parts.push("custom axiom");
+  if (kinds.has("sorry")) parts.push("未证明的缺口");
+  if (kinds.has("error")) parts.push("失败的步骤");
+  if (kinds.has("axiom")) parts.push("自定义公理");
   if (kinds.has("native")) parts.push("native_decide");
-  if (parts.length === 0) return "Depends on unproven gap";
-  return `Depends on ${parts.join(" / ")}`;
+  if (parts.length === 0) return "依赖未证明的缺口";
+  return `依赖${parts.join(" / ")}`;
 }
 
 export function buildLemmaChart(input: {
@@ -124,7 +124,7 @@ export function buildLemmaChart(input: {
     if (customLabel !== undefined) {
       lines.push(clipLine(customLabel, 120));
     } else if (isSyntheticNativeAx(lemma.decl.name)) {
-      lines.push("native_decide check");
+      lines.push("native_decide 检查");
     } else if (lemma.decl.doc) {
       lines.push(summarizeDoc(lemma.decl.doc, LINE_WIDTH));
       lines.push(clipLine(shortDisplay, LINE_WIDTH));
@@ -165,7 +165,7 @@ export function buildLemmaChart(input: {
       edges.push({
         from: id,
         to: toId,
-        label: dotted ? "via def" : undefined,
+        label: dotted ? "经定义" : undefined,
         dotted,
         thick,
       });
@@ -177,7 +177,7 @@ export function buildLemmaChart(input: {
       usedClasses.add("stub");
       nodes.push({
         id: stubId,
-        lines: [`+${cutCount} ${cutCount === 1 ? "lemma" : "lemmas"}`],
+        lines: [`+${cutCount} 条引理`],
         shape: "stub",
         classes: ["stub"],
       });
@@ -218,7 +218,7 @@ export function buildLemmaChart(input: {
       .map((m) => ids.get(m)!);
     if (members.length > 1) {
       for (const m of lemma.decl.group) if (kept.has(m)) assignedToGroup.add(m);
-      groups.push({ title: "Mutual definitions", nodes: members });
+      groups.push({ title: "相互定义", nodes: members });
     }
   }
 
@@ -241,28 +241,28 @@ export function buildLemmaChart(input: {
   }
 
   const legendSpecs: [string, string][] = [
-    ["Theorem", "target"],
-    ["Unproven gap (sorry)", "sorry"],
-    ["Failing step", "error"],
-    ["Unchecked native code", "native"],
-    ["Custom axiom", "axiom"],
+    ["定理", "target"],
+    ["未证明的缺口（sorry）", "sorry"],
+    ["失败的步骤", "error"],
+    ["未校验的原生代码", "native"],
+    ["自定义公理", "axiom"],
     [doubtPathLegendLabel(doubtPathKinds), "doubtPath"],
-    ["Hidden details", "stub"],
+    ["隐藏的细节", "stub"],
   ];
   const legend = legendSpecs
     .filter(([, cls]) => usedClasses.has(cls))
     .map(([text, cls]) => ({ text, cls }));
   if (edges.length > 0) {
-    legend.push({ text: "Arrows mean uses", cls: "note" });
+    legend.push({ text: "箭头表示使用关系", cls: "note" });
   }
   if (hiddenByView > 0) {
     legend.push({
-      text: `View hides ${hiddenByView} supporting ${hiddenByView === 1 ? "lemma" : "lemmas"}`,
+      text: `视图隐藏了 ${hiddenByView} 条辅助引理`,
       cls: "note",
     });
   }
 
-  const defaultTitle = `${shortName(facts.target)} - lemmas`;
+  const defaultTitle = `${shortName(facts.target)} - 引理`;
   return {
     title: view?.title?.lemmas ?? defaultTitle,
     nodes,

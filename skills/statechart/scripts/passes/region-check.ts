@@ -42,11 +42,11 @@ export function regionsLie(
   for (const i of starts) realStarts.add(tupleKey(combo(i)));
   for (const c of product)
     if (!realStarts.has(tupleKey(c)))
-      return `The regions chart starts at ${words(c)}, where the model never starts.`;
+      return `区域图从 ${words(c)} 开始，但模型从未在那里开始。`;
   for (const [i, r] of regions.entries())
     for (const a of r.arrows)
       if (a.condition.kind === "tuples")
-        return `In ${names[i]}, ${a.label} from ${unkey(a.from).join(" / ")} depends on the other regions in a way that one "and" or "or" condition cannot say.`;
+        return `在 ${names[i]} 中，从 ${unkey(a.from).join(" / ")} 出发的 ${a.label} 对其他区域的依赖无法用单个“与”或“或”条件表达。`;
   const real = new Map<string, Move>();
   for (const j of sorted) {
     const before = combo(from[j]);
@@ -89,9 +89,9 @@ export function regionsLie(
   }
   for (const [k, extra] of drawn)
     if (!real.has(k))
-      return `The regions chart lets ${words(extra.from)} go to ${words(extra.to)} by ${extra.text}, which the model never does.`;
+      return `区域图允许通过 ${extra.text} 从 ${words(extra.from)} 走到 ${words(extra.to)}，但模型从未这样做。`;
   for (const [k, missing] of real)
     if (!drawn.has(k))
-      return `The model goes from ${words(missing.from)} to ${words(missing.to)} by ${missing.text}, which the regions chart cannot show.`;
+      return `模型通过 ${missing.text} 从 ${words(missing.from)} 走到 ${words(missing.to)}，但区域图无法表示这一步。`;
   return undefined;
 }

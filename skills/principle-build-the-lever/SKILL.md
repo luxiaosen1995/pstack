@@ -1,14 +1,14 @@
 ---
 name: principle-build-the-lever
-description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "适用于任何非平凡的工作，而不只是批量工作：编辑、迁移、分析、检查。去构建能完成它或证明它的工具（codemod、脚本、生成器，或子代理遵循的技能），而不是手工操作。这个工具是评审者可以重新运行的产物。"
 disable-model-invocation: true
 ---
 
-# Build the Lever
+# 构建杠杆
 
-When the work isn't trivial, build the tool that does it (a codemod, script, generator, or rerunnable check) instead of doing it by hand. The bar is triviality, not repetition. Skip the tool only for a couple of obvious edits.
+当工作不是平凡的小事时，就构建能完成它的工具（codemod、脚本、生成器或可重跑的检查），而不是亲自动手。衡量标准是事情是否平凡，而不是是否需要重复。只有寥寥几处显而易见的编辑，才可以不用工具。
 
-- Do the first unit by hand, then build the tool and prove it by rerunning it on that unit. Make it safe to rerun.
-- A deterministic tool beats fan-out. When you do fan out, write the recipe, the verification contract, and the fences as one skill the delegates read and cannot edit.
-- Applying this produces a file. No script, codemod, generator, or delegate skill in the diff means you didn't apply it. Commit it when the work outlives the session.
-- Build the smallest script that does or proves the job, never a framework.
+- 先手工完成第一个单元，然后构建工具，并在该单元上重跑它来证明工具可用。让它可以安全地重跑。
+- 确定性的工具胜过并行分发。当你确实要并行分发时，把做法、验证契约和边界限制写进同一个技能，让受托的执行者阅读但不能编辑。
+- 应用这一原则会产出一个文件。如果 diff 里没有脚本、codemod、生成器或供受托者使用的技能，就说明你没有应用它。当这项工作会比本次会话存续得更久时，提交这个文件。
+- 构建能完成或证明这项工作的最小脚本，绝不要造框架。

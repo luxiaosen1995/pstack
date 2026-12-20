@@ -67,7 +67,7 @@ async function runJson(argv: readonly [string, ...string[]]): Promise<unknown> {
       retryable: true,
       code: result.code,
       detail:
-        firstLine(result.stderr) || `${argv.join(" ")} exited ${result.code}`,
+        firstLine(result.stderr) || `${argv.join(" ")} 以状态码 ${result.code} 退出`,
     });
   return parseJson(result.stdout, argv.join(" "));
 }
@@ -84,8 +84,8 @@ function missing(path: string, value?: unknown): never {
     retryable: true,
     detail:
       value === undefined
-        ? `missing ${path}`
-        : `invalid ${path}: ${raw(value)}`,
+        ? `缺少 ${path}`
+        : `无效的 ${path}：${raw(value)}`,
     ...(value === undefined ? {} : { rawValue: raw(value) }),
   });
 }
@@ -152,9 +152,9 @@ const REVIEW_DECISIONS = [
   "CHANGES_REQUESTED",
   "REVIEW_REQUIRED",
 ] as const;
-// `gh pr view` reports no review decision as "", not null. Only this field does
-// it, so the normalization stays here rather than in nullableEnum, where it
-// would stop a genuinely unexpected rollup state from failing closed.
+// `gh pr view` 用 "" 而不是 null 来表示没有评审决定。只有这个字段如此，
+// 所以归一化放在这里，而不是 nullableEnum，放在那里会让真正意外的
+// rollup 状态无法故障关闭。
 const reviewDecision = (value: unknown): T.ReviewDecision =>
   nullableEnum(
     value === "" ? null : value,
@@ -204,7 +204,7 @@ function parsePrUrl(value: string): T.PrContext {
       parts.length !== 4 ||
       parts[2] !== "pull"
     )
-      throw new Error("not a canonical GitHub pull URL");
+      throw new Error("不是规范的 GitHub PR URL");
     return {
       owner: parts[0],
       repo: parts[1],
@@ -215,7 +215,7 @@ function parsePrUrl(value: string): T.PrContext {
       kind: "invalid-context-url",
       retryable: false,
       rawValue: value,
-      detail: `could not infer owner/repo from PR URL: ${value} (${error instanceof Error ? error.message : String(error)})`,
+      detail: `无法从 PR URL 推断 owner/repo：${value}（${error instanceof Error ? error.message : String(error)}）`,
     });
   }
 }
@@ -247,9 +247,9 @@ export function parseFastCheck(value: unknown): T.Check {
     return { ...details, kind: "skipped", reportedState: state };
   return { ...details, kind: "failed", reportedState: state };
 }
-// Every read path classifies the owner-approval gate here, so the rule has one
-// home. A gate that is pending or waits on an owner approval must not count as
-// pending or failed, or the watcher waits on a human.
+// 每条读取路径都在这里对负责人审批关卡分类，让规则只有一个归宿。
+// 处于 pending 或在等负责人审批的关卡不能算作 pending 或 failed，
+// 否则监视器就会等一个人类。
 function gateOr(
   kind: "pending" | "failed",
   details: {
@@ -628,9 +628,9 @@ export async function resolveChecks(
   if (fallback !== null) return { source: "graphql-rollup", checks: fallback };
   const suffix =
     fast.kind === "unusable"
-      ? `fast path exit=${fast.exitCode}; GraphQL rollup was empty${firstLine(fast.stderr) ? `; ${firstLine(fast.stderr)}` : ""}`
-      : "fast path and GraphQL rollup were empty";
-  throw new ChecksUnavailable(`could not read PR checks: ${suffix}`);
+      ? `快速路径 exit=${fast.exitCode}；GraphQL rollup 为空${firstLine(fast.stderr) ? `；${firstLine(fast.stderr)}` : ""}`
+      : "快速路径和 GraphQL rollup 都为空";
+  throw new ChecksUnavailable(`无法读取 PR 检查：${suffix}`);
 }
 export async function resolveReviewThreads(
   reader: T.GitHubReader,
@@ -674,8 +674,8 @@ export function orderStack(
   open: readonly T.OpenPullRequest[]
 ): T.NonEmpty<T.PrContext> {
   const byNumber = new Map(open.map((pr) => [pr.number, pr]));
-  // A base ref belongs to this repository. A fork head with the same name
-  // cannot be its parent, even when that name is the default branch.
+  // base ref 属于本仓库。同名的 fork head 不能作为它的父分支，
+  // 即使那个名字是默认分支。
   const byHead = new Map(
     open.filter((pr) => !pr.isCrossRepository).map((pr) => [pr.headRefName, pr])
   );

@@ -1,12 +1,12 @@
 stateDiagram-v2
   direction LR
-  state "Legend" as legend {
-    lg0: Breaks SignedInWhileLocked in some cases
-    lg1: Path to the SignedInWhileLocked bug
+  state "图例" as legend {
+    lg0: SignedInWhileLocked 在某些情况下被违反
+    lg1: 通往 SignedInWhileLocked 缺陷的路径
   }
   class lg0 mayBreak
   class lg1 bugPath
-  state "At the same time" as all {
+  state "同时" as all {
     state "Session" as r0 {
       s0: Signed out
       s1: Checking the password

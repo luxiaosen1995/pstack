@@ -1,9 +1,9 @@
-### Opening a PR
+### 创建 PR（Opening a PR）
 
-Invoked at the end of every other playbook.
+在其他每份操作手册的末尾调用。
 
-Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run `/deslop` from `cursor-team-kit` over the diff before commit.
+从基于主干的 git 工作树中工作，别把无关工作混进来。重排成小而可落地的提交。提交前用 `cursor-team-kit` 的 `/deslop` 扫一遍 diff。
 
-Title: `type(scope): subject`, naming a real symbol when one carries the change. Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`.
+标题：`type(scope): subject`，当某个真实符号承载了改动时就写出它。正文：一份 40 行以内的一分钟简报，按顺序使用这些 `##` 标题，空的小节省略：`## Why`、`## What changed`、`## Scope`、`## Tradeoffs`（只写评审者否则会追问的被否决备选方案）、`## Blast Radius`、`## Verification`。
 
-Stack follow-ups by base branch. Open PRs ready, through the run's PR tool with `draft: false`. Without one, use `gh pr create` without `--draft`, or `origin pr create --status open` when Origin's CLI resolves the repository. Opening a PR does not start a babysit.
+后续事项按基线分支堆叠。通过本次运行的 PR 工具以 `draft: false` 打开可评审的 PR。没有该工具时，用 `gh pr create`（不加 `--draft`）；当 Origin 的 CLI 能解析仓库时，用 `origin pr create --status open`。创建 PR 不会启动照看。

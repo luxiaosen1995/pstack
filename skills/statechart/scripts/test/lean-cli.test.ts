@@ -61,7 +61,7 @@ for (const name of fs.readdirSync(corpus).sort()) {
       } else {
         assert.equal(fs.existsSync(path.join(out, "proof.mmd")), false);
       }
-      assert.ok(r.stdout.includes(`Wrote ${out}`));
+      assert.ok(r.stdout.includes(`已写出 ${out}`));
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -93,7 +93,7 @@ test("POSIX launcher dispatches .lean files and writes default <short-name>-proo
       env: { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
     });
     assert.equal(mismatch.status, 2);
-    assert.match(mismatch.stderr, /do not match requested/);
+    assert.match(mismatch.stderr, /与请求的.*不匹配/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -107,32 +107,32 @@ test("lean CLI rejects bad arguments, TLA-only flags, and unsupported lean-toolc
 
     const noThm = runCli({ args: [leanPath] });
     assert.equal(noThm.status, 2);
-    assert.match(noThm.stderr, /Give FILE\.lean and THEOREM\.[\s\S]*Usage:/);
+    assert.match(noThm.stderr, /请给出 FILE\.lean 和 THEOREM。[\s\S]*用法：/);
 
     const extraArg = runCli({ args: [leanPath, "a", "b"] });
     assert.equal(extraArg.status, 2);
-    assert.match(extraArg.stderr, /Give FILE\.lean and THEOREM\./);
+    assert.match(extraArg.stderr, /请给出 FILE\.lean 和 THEOREM。/);
 
     const withConfig = runCli({ args: [leanPath, "t", "--config", "x.cfg"] });
     assert.equal(withConfig.status, 2);
-    assert.match(withConfig.stderr, /--config applies only to TLA\+ specs\./);
+    assert.match(withConfig.stderr, /--config 仅适用于 TLA\+ 规范。/);
 
     const missingView = runCli({ args: [leanPath, "t", "--view", path.join(tmp, "missing.mjs")] });
     assert.equal(missingView.status, 2);
-    assert.match(missingView.stderr, /Cannot find the view file/);
+    assert.match(missingView.stderr, /找不到视图文件/);
 
     const tlaWithTactics = runCli({ args: [path.join(tmp, "Spec.tla"), "--tactics"] });
     assert.equal(tlaWithTactics.status, 2);
-    assert.match(tlaWithTactics.stderr, /--tactics applies only to Lean files\./);
+    assert.match(tlaWithTactics.stderr, /--tactics 仅适用于 Lean 文件。/);
 
     const missing = runCli({ args: [path.join(tmp, "Nope.lean"), "t"] });
     assert.equal(missing.status, 2);
-    assert.match(missing.stderr, /Cannot find Lean file/);
+    assert.match(missing.stderr, /找不到 Lean 文件/);
 
     fs.writeFileSync(path.join(tmp, "lean-toolchain"), "leanprover/lean4:v4.32.2\n");
     const badPin = runCli({ args: [leanPath, "t", "--out", path.join(tmp, "out")] });
     assert.equal(badPin.status, 2);
-    assert.match(badPin.stderr, /Unsupported Lean toolchain v4\.32\.2/);
+    assert.match(badPin.stderr, /不支持的 Lean 工具链 v4\.32\.2/);
     assert.equal(fs.existsSync(path.join(tmp, "out")), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -151,20 +151,20 @@ test("lean CLI enforces --out safety for non-empty dir, existing file, broken li
     fs.writeFileSync(path.join(nonEmpty, "keep.txt"), "safe");
     const rNonEmpty = runCli({ args: [leanPath, "main", "--out", nonEmpty], env: replay });
     assert.equal(rNonEmpty.status, 2);
-    assert.match(rNonEmpty.stderr, /is not empty\. It has keep\.txt\./);
+    assert.match(rNonEmpty.stderr, /不是空文件夹。它里面有 keep\.txt。/);
     assert.equal(read(path.join(nonEmpty, "keep.txt")), "safe");
 
     const fileOut = path.join(tmp, "fileout");
     fs.writeFileSync(fileOut, "keep");
     const rFile = runCli({ args: [leanPath, "main", "--out", fileOut], env: replay });
     assert.equal(rFile.status, 2);
-    assert.match(rFile.stderr, /cannot be the output folder/);
+    assert.match(rFile.stderr, /不能作为输出文件夹/);
 
     const brokenLink = path.join(tmp, "broken");
     fs.symlinkSync(path.join(tmp, "missing-target"), brokenLink);
     const rLink = runCli({ args: [leanPath, "main", "--out", brokenLink], env: replay });
     assert.equal(rLink.status, 2);
-    assert.match(rLink.stderr, /broken link/);
+    assert.match(rLink.stderr, /失效的链接/);
 
     const emptyDir = path.join(tmp, "empty");
     fs.mkdirSync(emptyDir);
@@ -208,7 +208,7 @@ for (const [sig, expectedCode] of [
       child.kill(sig);
       const [code] = await once(child, "exit");
       assert.equal(code, expectedCode);
-      assert.match(stderrChunks.join(""), new RegExp(`${sig} stopped the check`));
+      assert.match(stderrChunks.join(""), new RegExp(`${sig} 中止了检查`));
       assert.equal(fs.existsSync(out), false);
       const leftovers = fs.readdirSync(tmp).filter((f) => f.includes(".statechart-"));
       assert.deepEqual(leftovers, []);
@@ -246,7 +246,7 @@ test("LEAN_SYSROOT rejects mismatched Lean versions before running Extract.lean"
       env: { LEAN_SYSROOT: path.join(tmp, "fake-sysroot") },
     });
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /is Lean v4\.32\.2, but statechart requires v4\.34\.1/);
+    assert.match(r.stderr, /是 Lean v4\.32\.2，但 statechart 需要 v4\.34\.1/);
     assert.equal(fs.existsSync(path.join(tmp, "out")), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -351,7 +351,7 @@ test("lean CLI supports --tactics and --view and exits 2 when a view tries to hi
       env: { STATECHART_LEAN_REPLAY: path.join(corpus, "WithSorry") },
     });
     assert.equal(rBad.status, 2);
-    assert.match(rBad.stderr, /tried to hide .*bad_helper.*unproven gap \(sorry\)/);
+    assert.match(rBad.stderr, /试图隐藏 .*bad_helper.*未证明的缺口（sorry）/);
     assert.equal(fs.existsSync(badOut), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

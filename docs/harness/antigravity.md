@@ -1,82 +1,82 @@
-# pstack in Antigravity
+# Antigravity 中的 pstack
 
-pstack skills use Cursor names. This reference covers Google Antigravity across Antigravity CLI (`agy`), Antigravity App, and Antigravity IDE. Read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
+pstack 的技能使用 Cursor 的工具名。本参考覆盖 Google Antigravity 的 Antigravity CLI（`agy`）、Antigravity App 和 Antigravity IDE。每个会话读一次本文件，然后用下面的表格映射技能中的每个 Cursor 名称。`<pstack>` 指包含 `skills/` 和 `docs/` 的文件夹。如果某个 Cursor 字段在表中没有对应行，就丢弃它并说明。绝不传递工具 schema 会拒绝的字段或值。
 
-Install pstack as a plugin or as standalone skills:
+可以把 pstack 安装为插件或独立技能：
 
-- Plugin install. Run `agy plugin install https://github.com/backnotprop/pstack`, or place the repo in `.agents/plugins/` for a workspace or `~/.gemini/config/plugins/` for a global install. Antigravity loads the root `plugin.json` directly. It registers the bundled skills and the `comment-sicko` agent. Spawn `poteto-agent` as Subagent fields below says. Type plugin skills as `/pstack:<name>`.
-- Standalone skill install. Run `npx skills add backnotprop/pstack` to install skills into `.agents/skills/` or `~/.gemini/config/skills/`. Type standalone skills as `/<name>`. Antigravity has a built-in `/swarm` command. Plugin installs avoid that collision with `/pstack:swarm`. On a standalone install, read `<pstack>/skills/swarm/SKILL.md` directly if the built-in `/swarm` takes precedence.
+- 插件安装。运行 `agy plugin install https://github.com/luxiaosen1995/pstack`，或者把仓库放到 `.agents/plugins/`（工作区安装）或 `~/.gemini/config/plugins/`（全局安装）。Antigravity 直接加载根目录的 `plugin.json`。它会注册捆绑的技能和 `comment-sicko` 智能体。按下方“子代理字段”的说明派生 `poteto-agent`。插件技能以 `/pstack:<name>` 输入。
+- 独立技能安装。运行 `npx skills add luxiaosen1995/pstack` 把技能安装到 `.agents/skills/` 或 `~/.gemini/config/skills/`。独立技能以 `/<name>` 输入。Antigravity 有内置的 `/swarm` 命令。插件安装会用 `/pstack:swarm` 避免这个冲突。在独立安装下，如果内置 `/swarm` 优先生效，就直接阅读 `<pstack>/skills/swarm/SKILL.md`。
 
-## Tools
-
-| Cursor | Antigravity |
-| --- | --- |
-| `Task` | `invoke_subagent` with `TypeName`, `Role`, `Prompt`, and optional `Model` and `Workspace`. Use `send_message` to message an active or idle subagent, `manage_subagents` to list or kill subagents, and `define_subagent` to create a transient subagent. |
-| `AskQuestion` | `ask_question`. In headless `agy -p` mode it is absent, so ask in plain text or follow autonomous-run rules. |
-| Open a todolist, or copy steps into the todolist tool | Use `update_steps` for lists of 3 to 12 imperative steps. If the checklist has fewer than 3 or more than 12 items, keep the list in your reply and update it at each phase. |
-| Run another pstack skill (`/name` or "the **name** skill") | `read_file` on `<pstack>/skills/<name>/SKILL.md` and follow it. When you ask the user to type a skill, write `/pstack:<name>` for a plugin install or `/<name>` for a standalone skill install. |
-| `/loop` | `schedule` with `DurationSeconds` for a one-shot timer or `CronExpression` for a recurring cron, or the `/schedule` slash command. |
-| `control-ui` | Built-in `browser` subagent (`/browser`) for web UI checks, screenshots, and console or network inspection. Use Playwright or CDP where needed. |
-| `control-cli` | `run_command`. Use tmux or a PTY for interactive TUIs. |
-| `create-skill` | Built-in `agy-customizations` skill (`/agy-customizations`), or follow the Agent Skills format at agentskills.io. |
-| `Grep`, `Glob` | Built-in search tools when the session offers them, or `run_command` with `rg`. |
-
-## Subagent fields
+## 工具
 
 | Cursor | Antigravity |
 | --- | --- |
-| `subagent_type: generalPurpose` | `TypeName: "self"`. It inherits the parent's toolset and system prompt. |
-| `poteto-agent` | Spawn `invoke_subagent` with `TypeName: "self"`. Start `Prompt` with `"Read <pstack>/skills/poteto-mode/worker.md before anything else."`, then `"Read <pstack>/skills/poteto-mode/SKILL.md in full, including its Principles section, before any work."` |
-| `comment-sicko` | On a plugin install, `comment-sicko` loads as a bundled agent (`TypeName: "comment-sicko"`). Otherwise spawn `TypeName: "self"` with `<pstack>/skills/no-comments/references/comment-sicko.md` verbatim, then the scope. |
-| `readonly: true` | `TypeName: "research"`. It runs in a read-only sandbox with no network access. When the task needs MCP tools or network access without file edits, use `TypeName: "self"`, tell it not to edit files, and check `git status` afterward. |
-| `readonly: false` | `TypeName: "self"`. It keeps write tools, shell access, and MCP servers. |
-| `environment: "cloud"` | `Workspace: "branch"` for an isolated clone, or `Workspace: "share"` for an isolated working copy that shares repository storage. Name the branch or commit the worker checks out. |
-| `environment: "local"` | `Workspace: "inherit"` (default). |
-| `cloud_base_branch: <b>` | Set `Workspace` to `"branch"` or `"share"`, and tell the subagent to check out `<b>` first. |
-| `run_in_background: true` | Omit. `invoke_subagent` always runs in the background and notifies you when it finishes. Do not poll. |
-| `resume` | Follow poteto-mode's fresh-subagent default. When the task must reuse an active or idle subagent, message its `conversationId` with `send_message` instead of calling `invoke_subagent`. |
-| `file_attachments` | List the file paths in `Prompt`. |
+| `Task` | 使用 `invoke_subagent`，传入 `TypeName`、`Role`、`Prompt`，以及可选的 `Model` 和 `Workspace`。用 `send_message` 给活跃或空闲的子代理发消息，用 `manage_subagents` 列出或终止子代理，用 `define_subagent` 创建临时子代理。 |
+| `AskQuestion` | `ask_question`。在无头的 `agy -p` 模式下它不存在，所以用纯文本提问，或遵循自主运行规则。 |
+| 打开待办列表，或把步骤复制到待办列表工具 | 对包含 3 到 12 条祈使式步骤的列表使用 `update_steps`。如果清单少于 3 项或多于 12 项，就把列表留在回复中，并在每个阶段更新它。 |
+| 运行另一个 pstack 技能（`/name` 或 “the **name** skill”） | 对 `<pstack>/skills/<name>/SKILL.md` 执行 `read_file` 并遵循它。当你让用户输入某个技能时，插件安装写 `/pstack:<name>`，独立技能安装写 `/<name>`。 |
+| `/loop` | 使用 `schedule`：一次性定时器传 `DurationSeconds`，周期性的 cron 传 `CronExpression`；也可以使用 `/schedule` 斜杠命令。 |
+| `control-ui` | 内置的 `browser` 子代理（`/browser`），用于 Web UI 检查、截图以及控制台或网络检查。需要时使用 Playwright 或 CDP。 |
+| `control-cli` | `run_command`。交互式 TUI 使用 tmux 或 PTY。 |
+| `create-skill` | 内置的 `agy-customizations` 技能（`/agy-customizations`），或遵循 agentskills.io 上的 Agent Skills 格式。 |
+| `Grep`、`Glob` | 会话提供内置搜索工具时使用它们，否则用 `run_command` 运行 `rg`。 |
 
-## Models
-
-`invoke_subagent` accepts only four `Model` tiers: `"inherit"`, `"flash_lite"`, `"flash"`, and `"pro"`. Never pass a Cursor slug or an `agy models` slug to `invoke_subagent`.
+## 子代理字段
 
 | Cursor | Antigravity |
 | --- | --- |
-| `auto` or `inherit-parent` | `Model: "inherit"`, or omit `Model`. |
-| Frontier code, judgment, and prose (`claude-opus-*`, `claude-fable-*`, `gemini-4-neon-xhigh`) | `Model: "inherit"` when the parent runs a frontier model, or `Model: "pro"`. |
-| Fast or lightweight sweeps, such as transcript slicing | `Model: "flash"` or `Model: "flash_lite"`. |
-| The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`. Read it at task start if it exists. Map each listed model to an Antigravity tier with the rows above. |
+| `subagent_type: generalPurpose` | `TypeName: "self"`。它继承父代理的工具集和系统提示词。 |
+| `poteto-agent` | 用 `TypeName: "self"` 派生 `invoke_subagent`。让 `Prompt` 以 `"Read <pstack>/skills/poteto-mode/worker.md before anything else."` 开头，接着是 `"Read <pstack>/skills/poteto-mode/SKILL.md in full, including its Principles section, before any work."` |
+| `comment-sicko` | 插件安装时，`comment-sicko` 作为捆绑智能体加载（`TypeName: "comment-sicko"`）。否则用 `TypeName: "self"` 派生，并把 `<pstack>/skills/no-comments/references/comment-sicko.md` 原文交给它，然后给出范围。 |
+| `readonly: true` | `TypeName: "research"`。它运行在只读沙箱中，没有网络访问。当任务需要 MCP 工具或网络访问但不能改文件时，使用 `TypeName: "self"`，告诉它不要编辑文件，之后检查 `git status`。 |
+| `readonly: false` | `TypeName: "self"`。它保留写入工具、shell 访问和 MCP 服务器。 |
+| `environment: "cloud"` | 隔离克隆用 `Workspace: "branch"`，共享仓库存储的隔离工作副本用 `Workspace: "share"`。指明工作进程要检出的分支或提交。 |
+| `environment: "local"` | `Workspace: "inherit"`（默认）。 |
+| `cloud_base_branch: <b>` | 把 `Workspace` 设为 `"branch"` 或 `"share"`，并告诉子代理先检出 `<b>`。 |
+| `run_in_background: true` | 省略。`invoke_subagent` 始终在后台运行，并在完成时通知你。不要轮询。 |
+| `resume` | 遵循 poteto-mode 默认使用全新子代理的做法。当任务必须复用活跃或空闲的子代理时，用 `send_message` 给它的 `conversationId` 发消息，而不是调用 `invoke_subagent`。 |
+| `file_attachments` | 在 `Prompt` 中列出文件路径。 |
 
-For review panels (`arena` and `interrogate`), `invoke_subagent` picks tiers rather than specific vendor slugs. Panel runs give independent perspectives, but they do not guarantee distinct model vendors or a cross-vendor judge. State that limitation and skip vendor-dependent cross-judging unless distinct models ran. Run `agy models` to list exact account model slugs. In headless CLI runs, pass a slug with `agy -p --model <slug> --effort <level>`. An explicit `/swarm` session supports per-worker `model` pinning through the `swarm` tool. Call `swarm` only when the user invoked `/swarm` or a swarm is active.
+## 模型
+
+`invoke_subagent` 只接受四个 `Model` 层级：`"inherit"`、`"flash_lite"`、`"flash"` 和 `"pro"`。绝不要把 Cursor slug 或 `agy models` slug 传给 `invoke_subagent`。
+
+| Cursor | Antigravity |
+| --- | --- |
+| `auto` 或 `inherit-parent` | `Model: "inherit"`，或省略 `Model`。 |
+| 前沿模型的代码、判断和文字（`claude-opus-*`、`claude-fable-*`、`gemini-4-neon-xhigh`） | 父代理运行前沿模型时用 `Model: "inherit"`，否则用 `Model: "pro"`。 |
+| 快速或轻量的批量工作，例如切分对话记录 | `Model: "flash"` 或 `Model: "flash_lite"`。 |
+| `pstack-models.mdc` 规则，即 `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`。任务开始时如果它存在，就读取它。用上面的行把其中列出的每个模型映射到 Antigravity 层级。 |
+
+对于评审小组（`arena` 和 `interrogate`），`invoke_subagent` 选择的是层级，而不是特定供应商的 slug。小组运行能提供独立的视角，但不保证来自不同的模型供应商，也不保证有跨供应商的评判者。要说明这一限制，并且除非确实运行了不同的模型，否则跳过依赖供应商的交叉评判。运行 `agy models` 可以列出账户下确切的模型 slug。在无头 CLI 运行中，用 `agy -p --model <slug> --effort <level>` 传入 slug。显式的 `/swarm` 会话支持通过 `swarm` 工具为每个工作进程固定 `model`。只有当用户调用了 `/swarm` 或 swarm 处于活跃状态时才调用 `swarm`。
 
 ## setup-pstack
 
-`invoke_subagent` selects a tier (`inherit`, `flash_lite`, `flash`, or `pro`), not an `agy models` slug. Follow `setup-pstack` with these changes:
+`invoke_subagent` 选择的是层级（`inherit`、`flash_lite`、`flash` 或 `pro`），而不是 `agy models` 的 slug。按以下调整遵循 `setup-pstack`：
 
-- Detect. The detected values for `invoke_subagent` are the four tiers (`inherit`, `flash_lite`, `flash`, `pro`), plus `inherit-parent` and `auto`. Never write Cursor slugs or `agy models` slugs into the settings file.
-- Defaults. Leave roles as `inherit-parent` so subagents inherit the session model, or map roles to tiers when the user wants tier overrides. Never claim that `~/.agents/pstack-models.md` pins specific vendors on `invoke_subagent`.
-- Write. Write `~/.agents/pstack-models.md` with no frontmatter, then the comment lines, the `# defaults: 3` line, the `# budget` line, and one line per role from step 5. Overwrite the whole file.
+- 检测。为 `invoke_subagent` 检测到的值是四个层级（`inherit`、`flash_lite`、`flash`、`pro`），再加上 `inherit-parent` 和 `auto`。绝不把 Cursor slug 或 `agy models` slug 写入设置文件。
+- 默认值。把角色保留为 `inherit-parent`，让子代理继承会话模型；或者当用户想要层级覆盖时，把角色映射到层级。绝不要声称 `~/.agents/pstack-models.md` 能在 `invoke_subagent` 上固定特定供应商。
+- 写入。写入 `~/.agents/pstack-models.md`，不要 frontmatter，然后依次写注释行、`# defaults: 3` 行、`# budget` 行，以及第 5 步中每个角色一行。覆盖整个文件。
 
-## Paths
-
-| Cursor | Antigravity |
-| --- | --- |
-| `.cursor/skills/` | `.agents/skills/` at the workspace root and ancestor directories up to the repository root (`.agent/skills/` is legacy). |
-| `~/.cursor/skills/` | `~/.gemini/config/skills/`, shared by Antigravity App and Antigravity CLI. Antigravity CLI also reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`. |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/` for global installs or `.agents/plugins/` for workspace installs. Plugin manifests use `plugin.json` or `.antigravity-plugin/plugin.json`. |
-| `.cursor/rules/*.mdc`, always-applied rules | Use `AGENTS.md` or `GEMINI.md` for always-on rules with no frontmatter, or `~/.gemini/AGENTS.md` and `~/.gemini/config/AGENTS.md` globally. Rule files also live in `.agents/rules/*.md` (workspace) and `~/.gemini/config/rules/*.md` (global) with YAML frontmatter (`trigger` set to `always_on`, `model_decision`, `glob`, or `manual`). Antigravity ignores `.mdc` files. |
-| Custom subagents (`agents/*.md`) | `.agents/agents/<name>.md` for workspace agents, `~/.gemini/config/agents/<name>.md` for global agents, or `<plugin>/agents/<name>.md` for plugin agents. |
-| `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists locally. Read the local copy and never fetch it. Give the user the URL when they need a link. |
-| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (compact) and `transcript_full.jsonl` (full). `<appDataDir>` is `~/.gemini/antigravity-cli` for Antigravity CLI or `~/.gemini/antigravity` for Antigravity App and Antigravity IDE. Run `agy conversations list` to list saved conversations. Read only the active workspace's sessions. |
-
-## Cursor-only features
-
-Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in PR tool. When a step needs one, put one line in your reply, `Skipped in Antigravity: <step>. <reason>.`, then go on to the next step. Do not stop, ask, or retry. When a later step needs what the skipped step made, such as a URL or a key, leave a placeholder and name it in the line.
+## 路径
 
 | Cursor | Antigravity |
 | --- | --- |
-| Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, and `SendToUser` secret requests | Skip with the line. |
-| Bugbot | Bugbot comments on a GitHub PR are ordinary review threads, so triage them with `gh`. Skip a step that starts, waits for, or configures Bugbot. |
-| Cursor cloud agents | `environment: "cloud"` maps to `Workspace: "branch"` or `"share"`, as in Subagent fields. Skip a step that needs Cursor's cloud dashboard or machine. |
-| A built-in PR tool | Use the forge command that the step gives, such as `gh pr create`. That is not a skip, so write no line. |
+| `.cursor/skills/` | 工作区根目录及向上直到仓库根目录的各级祖先目录中的 `.agents/skills/`（`.agent/skills/` 是旧写法）。 |
+| `~/.cursor/skills/` | `~/.gemini/config/skills/`，Antigravity App 和 Antigravity CLI 共用。Antigravity CLI 还会读取 `~/.gemini/antigravity-cli/skills/` 和 `~/.gemini/skills/`。 |
+| `~/.cursor/plugins/`、`.cursor-plugin/plugin.json` | 全局安装用 `~/.gemini/config/plugins/`，工作区安装用 `.agents/plugins/`。插件清单使用 `plugin.json` 或 `.antigravity-plugin/plugin.json`。 |
+| `.cursor/rules/*.mdc`，始终应用的规则 | 始终生效且没有 frontmatter 的规则使用 `AGENTS.md` 或 `GEMINI.md`，全局规则用 `~/.gemini/AGENTS.md` 和 `~/.gemini/config/AGENTS.md`。规则文件也可以放在 `.agents/rules/*.md`（工作区）和 `~/.gemini/config/rules/*.md`（全局），带 YAML frontmatter（`trigger` 设为 `always_on`、`model_decision`、`glob` 或 `manual`）。Antigravity 忽略 `.mdc` 文件。 |
+| 自定义子代理（`agents/*.md`） | 工作区智能体放在 `.agents/agents/<name>.md`，全局智能体放在 `~/.gemini/config/agents/<name>.md`，插件智能体放在 `<plugin>/agents/<name>.md`。 |
+| `https://github.com/cursor/plugins/blob/main/pstack/<path>` | 该文件在本地存在时用 `<pstack>/<path>`。读取本地副本，绝不抓取。用户需要链接时给出这个 URL。 |
+| 位于 `~/.cursor/projects/<slug>/agent-transcripts/` 的对话记录 | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`（精简版）和 `transcript_full.jsonl`（完整版）。`<appDataDir>` 对 Antigravity CLI 是 `~/.gemini/antigravity-cli`，对 Antigravity App 和 Antigravity IDE 是 `~/.gemini/antigravity`。运行 `agy conversations list` 列出已保存的对话。只读取当前活跃工作区的会话。 |
+
+## 仅 Cursor 有的功能
+
+Antigravity 没有 Cursor Automations、Bugbot、Cursor 云智能体或内置 PR 工具。当某个步骤需要其中一项时，在回复中写一行 `Skipped in Antigravity: <step>. <reason>.`，然后继续下一步。不要停下、询问或重试。当后面的步骤需要被跳过步骤产生的产物时，例如 URL 或密钥，留一个占位符并在这行里点明它。
+
+| Cursor | Antigravity |
+| --- | --- |
+| Cursor Automations：例程、`update_state` 例程调用、`api2.cursor.sh/automations` webhook、例程唤醒以及 `SendToUser` 密钥请求 | 用该行跳过。 |
+| Bugbot | GitHub PR 上的 Bugbot 评论是普通的评审讨论串，所以用 `gh` 对它们分诊。跳过启动、等待或配置 Bugbot 的步骤。 |
+| Cursor 云智能体 | `environment: "cloud"` 映射为 `Workspace: "branch"` 或 `"share"`，见“子代理字段”。跳过需要 Cursor 云仪表盘或云端机器的步骤。 |
+| 内置 PR 工具 | 使用该步骤给出的代码托管平台命令，例如 `gh pr create`。这不属于跳过，所以不要写那一行。 |

@@ -1,13 +1,13 @@
-### Autonomous run
+### 自主运行（Autonomous run）
 
-**You own the exit condition. Define done, then drive to it without stopping.**
+**你负责退出条件。定义完成，然后不停顿地驱向它。**
 
-1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
-2. Pick the wake mechanism using your harness's `/loop` command (built into Cursor and Claude Code, not a pstack skill. Without one, see **Harness** in SKILL.md). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
-   Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
-4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
-5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+1. 在第一次迭代前，把退出条件写成一个可检查的谓词（测试全绿、复现被修复、全部 N 个 PR 已合并、像素差为零）。
+2. 按你所在外壳的 `/loop` 命令选择唤醒机制（内置于 Cursor 和 Claude Code，不是 pstack 技能。没有它时，参见 SKILL.md 的 **外壳（Harness）** 一节）。要观察的事件（CI、合并、ref 推进）交给一个监视子代理，事件发生时唤醒你，并以较长的基于时间的心跳兜底。没有事件时，用固定间隔的心跳，间隔按结果何时值得重新检查来定。按“子代理”一节为每个子代理的工作挑选推理档位。
+3. 每轮迭代只做证据支持的最小改动，对照谓词验证它，有进展就提交，没帮助的改动丢弃。“可能有用”的保险式改动要回滚，不要留着凑数。
+   通过 **sequence-verifiable-units** 原则技能安排工作，每个单元验证过再做下一个，而不是最后批量检查。
+4. 运行中发现的、支持目标的问题归你处理。损坏的技能、相关 bug、不稳定的验证器、评审噪声、工具故障、无人接手的后续事项以及可修的漂移，都通过 poteto-mode 自己修掉。计划外的修复放在单独的 PR 里。不要把可逆的工作搁置给人类，也不要使用 `AskQuestion`。只上报不可逆的动作、实验无法裁决的真正产品或偏好取舍，或真正的死胡同。以谓词为主驱动，每次旁路修复后回到它。
+5. 每轮迭代通过 **show-me-your-work** 技能打检查点，用一行记录改了什么、谓词是否移动。
+6. 谓词满足时停下。进入平台期不是停下的理由，要继续并切换方法突破它。确实是死胡同时上报，而不是原地空转，也绝不放宽谓词来宣布胜利。
 
-**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
+**回复：** 退出条件、运行的迭代次数、落地了什么、丢弃了什么、谓词最终状态。

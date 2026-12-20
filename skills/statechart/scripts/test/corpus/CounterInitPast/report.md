@@ -1,12 +1,12 @@
 # CounterInitPast
 
-TLC reached 0 states and 0 steps. The chart draws 1 states and 0 arrows.
-Every initial state is outside the constraints, so TLC explores none of them.
-1 state outside the constraints ends a rule's path, and the chart includes it. TLC checks the rules in a state outside the constraints, but it does not explore past it.
+TLC 到达了 0 个状态和 0 个步骤。图表绘制了 1 个状态和 0 条箭头。
+每个初始状态都在约束之外，因此 TLC 不会探索其中任何一个。
+有 1 个约束之外的状态结束了一条规则的路径，图表也包含它。TLC 会在约束之外的状态中检查规则，但不会继续探索该状态之后的状态。
 
-## NotNine breaks
-The shortest path has 0 steps:
+## NotNine 被违反
+最短路径有 0 个步骤：
 0. 9
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

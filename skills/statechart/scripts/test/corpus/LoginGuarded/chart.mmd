@@ -1,12 +1,12 @@
 stateDiagram-v2
   direction LR
-  state "At the same time" as all {
+  state "同时" as all {
     state "Session" as r0 {
       s0: Signed out
       s1: Checking the password
       s2: Signed in
       [*] --> s0
-      s0 --> s1: YouSubmitAPassword [unless Locked out]
+      s0 --> s1: YouSubmitAPassword [除非 Locked out]
       s1 --> s2: ThePasswordIsRight
       s1 --> s0: ThePasswordIsWrong
       s2 --> s0: YouSignOut
@@ -18,11 +18,11 @@ stateDiagram-v2
       s5: 2 wrong tries
       s6: Locked out
       [*] --> s3
-      s3 --> s4: ThePasswordIsWrong [when Checking the password]
-      s4 --> s3: ThePasswordIsRight [when Checking the password]
-      s4 --> s5: ThePasswordIsWrong [when Checking the password]
-      s5 --> s3: ThePasswordIsRight [when Checking the password]
-      s5 --> s6: ThePasswordIsWrong [when Checking the password]
+      s3 --> s4: ThePasswordIsWrong [当 Checking the password]
+      s4 --> s3: ThePasswordIsRight [当 Checking the password]
+      s4 --> s5: ThePasswordIsWrong [当 Checking the password]
+      s5 --> s3: ThePasswordIsRight [当 Checking the password]
+      s5 --> s6: ThePasswordIsWrong [当 Checking the password]
       s6 --> s3: S15MinutesPass
     }
   }

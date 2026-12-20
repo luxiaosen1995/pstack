@@ -1,39 +1,39 @@
 # ErrorTactic.main
 
-Audit findings: 2 unproven paths, failing steps.
+审计发现：2 条未证明路径、失败的步骤。
 
-File: `ErrorTactic.lean` · Module: `ErrorTactic` · Lean: `v4.34.1`
-Lemmas: 1 drawn of 1 · Proof blocks: 3 drawn of 3.
+文件：`ErrorTactic.lean` · 模块：`ErrorTactic` · Lean：`v4.34.1`
+引理：绘制 1 条，共 1 条 · 证明块：绘制 3 块，共 3 块。
 
-## Doubt paths
-1. failing step in ErrorTactic.main (5:9): ErrorTactic.main
-2. failing step in ErrorTactic.main (6:10): ErrorTactic.main
+## 疑点路径
+1. 失败的步骤，位于 ErrorTactic.main（5:9）：ErrorTactic.main
+2. 失败的步骤，位于 ErrorTactic.main（6:10）：ErrorTactic.main
 
-## Axioms
-- `sorryAx` (unproven gap (sorry))
+## 公理
+- `sorryAx`（未证明的缺口（sorry））
 
-## Goals
-- **root** (restsOn, assigned, proof)
+## 目标
+- **root**（restsOn，assigned，proof）
   `b : Bool`
   `n : Nat`
   `⊢ n + 1 = 0`
-  Tactics: `cases b with`
-- **root.0 (When true)** (error, assigned, error)
+  策略：`cases b with`
+- **root.0（当为真时）**（error，assigned，error）
   `n : Nat`
   `⊢ n + 1 = 0`
-  Failing step: `rfl`
-- **root.1 (When false)** (error, assigned, error)
+  失败的步骤：`rfl`
+- **root.1（当为假时）**（error，assigned，error）
   `n : Nat`
   `⊢ n + 1 = 0`
-  Tactics: `omega`
-  Failing step: `omega`
+  策略：`omega`
+  失败的步骤：`omega`
 
-## Lemmas
-- `ErrorTactic.main` (theorem, ErrorTactic:3)
+## 引理
+- `ErrorTactic.main`（theorem，ErrorTactic:3）
   `∀ (b : Bool) (n : Nat), n + 1 = 0`
 
-## Messages
-- error at 5:12: Tactic `rfl` failed: The left-hand side
+## 消息
+- error，位置 5:12：Tactic `rfl` failed: The left-hand side
   n + 1
 is not definitionally equal to the right-hand side
   0
@@ -41,7 +41,7 @@ is not definitionally equal to the right-hand side
 case true
 n : Nat
 ⊢ n + 1 = 0
-- error at 6:13: omega could not prove the goal:
+- error，位置 6:13：omega could not prove the goal:
 a possible counterexample may satisfy the constraints
   a ≥ 0
 where

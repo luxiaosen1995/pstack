@@ -23,7 +23,7 @@ function checkAcyclic(lemmas: ReadonlyMap<string, Lemma>, start: string): void {
         if (mark === 1) {
           const at = stack.indexOf(edge.name);
           const cycle = [...stack.slice(at), edge.name].join(" -> ");
-          throw new Error(`Cycle in visible lemma graph: ${cycle}.`);
+          throw new Error(`可见引理图中存在环：${cycle}。`);
         }
         if (mark === undefined) visit(edge.name);
       }
@@ -41,9 +41,9 @@ export function contract(facts: Facts): LemmaGraph {
   for (const o of facts.outside) outside.set(o.name, o);
 
   const rootDecl = decls.get(facts.target);
-  if (!rootDecl) throw new Error(`Target declaration ${facts.target} is missing from decls.`);
+  if (!rootDecl) throw new Error(`目标声明 ${facts.target} 不在 decls 中。`);
   if (!rootDecl.visible)
-    throw new Error(`Target declaration ${facts.target} must be visible in decls.`);
+    throw new Error(`目标声明 ${facts.target} 必须在 decls 中可见。`);
 
   const lemmas = new Map<string, Lemma>();
   const queue: string[] = [facts.target];

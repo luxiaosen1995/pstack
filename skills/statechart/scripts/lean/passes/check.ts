@@ -30,10 +30,10 @@ export function checkAxioms(input: { facts: Facts; graph: LemmaGraph }): void {
   const extra = [...drawn].filter((ax) => !expected.has(ax)).sort(byText);
   if (missing.length > 0 || extra.length > 0) {
     const parts: string[] = [];
-    if (missing.length > 0) parts.push(`missing [${missing.join(", ")}]`);
-    if (extra.length > 0) parts.push(`extra [${extra.join(", ")}]`);
+    if (missing.length > 0) parts.push(`缺少 [${missing.join(", ")}]`);
+    if (extra.length > 0) parts.push(`多余 [${extra.join(", ")}]`);
     throw new Error(
-      `Axiom check failed for ${facts.target}: drawn lemma graph disagrees with Lean.collectAxioms (${parts.join("; ")}).`,
+      `对 ${facts.target} 的公理检查失败：绘制的引理图与 Lean.collectAxioms 不一致（${parts.join("；")}）。`,
     );
   }
 }
@@ -48,19 +48,19 @@ export function checkTree(input: { script: Script; tree: ProofTree }): void {
 
   const walk = (gid: GoalId, parent: GoalId | "root"): void => {
     const goal = goalById.get(gid);
-    if (!goal) throw new Error(`Proof tree check failed: unknown goal ${gid}.`);
+    if (!goal) throw new Error(`证明树检查失败：未知目标 ${gid}。`);
     if (goal.final === "gone") {
       throw new Error(
-        `Proof tree check failed: reachable goal ${gid} is gone in the root MetavarContext.`,
+        `证明树检查失败：可达目标 ${gid} 在根 MetavarContext 中已消失。`,
       );
     }
     if (visiting.has(gid)) {
-      throw new Error(`Proof tree check failed: cycle through goal ${gid}.`);
+      throw new Error(`证明树检查失败：经过目标 ${gid} 出现环。`);
     }
     const existing = parentOf.get(gid);
     if (existing !== undefined) {
       throw new Error(
-        `Proof tree check failed: goal ${gid} has multiple parents (${String(existing)} and ${String(parent)}).`,
+        `证明树检查失败：目标 ${gid} 有多个父目标（${String(existing)} 和 ${String(parent)}）。`,
       );
     }
     parentOf.set(gid, parent);
@@ -69,7 +69,7 @@ export function checkTree(input: { script: Script; tree: ProofTree }): void {
     if (close) {
       if (goal.final === "open") {
         throw new Error(
-          `Proof tree check failed: goal ${gid} is closed by step ${close.step} but remains open in the root MetavarContext.`,
+          `证明树检查失败：目标 ${gid} 已被步骤 ${close.step} 关闭，但在根 MetavarContext 中仍处于打开状态。`,
         );
       }
       visiting.add(gid);
@@ -77,7 +77,7 @@ export function checkTree(input: { script: Script; tree: ProofTree }): void {
       visiting.delete(gid);
     } else if (goal.final === "assigned" && goal.closedBy === "proof") {
       throw new Error(
-        `Proof tree check failed: leaf goal ${gid} is proved in the root MetavarContext but has no closing step.`,
+        `证明树检查失败：叶目标 ${gid} 已在根 MetavarContext 中证明，但没有关闭它的步骤。`,
       );
     }
   };

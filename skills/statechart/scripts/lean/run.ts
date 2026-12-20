@@ -159,13 +159,13 @@ async function verifyLeanVersion(input: {
   });
   if (probe.status !== 0 || probe.error) {
     throw new Error(
-      `${input.source} failed \`lean --version\`: ${probe.stderr.trim() || probe.error?.message || `exit ${probe.status}`}`,
+      `${input.source} 执行 \`lean --version\` 失败：${probe.stderr.trim() || probe.error?.message || `退出码 ${probe.status}`}`,
     );
   }
   const found = parseLeanVersionOutput(probe.stdout);
   if (found !== input.wanted) {
     throw new Error(
-      `${input.source} is Lean ${found ?? "unknown"}, but statechart requires ${input.wanted}.`,
+      `${input.source} 是 Lean ${found ?? "未知版本"}，但 statechart 需要 ${input.wanted}。`,
     );
   }
 }
@@ -182,7 +182,7 @@ async function resolveToolchain(input: {
     const lean = path.join(binDir, binName("lean"));
     const lake = path.join(binDir, binName("lake"));
     if (!fs.existsSync(lean) || !fs.existsSync(lake)) {
-      throw new Error(`LEAN_SYSROOT=${sysroot} is missing bin/lean or bin/lake.`);
+      throw new Error(`LEAN_SYSROOT=${sysroot} 缺少 bin/lean 或 bin/lake。`);
     }
     const env = withBinDir(binDir, process.env);
     await verifyLeanVersion({
@@ -207,7 +207,7 @@ async function resolveToolchain(input: {
     const found = parseLeanVersionOutput(probe.stdout);
     if (found !== wanted) {
       throw new Error(
-        `Lean on PATH is ${found ?? "unknown"}, but statechart requires ${wanted}. Set LEAN_SYSROOT to a ${wanted} toolchain.`,
+        `PATH 中的 Lean 是 ${found ?? "未知版本"}，但 statechart 需要 ${wanted}。请把 LEAN_SYSROOT 设为 ${wanted} 工具链。`,
       );
     }
     const lakeProbe = await runChild({
@@ -281,8 +281,8 @@ async function resolveToolchain(input: {
 
   throw new Error(
     [
-      `Cannot find Lean ${wanted}.`,
-      "Install elan (https://github.com/leanprover/elan) or set LEAN_SYSROOT.",
+      `找不到 Lean ${wanted}。`,
+      "请安装 elan（https://github.com/leanprover/elan）或设置 LEAN_SYSROOT。",
     ].join("\n"),
   );
 }
@@ -306,7 +306,7 @@ export async function extractFactsBatch(input: {
 }): Promise<Facts[]> {
   if (input.theorems.length === 0) return [];
   const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
+  if (!fs.existsSync(absFile)) throw new Error(`找不到 Lean 文件 ${input.file}。`);
 
   const pkg = findPackageRoot(absFile);
   const pinnedVersion = pkg.toolchainFile
@@ -332,7 +332,7 @@ export async function extractFactsBatch(input: {
     });
     if (setupRes.status !== 0) {
       const detail = setupRes.stderr.trim() || setupRes.stdout.trim() || setupRes.error?.message;
-      throw new Error(`lake setup-file failed for ${rel} (exit ${setupRes.status}):\n${detail}`);
+      throw new Error(`lake setup-file 在 ${rel} 上失败（退出码 ${setupRes.status}）：\n${detail}`);
     }
     setupJson = setupRes.stdout.trim();
   } else {
@@ -355,7 +355,7 @@ export async function extractFactsBatch(input: {
     });
     if (res.status !== 0) {
       const detail = res.stderr.trim() || res.stdout.trim() || res.error?.message;
-      throw new Error(detail || `Extract.lean failed with exit ${res.status}.`);
+      throw new Error(detail || `Extract.lean 以退出码 ${res.status} 失败。`);
     }
     const rawOut = fs.existsSync(outPath) ? fs.readFileSync(outPath, "utf8") : "";
     const lines = rawOut
@@ -364,7 +364,7 @@ export async function extractFactsBatch(input: {
       .filter((line) => line.length > 0);
     if (lines.length !== input.theorems.length) {
       throw new Error(
-        `Extract.lean returned ${lines.length} results for ${input.theorems.length} theorems in ${relFile}.`,
+        `Extract.lean 为 ${relFile} 中的 ${input.theorems.length} 个定理返回了 ${lines.length} 个结果。`,
       );
     }
     return lines.map(parseFacts);
@@ -392,14 +392,14 @@ export async function extractFacts(input: {
     const fileMatches = path.basename(facts.file) === path.basename(input.file);
     if (!targetMatches || !fileMatches) {
       throw new Error(
-        `STATECHART_LEAN_REPLAY facts (${facts.file} ${facts.target}) do not match requested ${path.basename(input.file)} ${input.theorem}.`,
+        `STATECHART_LEAN_REPLAY 的 facts（${facts.file} ${facts.target}）与请求的 ${path.basename(input.file)} ${input.theorem} 不匹配。`,
       );
     }
     return facts;
   }
 
   const absFile = path.resolve(input.file);
-  if (!fs.existsSync(absFile)) throw new Error(`Cannot find Lean file ${input.file}.`);
+  if (!fs.existsSync(absFile)) throw new Error(`找不到 Lean 文件 ${input.file}。`);
 
   const pkg = findPackageRoot(absFile);
   const pinnedVersion = pkg.toolchainFile
@@ -417,7 +417,7 @@ export async function extractFacts(input: {
       signal: input.signal,
     });
     if (res.status !== 0) {
-      throw new Error(res.stderr.trim() || `Extractor exited ${res.status}.`);
+      throw new Error(res.stderr.trim() || `提取器以退出码 ${res.status} 退出。`);
     }
     return parseFacts(res.stdout);
   }

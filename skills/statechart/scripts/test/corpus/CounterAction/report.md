@@ -1,20 +1,20 @@
 # CounterAction
 
-TLC reached 5 states and 4 steps. The chart draws 5 states and 5 arrows.
-1 step that the constraints exclude ends a rule's path, and the chart includes it. TLC checks the rules after such a step, but it does not take the step.
+TLC 到达了 5 个状态和 4 个步骤。图表绘制了 5 个状态和 5 条箭头。
+有 1 个被约束排除的步骤结束了一条规则的路径，图表也包含它。TLC 会在这样的步骤之后检查规则，但不会真正走这一步。
 
-## NotThree breaks
-The shortest path has 1 step:
+## NotThree 被违反
+最短路径有 1 个步骤：
 0. 0
 1. Jump: 3
 
-## NotFour breaks
-The shortest path has 4 steps:
+## NotFour 被违反
+最短路径有 4 个步骤：
 0. 0
 1. Inc: 1
 2. Inc: 2
 3. Inc: 3
 4. Inc: 4
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

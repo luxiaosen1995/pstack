@@ -24,31 +24,31 @@ const KIND_SET: ReadonlySet<string> = new Set(DECL_KINDS);
 type RawRecord = { [key: string]: unknown };
 
 const fail = (where: string, expected: string): never => {
-  throw new Error(`Invalid facts JSON at ${where}: expected ${expected}.`);
+  throw new Error(`facts JSON 在 ${where} 处无效：应为${expected}。`);
 };
 
 const isObj = (v: unknown): v is RawRecord =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const obj = (v: unknown, where: string): RawRecord => (isObj(v) ? v : fail(where, "an object"));
+const obj = (v: unknown, where: string): RawRecord => (isObj(v) ? v : fail(where, "对象"));
 
 const str = (v: unknown, where: string): string =>
-  typeof v === "string" ? v : fail(where, "a string");
+  typeof v === "string" ? v : fail(where, "字符串");
 
 const optStr = (v: unknown, where: string): string | undefined =>
   v === null || v === undefined ? undefined : str(v, where);
 
 const bool = (v: unknown, where: string): boolean =>
-  typeof v === "boolean" ? v : fail(where, "a boolean");
+  typeof v === "boolean" ? v : fail(where, "布尔值");
 
 const int = (v: unknown, where: string): number =>
-  typeof v === "number" && Number.isInteger(v) ? v : fail(where, "an integer");
+  typeof v === "number" && Number.isInteger(v) ? v : fail(where, "整数");
 
 const optInt = (v: unknown, where: string): number | undefined =>
   v === null || v === undefined ? undefined : int(v, where);
 
 const arr = (v: unknown, where: string): unknown[] =>
-  Array.isArray(v) ? v : fail(where, "an array");
+  Array.isArray(v) ? v : fail(where, "数组");
 
 const strArr = (v: unknown, where: string): string[] =>
   arr(v, where).map((item, i) => str(item, `${where}[${i}]`));
@@ -58,7 +58,7 @@ const intArr = (v: unknown, where: string): number[] =>
 
 const declKind = (v: unknown, where: string): DeclKind => {
   const s = str(v, where);
-  if (!KIND_SET.has(s)) fail(where, `one of ${DECL_KINDS.join(", ")}`);
+  if (!KIND_SET.has(s)) fail(where, `${DECL_KINDS.join(", ")} 之一`);
   switch (s) {
     case "theorem":
     case "axiom":
@@ -70,7 +70,7 @@ const declKind = (v: unknown, where: string): DeclKind => {
     case "quot":
       return s;
     default:
-      return fail(where, `one of ${DECL_KINDS.join(", ")}`);
+      return fail(where, `${DECL_KINDS.join(", ")} 之一`);
   }
 };
 
@@ -147,14 +147,14 @@ const hyp = (v: unknown, where: string): Hyp => {
 const goalFinal = (v: unknown, where: string): GoalFinal => {
   const s = str(v, where);
   if (s === "assigned" || s === "open" || s === "gone") return s;
-  return fail(where, "assigned, open, or gone");
+  return fail(where, "assigned、open 或 gone");
 };
 
 const goalClosedBy = (v: unknown, where: string): GoalClosedBy => {
   if (v === null || v === undefined) return undefined;
   const s = str(v, where);
   if (s === "proof" || s === "sorry" || s === "error") return s;
-  return fail(where, "proof, sorry, error, or null");
+  return fail(where, "proof、sorry、error 或 null");
 };
 
 const goal = (v: unknown, where: string): Goal => {
@@ -182,7 +182,7 @@ const step = (v: unknown, where: string): Step => {
 
 const reachEntry = (v: unknown, where: string): [number, number[]] => {
   const pair = arr(v, where);
-  if (pair.length !== 2) fail(where, "a [goalId, goalId[]] pair");
+  if (pair.length !== 2) fail(where, "[goalId, goalId[]] 对");
   return [int(pair[0], `${where}[0]`), intArr(pair[1], `${where}[1]`)];
 };
 
@@ -212,7 +212,7 @@ const root = (v: unknown, where: string): Root => {
       where: w,
     };
   }
-  return fail(`${where}.where`, "body, term, or termination");
+  return fail(`${where}.where`, "body、term 或 termination");
 };
 
 const script = (v: unknown, where: string): Script => {
@@ -240,7 +240,7 @@ const message = (v: unknown, where: string): Message => {
       text: str(o.text, `${where}.text`),
     };
   }
-  return fail(`${where}.severity`, "error or warning");
+  return fail(`${where}.severity`, "error 或 warning");
 };
 
 export function readFacts(raw: unknown): Facts {
@@ -268,7 +268,7 @@ export function parseFacts(text: string): Facts {
     parsed = JSON.parse(text);
   } catch (error) {
     throw new Error(
-      `Cannot parse facts JSON: ${error instanceof Error ? error.message : String(error)}`,
+      `无法解析 facts JSON：${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
   }

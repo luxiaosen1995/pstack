@@ -108,7 +108,7 @@ test(
       assert.equal(facts.messages.length, 0);
       const out = compileLean(facts);
       assert.equal(out.exit, 0);
-      assert.match(out.report, /Clean\. Closed proof/);
+      assert.match(out.report, /检查通过。封闭证明/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -195,13 +195,13 @@ test(
           `${thm}: proof.mmd must mark at least one block:\n${proofMmd}`,
         );
         if (thm === "mF2") {
-          assert.match(out.report, /## Messages/, "mF2 must include mutual termination error");
+          assert.match(out.report, /## 消息/, "mF2 must include mutual termination error");
         }
         if (thm === "termSorry" || thm === "armSorry" || thm === "termAx") {
-          assert.match(proofMmd, /Partial proof: term-mode parts omitted/, `${thm} is partial`);
+          assert.match(proofMmd, /部分证明：省略了 term 模式的部分/, `${thm} is partial`);
         }
         if (thm === "viaCustomAxDef" || thm === "termAx") {
-          assert.match(proofMmd, /Depends on custom axiom/, `${thm} custom axiom badge`);
+          assert.match(proofMmd, /依赖自定义公理/, `${thm} custom axiom badge`);
         }
       }
 
@@ -256,7 +256,7 @@ test(
       const genOut = compileLean(await extractFacts({ file: genFile, theorem: "genSorry" }));
       assert.equal(genOut.exit, 1);
       assert.doesNotMatch(genOut.report, /^Clean\./m);
-      assert.match(genOut.report, /^Audit findings:/m);
+      assert.match(genOut.report, /^审计发现：/m);
 
       const mutFile = path.join(tmp, "MutSorry.lean");
       fs.writeFileSync(
@@ -274,8 +274,8 @@ test(
       );
       const mutOut = compileLean(await extractFacts({ file: mutFile, theorem: "mS1" }));
       assert.equal(mutOut.exit, 1);
-      assert.match(mutOut.report, /unproven gap \(sorry\) in mS2 \(6:14\): mS1$/m);
-      assert.match(mutOut.files.get("lemmas.mmd") ?? "", /sorry in mS2/);
+      assert.match(mutOut.report, /未证明的缺口（sorry），位于 mS2（6:14）：mS1$/m);
+      assert.match(mutOut.files.get("lemmas.mmd") ?? "", /sorry 位于 mS2/);
 
       const auxFile = path.join(tmp, "AuxNames.lean");
       fs.writeFileSync(
@@ -401,7 +401,7 @@ test(
         assert.match(out.files.get("proof.mmd") ?? "", /class b0 subRoot/, partialFacts.target);
         assert.match(
           out.files.get("proof.mmd") ?? "",
-          /Partial proof: term-mode parts omitted/,
+          /部分证明：省略了 term 模式的部分/,
           partialFacts.target,
         );
         assert.doesNotMatch(
@@ -422,7 +422,7 @@ test(
         assert.match(out.files.get("proof.mmd") ?? "", /class b0 goalRoot/, completeFacts.target);
         assert.doesNotMatch(
           out.files.get("proof.mmd") ?? "",
-          /Partial proof/,
+          /部分证明/,
           completeFacts.target,
         );
       }
@@ -464,8 +464,8 @@ test(
           0,
           `${cleanFacts.target} polluted by mutual sibling:\n${out.report}`,
         );
-        assert.match(out.report, /Clean\. Closed proof/);
-        assert.doesNotMatch(out.report, /## Messages/);
+        assert.match(out.report, /检查通过。封闭证明/);
+        assert.doesNotMatch(out.report, /## 消息/);
       }
       for (const failFacts of [f1, f2]) {
         const out = compileLean(failFacts);
@@ -561,20 +561,20 @@ test(
       for (const name of ["c1", "c2", "useC", "a1", "a3", "useA", "b1", "b3", "useB"]) {
         const out = byTarget.get(name)!;
         assert.equal(out.exit, 1, `${name} must exit 1`);
-        const doubtLines = [...out.report.matchAll(/^\d+\. unproven gap/gm)];
+        const doubtLines = [...out.report.matchAll(/^\d+\. 未证明的缺口/gm)];
         assert.equal(doubtLines.length, 2, `${name} should report 2 distinct gaps:\n${out.report}`);
       }
-      assert.match(byTarget.get("c1")!.report, /in c1 \(4:9\)/);
-      assert.match(byTarget.get("c1")!.report, /in c2 \(9:9\)/);
-      assert.match(byTarget.get("a3")!.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
-      assert.match(byTarget.get("b3")!.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
+      assert.match(byTarget.get("c1")!.report, /位于 c1（4:9）/);
+      assert.match(byTarget.get("c1")!.report, /位于 c2（9:9）/);
+      assert.match(byTarget.get("a3")!.files.get("proof.mmd") ?? "", /依赖未证明的缺口/);
+      assert.match(byTarget.get("b3")!.files.get("proof.mmd") ?? "", /依赖未证明的缺口/);
 
       for (const pName of pNames) {
         const out = byTarget.get(pName)!;
         assert.equal(out.exit, 1, `${pName} must exit 1`);
         assert.match(
           out.report,
-          new RegExp(`in ${pName}\\.go \\(\\d+:\\d+\\): ${pName} -> ${pName}\\.go`),
+          new RegExp(`位于 ${pName}\\.go（\\d+:\\d+）：${pName} -> ${pName}\\.go`),
         );
       }
 
@@ -644,12 +644,12 @@ test(
       });
       const innocentOut = compileLean(topBatch[0]);
       assert.equal(innocentOut.exit, 0);
-      assert.match(innocentOut.report, /Clean\. Closed proof/);
+      assert.match(innocentOut.report, /检查通过。封闭证明/);
 
       const topOut = compileLean(topBatch[1]);
       assert.equal(topOut.exit, 1);
       assert.doesNotMatch(topOut.report, /in CrossPkg\.innocent/);
-      assert.doesNotMatch(topOut.files.get("lemmas.mmd") ?? "", /innocent<br\/>Unproven/);
+      assert.doesNotMatch(topOut.files.get("lemmas.mmd") ?? "", /innocent<br\/>未证明的缺口/);
       assert.match(topOut.report, /in CrossPkg\.imp/);
 
       const userOut = compileLean(
@@ -762,20 +762,20 @@ test(
         const out = byTarget.get(name)!;
         assert.equal(out.exit, 1, `${name} must exit 1`);
         const mmd = out.files.get("proof.mmd") ?? "";
-        assert.doesNotMatch(mmd, /\bProven\b/, `${name} drew Proven:\n${mmd}`);
+        assert.doesNotMatch(mmd, /已证明/, `${name} drew Proven:\n${mmd}`);
         assert.doesNotMatch(mmd, /class b\d+ closed/, `${name} drew closed:\n${mmd}`);
       }
 
       const shadowOut = byTarget.get("shadow")!;
       assert.equal(shadowOut.exit, 0);
-      assert.doesNotMatch(shadowOut.files.get("proof.mmd") ?? "", /uses key|Depends on/);
+      assert.doesNotMatch(shadowOut.files.get("proof.mmd") ?? "", /使用 key|依赖/);
 
       const t1Out = byTarget.get("t1term")!;
       assert.equal(t1Out.exit, 0);
       assert.match(t1Out.files.get("proof.mmd") ?? "", /class b0 goalRoot/);
       assert.match(t1Out.files.get("proof.mmd") ?? "", /class b3 termRoot/);
-      assert.match(t1Out.files.get("proof.mmd") ?? "", /Termination goal/);
-      assert.doesNotMatch(t1Out.files.get("proof.mmd") ?? "", /subRoot|Partial proof/);
+      assert.match(t1Out.files.get("proof.mmd") ?? "", /终止性目标/);
+      assert.doesNotMatch(t1Out.files.get("proof.mmd") ?? "", /subRoot|部分证明/);
 
       for (const name of ["multiMask", "y10"]) {
         const out = byTarget.get(name)!;
@@ -783,7 +783,7 @@ test(
         assert.match(out.files.get("proof.mmd") ?? "", /class b0 subRoot/, name);
         assert.match(
           out.files.get("proof.mmd") ?? "",
-          /Partial proof: term-mode parts omitted/,
+          /部分证明：省略了 term 模式的部分/,
           name,
         );
       }
@@ -791,26 +791,26 @@ test(
       const feOut = byTarget.get("fieldEqns")!;
       assert.equal(feOut.exit, 0);
       assert.match(feOut.files.get("proof.mmd") ?? "", /class b0 goalRoot/);
-      assert.doesNotMatch(feOut.files.get("proof.mmd") ?? "", /subRoot|Partial proof/);
+      assert.doesNotMatch(feOut.files.get("proof.mmd") ?? "", /subRoot|部分证明/);
 
       const useDOut = byTarget.get("useD")!;
       assert.equal(useDOut.exit, 1);
-      assert.match(useDOut.files.get("proof.mmd") ?? "", /Depends on failing step/);
-      assert.doesNotMatch(useDOut.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
-      assert.match(useDOut.files.get("lemmas.mmd") ?? "", /Depends on failing step/);
-      assert.doesNotMatch(useDOut.files.get("lemmas.mmd") ?? "", /Depends on unproven gap/);
+      assert.match(useDOut.files.get("proof.mmd") ?? "", /依赖失败的步骤/);
+      assert.doesNotMatch(useDOut.files.get("proof.mmd") ?? "", /依赖未证明的缺口/);
+      assert.match(useDOut.files.get("lemmas.mmd") ?? "", /依赖失败的步骤/);
+      assert.doesNotMatch(useDOut.files.get("lemmas.mmd") ?? "", /依赖未证明的缺口/);
 
       const useAxOut = byTarget.get("useAx")!;
       assert.equal(useAxOut.exit, 1);
-      assert.match(useAxOut.files.get("proof.mmd") ?? "", /Depends on custom axiom/);
-      assert.match(useAxOut.files.get("lemmas.mmd") ?? "", /Depends on custom axiom/);
-      assert.doesNotMatch(useAxOut.files.get("lemmas.mmd") ?? "", /Depends on unproven gap/);
+      assert.match(useAxOut.files.get("proof.mmd") ?? "", /依赖自定义公理/);
+      assert.match(useAxOut.files.get("lemmas.mmd") ?? "", /依赖自定义公理/);
+      assert.doesNotMatch(useAxOut.files.get("lemmas.mmd") ?? "", /依赖未证明的缺口/);
 
       const useNatOut = byTarget.get("useNat")!;
       assert.equal(useNatOut.exit, 1);
-      assert.match(useNatOut.files.get("proof.mmd") ?? "", /Depends on native_decide/);
-      assert.match(useNatOut.files.get("lemmas.mmd") ?? "", /Depends on native_decide/);
-      assert.doesNotMatch(useNatOut.files.get("lemmas.mmd") ?? "", /Depends on unproven gap/);
+      assert.match(useNatOut.files.get("proof.mmd") ?? "", /依赖native_decide/);
+      assert.match(useNatOut.files.get("lemmas.mmd") ?? "", /依赖native_decide/);
+      assert.doesNotMatch(useNatOut.files.get("lemmas.mmd") ?? "", /依赖未证明的缺口/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -856,9 +856,9 @@ test(
         }),
       );
       assert.equal(n1Out.exit, 1);
-      assert.match(n1Out.report, /2 unproven paths/);
-      assert.match(n1Out.report, /in valA/);
-      assert.match(n1Out.report, /in valB/);
+      assert.match(n1Out.report, /2 条未证明路径/);
+      assert.match(n1Out.report, /位于 valA/);
+      assert.match(n1Out.report, /位于 valB/);
 
       const allFile = path.join(tmp, "Coverage.lean");
       fs.writeFileSync(
@@ -964,21 +964,21 @@ test(
 
       const n2 = byTarget.get("host.two")!;
       assert.equal(n2.exit, 1);
-      assert.match(n2.files.get("proof.mmd") ?? "", /uses three|uses host\.three/);
-      assert.match(n2.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
-      assert.doesNotMatch(n2.files.get("proof.mmd") ?? "", /\bProven\b/);
+      assert.match(n2.files.get("proof.mmd") ?? "", /使用 three|使用 host\.three/);
+      assert.match(n2.files.get("proof.mmd") ?? "", /依赖未证明的缺口/);
+      assert.doesNotMatch(n2.files.get("proof.mmd") ?? "", /已证明/);
 
       for (const name of ["tm", "tmSorry", "tmLambda"]) {
         const out = byTarget.get(name)!;
         assert.equal(out.exit, 1);
-        assert.doesNotMatch(out.files.get("proof.mmd") ?? "", /\bProven\b/, name);
+        assert.doesNotMatch(out.files.get("proof.mmd") ?? "", /已证明/, name);
         assert.doesNotMatch(out.files.get("proof.mmd") ?? "", /class b\d+ closed/, name);
       }
 
       const n4Chain = byTarget.get("n4Chain")!;
       assert.equal(n4Chain.exit, 1);
       assert.match(n4Chain.files.get("proof.mmd") ?? "", /\+ h : 1 = 2/);
-      assert.doesNotMatch(n4Chain.files.get("proof.mmd") ?? "", /\bProven\b/);
+      assert.doesNotMatch(n4Chain.files.get("proof.mmd") ?? "", /已证明/);
       assert.doesNotMatch(n4Chain.files.get("proof.mmd") ?? "", /class b\d+ closed/);
 
       const n4Clean = byTarget.get("n4Clean")!;
@@ -987,15 +987,15 @@ test(
 
       const p1 = byTarget.get("p1Case")!;
       assert.equal(p1.exit, 1);
-      assert.match(p1.files.get("proof.mmd") ?? "", /Unproven gap \(sorry\)/);
-      assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /Failing step: Unknown identifier/);
-      assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /\bProven\b/);
+      assert.match(p1.files.get("proof.mmd") ?? "", /未证明的缺口（sorry）/);
+      assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /失败的步骤：Unknown identifier/);
+      assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /已证明/);
 
       const mcA = byTarget.get("mcA")!;
       const mcB = byTarget.get("mcB")!;
       assert.equal(mcB.exit, 0);
       assert.equal(mcA.exit, 1);
-      assert.doesNotMatch(mcA.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
+      assert.doesNotMatch(mcA.files.get("proof.mmd") ?? "", /依赖未证明的缺口/);
 
       for (const name of ["p4NestedAnd", "p4NestedParent", "p4DottedMissing"]) {
         const out = byTarget.get(name)!;
@@ -1003,19 +1003,19 @@ test(
         assert.match(out.files.get("proof.mmd") ?? "", /class b0 subRoot/, name);
         assert.match(
           out.files.get("proof.mmd") ?? "",
-          /Partial proof: term-mode parts omitted/,
+          /部分证明：省略了 term 模式的部分/,
           name,
         );
       }
       const p4Dot = byTarget.get("p4DottedComplete")!;
       assert.equal(p4Dot.exit, 0);
       assert.match(p4Dot.files.get("proof.mmd") ?? "", /class b0 goalRoot/);
-      assert.doesNotMatch(p4Dot.files.get("proof.mmd") ?? "", /subRoot|Partial proof/);
+      assert.doesNotMatch(p4Dot.files.get("proof.mmd") ?? "", /subRoot|部分证明/);
 
       const p5 = byTarget.get("p5Mix")!;
       assert.equal(p5.exit, 1);
-      assert.match(p5.files.get("lemmas.mmd") ?? "", /Depends on custom axiom \/ native_decide/);
-      assert.match(p5.files.get("proof.mmd") ?? "", /Depends on custom axiom \/ native_decide/);
+      assert.match(p5.files.get("lemmas.mmd") ?? "", /依赖自定义公理 \/ native_decide/);
+      assert.match(p5.files.get("proof.mmd") ?? "", /依赖自定义公理 \/ native_decide/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

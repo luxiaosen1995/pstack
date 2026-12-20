@@ -117,7 +117,7 @@ test("contract rejects theorem-to-theorem cycles", () => {
     target: "M.a",
     decls: [makeDecl("M.a", { uses: ["M.b"] }), makeDecl("M.b", { uses: ["M.a"] })],
   });
-  assert.throws(() => contract(facts), /Cycle in visible lemma graph/);
+  assert.throws(() => contract(facts), /可见引理图中存在环/);
 });
 
 test("trust distinguishes sorry, synthetic error, native axioms, custom axioms, and standard axioms", () => {
@@ -262,7 +262,7 @@ test("checkAxioms fails loudly on missing or extra axioms", () => {
     outside: [{ name: "propext", kind: "axiom", home: "Init.Core", axioms: ["propext"] }],
   });
   const graph = contract(facts);
-  assert.throws(() => checkAxioms({ facts, graph }), /missing \[Classical\.choice\]/);
+  assert.throws(() => checkAxioms({ facts, graph }), /缺少 \[Classical\.choice\]/);
 });
 
 test("compileLean produces clean output with exit 0 and doubt output with exit 1", () => {
@@ -281,7 +281,7 @@ test("compileLean produces clean output with exit 0 and doubt output with exit 1
   const outClean = compileLean(clean);
   assert.equal(outClean.exit, 0);
   assert.deepEqual([...outClean.files.keys()].sort(), ["facts.json", "lemmas.mmd", "report.md"]);
-  assert.match(outClean.report, /Clean\. Closed proof/);
+  assert.match(outClean.report, /检查通过。封闭证明/);
 
   const dirty = makeFacts({
     target: "Demo.main",
@@ -297,17 +297,17 @@ test("compileLean produces clean output with exit 0 and doubt output with exit 1
   });
   const outDirty = compileLean(dirty);
   assert.equal(outDirty.exit, 1);
-  assert.match(outDirty.report, /## Doubt paths/);
+  assert.match(outDirty.report, /## 疑点路径/);
   assert.match(outDirty.files.get("lemmas.mmd") ?? "", /n0 ==> n1/);
   assert.match(outDirty.files.get("lemmas.mmd") ?? "", /class n1 sorry/);
 });
 
 test("parseFacts rejects wrong format version and malformed fields", () => {
-  assert.throws(() => parseFacts("{"), /Cannot parse facts JSON/);
-  assert.throws(() => parseFacts(JSON.stringify({ format: 2 })), /at format: expected 1/);
+  assert.throws(() => parseFacts("{"), /无法解析 facts JSON/);
+  assert.throws(() => parseFacts(JSON.stringify({ format: 2 })), /在 format 处无效：应为1/);
   assert.throws(
     () => parseFacts(JSON.stringify({ format: 1, lean: 123 })),
-    /at lean: expected a string/,
+    /在 lean 处无效：应为字符串/,
   );
 });
 
@@ -315,7 +315,7 @@ test("toolchain parser accepts v4.34.1 and rejects unsupported pins", () => {
   assert.equal(parseLeanToolchain("leanprover/lean4:v4.34.1\n"), "v4.34.1");
   assert.equal(parseLeanToolchain("4.34.1\n"), "v4.34.1");
   assert.equal(assertSupportedLean("v4.34.1"), "v4.34.1");
-  assert.throws(() => assertSupportedLean("v4.32.2"), /Unsupported Lean toolchain/);
+  assert.throws(() => assertSupportedLean("v4.32.2"), /不支持的 Lean 工具链/);
   const tool = miseLeanTool({ version: "v4.34.1", platform: "linux_x86_64" });
   assert.ok(
     tool && tool.includes("3013aba02bb8bf31b1cf8c9d956d60fb95bb1c10920dfe91abcaa59cb461ddac"),

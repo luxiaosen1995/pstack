@@ -188,15 +188,15 @@ test("the pipeline turns a hand-built graph into the out folder's files with no 
     [
       "# Two",
       "",
-      "TLC reached 2 states and 1 steps. The chart draws 2 states and 1 arrows.",
+      "TLC 到达了 2 个状态和 1 个步骤。图表绘制了 2 个状态和 1 条箭头。",
       "",
-      "## Small breaks",
-      "The shortest path has 1 step:",
+      "## Small 被违反",
+      "最短路径有 1 个步骤：",
       "0. 0",
       "1. Grow: 1",
       "",
-      "## Settles breaks",
-      "TLC found a counterexample. It is in tlc-Settles.out.",
+      "## Settles 被违反",
+      "TLC 找到了一个反例，位于 tlc-Settles.out。",
     ].join("\n"),
   );
   assert.match(
@@ -207,7 +207,7 @@ test("the pipeline turns a hand-built graph into the out folder's files with no 
   const holds = compile(twoStates([]), noView);
   assert.equal(holds.exit, 0);
   assert.deepEqual([...holds.files.keys()], ["chart.mmd", "report.md", "tlc.out"]);
-  assert.match(holds.report, /^## Rules that hold\nSmall, Settles$/m);
+  assert.match(holds.report, /^## 成立的规则\nSmall, Settles$/m);
   assert.doesNotMatch(body(holds.files, "chart.mmd"), /breaks/);
 });
 
@@ -228,12 +228,12 @@ test("an invariant and a property with one name stay two rules", () => {
     return compile(result, noView).report;
   };
   const both = reportWithSmallProperty([small]);
-  assert.match(both, /^## Small breaks\nThe shortest path has 1 step:$/m);
+  assert.match(both, /^## Small 被违反\n最短路径有 1 个步骤：$/m);
   assert.match(
     both,
-    /^## Small breaks\nTLC's counterexample is in tlc-Small\.out\. It has 1 step:$/m,
+    /^## Small 被违反\nTLC 的反例位于 tlc-Small\.out。反例有 1 个步骤：$/m,
   );
-  assert.match(reportWithSmallProperty([]), /^## Rules that hold\nSmall$/m);
+  assert.match(reportWithSmallProperty([]), /^## 成立的规则\nSmall$/m);
 });
 
 test("a PROPERTY that breaks with no path writes TLC's counterexample", () => {
@@ -242,7 +242,7 @@ test("a PROPERTY that breaks with no path writes TLC's counterexample", () => {
   const { report, files } = compile(result, noView);
   assert.match(
     report,
-    /^## Settles breaks\nTLC found a counterexample\. It is in tlc-Settles\.out\.$/m,
+    /^## Settles 被违反\nTLC 找到了一个反例，位于 tlc-Settles\.out。$/m,
   );
   assert.equal(body(files, "tlc-Settles.out"), "State 1: <Initial predicate>\nx = 0\n");
 });
@@ -251,7 +251,7 @@ test("a rule named NoDeadlock leaves the deadlock rule a name of its own", () =>
   const holds = (result: CheckResult) => {
     result.spec.deadlock = true;
     result.rules = holding(result.spec);
-    return compile(result, noView).report.match(/^## Rules that hold\n(.*)$/m)?.[1];
+    return compile(result, noView).report.match(/^## 成立的规则\n(.*)$/m)?.[1];
   };
   const invariant = twoStates([]);
   invariant.spec.invariants = ["NoDeadlock"];

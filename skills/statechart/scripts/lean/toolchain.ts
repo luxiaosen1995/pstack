@@ -36,17 +36,17 @@ export function parseLeanToolchain(raw: string): string {
     .split(/\r?\n/)
     .map((entry) => entry.trim())
     .find((entry) => entry.length > 0 && !entry.startsWith("#"));
-  if (!line) throw new Error("lean-toolchain is empty.");
+  if (!line) throw new Error("lean-toolchain 为空。");
   const colon = line.lastIndexOf(":");
   const tag = colon === -1 ? line : line.slice(colon + 1);
-  if (!tag) throw new Error(`Cannot read Lean version from lean-toolchain entry ${line}.`);
+  if (!tag) throw new Error(`无法从 lean-toolchain 条目 ${line} 读取 Lean 版本。`);
   return tag.startsWith("v") ? tag : `v${tag}`;
 }
 
 export function assertSupportedLean(version: string): string {
   if (!(version in SUPPORTED_RELEASES))
     throw new Error(
-      `Unsupported Lean toolchain ${version}. statechart supports only ${SUPPORTED_LEAN}.`,
+      `不支持的 Lean 工具链 ${version}。statechart 仅支持 ${SUPPORTED_LEAN}。`,
     );
   return version;
 }

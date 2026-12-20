@@ -1,12 +1,12 @@
-### Authoring or modifying a skill
+### 编写或修改技能
 
-**You own the skill's voice.**
+**你负责这个技能的声音。**
 
-1. Use your skill-authoring skill: **create-skill** in Cursor (built in), or Anthropic's `skill-creator` elsewhere. With neither, follow the Agent Skills format at agentskills.io.
-2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
-3. Test cases if structural. Skip if subjective.
-4. Run **Opening a PR**.
+1. 使用你手头的技能编写工具：Cursor 里是内置的 **create-skill**，其他地方用 Anthropic 的 `skill-creator`。两者都没有时，遵循 agentskills.io 上的 Agent Skills 格式。
+2. 验证技能：frontmatter 有 `name` 和 `description`，引用的文件存在，跨技能链接能解析。
+3. 结构性的内容写测试用例。主观的跳过。
+4. 运行**创建 PR（Opening a PR）**。
 
-When in doubt, delete. Keep only prose that changes a decision. Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the **encode-lessons-in-structure** principle skill. Delegate to other skills by path. Don't restate. A workflow you keep hitting but isn't captured → propose a new skill.
+拿不准时，删。只保留会改变决策的文字。直接告诉它去做，省掉理由。只有当没有理由规则就令人困惑时才解释。语气与范围相称。按 **encode-lessons-in-structure** 原则技能，指向结构化的来源（类型、README、配置）。按路径委派给其他技能。不要重复复述。你反复碰到却没被写下来的工作流 → 提议一个新技能。
 
-**Reply:** summary of the skill, key design decisions, validation notes.
+**回复：** 技能摘要、关键设计决策、验证说明。

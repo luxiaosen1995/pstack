@@ -38,7 +38,7 @@ export function checkLeanView(
   const extra = Object.keys(view).filter((name) => !VIEW_EXPORTS.includes(name));
   if (extra.length > 0) {
     throw new Error(
-      `The view exports ${list(extra)}, which the command does not read. Export only ${list(VIEW_EXPORTS)}.`,
+      `视图导出了 ${list(extra)}，但命令不会读取它们。只能导出 ${list(VIEW_EXPORTS, "或")}。`,
     );
   }
 
@@ -47,31 +47,31 @@ export function checkLeanView(
   if (rawTitle !== undefined) {
     if (typeof rawTitle === "string") {
       if (!isValidLabel(rawTitle)) {
-        throw new Error(`The view's title must be a non-empty string, got ${literal(rawTitle)}.`);
+        throw new Error(`视图的 title 必须是非空字符串，但得到 ${literal(rawTitle)}。`);
       }
       title = { lemmas: rawTitle, proof: rawTitle };
     } else if (isPlainObject(rawTitle)) {
       const badKeys = Object.keys(rawTitle).filter((k) => !TITLE_KEYS.includes(k));
       if (badKeys.length > 0) {
         throw new Error(
-          `The view's title has unknown keys ${list(badKeys)}. Use only ${list(TITLE_KEYS)}.`,
+          `视图的 title 含有未知键 ${badKeys.join("、")}。只能使用 ${TITLE_KEYS.join("、")}。`,
         );
       }
       const lemmas = rawTitle.lemmas;
       const proof = rawTitle.proof;
       if (lemmas !== undefined && !isValidLabel(lemmas)) {
         throw new Error(
-          `The view's title.lemmas must be a non-empty string, got ${literal(lemmas)}.`,
+          `视图的 title.lemmas 必须是非空字符串，但得到 ${literal(lemmas)}。`,
         );
       }
       if (proof !== undefined && !isValidLabel(proof)) {
         throw new Error(
-          `The view's title.proof must be a non-empty string, got ${literal(proof)}.`,
+          `视图的 title.proof 必须是非空字符串，但得到 ${literal(proof)}。`,
         );
       }
       title = { lemmas, proof };
     } else {
-      throw new Error("The view's title must be a string or a plain object { lemmas?, proof? }.");
+      throw new Error("视图的 title 必须是字符串或普通对象 { lemmas?, proof? }。");
     }
   }
 
@@ -79,14 +79,14 @@ export function checkLeanView(
   const pickFn = (name: string) => {
     const v = view[name];
     if (v === undefined || isFunction(v)) return v;
-    wrong.push(`${name} must be a function`);
+    wrong.push(`${name} 必须是函数`);
     return undefined;
   };
   const rawLemma = pickFn("lemma");
   const rawGroup = pickFn("group");
   const rawBranch = pickFn("branch");
   const rawCaseLabel = pickFn("caseLabel");
-  if (wrong.length > 0) throw new Error(`The view's ${list(wrong)}.`);
+  if (wrong.length > 0) throw new Error(`视图配置有误：${wrong.join("；")}。`);
 
   const lemma =
     rawLemma &&
@@ -97,7 +97,7 @@ export function checkLeanView(
       if (typeof res === "string") {
         if (!isValidLabel(res)) {
           throw new Error(
-            `The view's lemma() returned ${literal(res)} for ${info.userName}. Return a non-empty string, { label, group?, hide? }, null, or undefined.`,
+            `视图的 lemma() 为 ${info.userName} 返回了 ${literal(res)}。请返回非空字符串、{ label, group?, hide? }、null 或 undefined。`,
           );
         }
         return { hide: false, label: res, group: undefined };
@@ -106,29 +106,29 @@ export function checkLeanView(
         const badKeys = Object.keys(res).filter((k) => !LEMMA_KEYS.includes(k));
         if (badKeys.length > 0) {
           throw new Error(
-            `The view's lemma() returned unknown keys ${list(badKeys)} for ${info.userName}. Use only ${list(LEMMA_KEYS)}.`,
+            `视图的 lemma() 为 ${info.userName} 返回了未知键 ${badKeys.join("、")}。只能使用 ${LEMMA_KEYS.join("、")}。`,
           );
         }
         if (res.hide !== undefined && typeof res.hide !== "boolean") {
           throw new Error(
-            `The view's lemma() returned non-boolean hide ${literal(res.hide)} for ${info.userName}.`,
+            `视图的 lemma() 为 ${info.userName} 返回了非布尔值的 hide ${literal(res.hide)}。`,
           );
         }
         if (res.hide === true) return { hide: true };
         if (!isValidLabel(res.label)) {
           throw new Error(
-            `The view's lemma() returned invalid label ${literal(res.label)} for ${info.userName}.`,
+            `视图的 lemma() 为 ${info.userName} 返回了无效标签 ${literal(res.label)}。`,
           );
         }
         if (res.group !== undefined && !isValidLabel(res.group)) {
           throw new Error(
-            `The view's lemma() returned invalid group ${literal(res.group)} for ${info.userName}.`,
+            `视图的 lemma() 为 ${info.userName} 返回了无效分组 ${literal(res.group)}。`,
           );
         }
         return { hide: false, label: res.label, group: res.group };
       }
       throw new Error(
-        `The view's lemma() returned ${literal(res)} for ${info.userName}. Return a non-empty string, { label, group?, hide? }, null, or undefined.`,
+        `视图的 lemma() 为 ${info.userName} 返回了 ${literal(res)}。请返回非空字符串、{ label, group?, hide? }、null 或 undefined。`,
       );
     });
 
@@ -139,7 +139,7 @@ export function checkLeanView(
       if (res === undefined || res === null) return res;
       if (isValidLabel(res)) return res;
       throw new Error(
-        `The view's group() returned ${literal(res)} for ${info.userName}. Return a non-empty string, null, or undefined.`,
+        `视图的 group() 为 ${info.userName} 返回了 ${literal(res)}。请返回非空字符串、null 或 undefined。`,
       );
     });
 
@@ -151,7 +151,7 @@ export function checkLeanView(
       if (typeof res === "string") {
         if (!isValidLabel(res)) {
           throw new Error(
-            `The view's branch() returned ${literal(res)} for ${info.id}. Return a non-empty string, { label, detail? }, or undefined.`,
+            `视图的 branch() 为 ${info.id} 返回了 ${literal(res)}。请返回非空字符串、{ label, detail? } 或 undefined。`,
           );
         }
         return { label: res, detail: undefined };
@@ -160,23 +160,23 @@ export function checkLeanView(
         const badKeys = Object.keys(res).filter((k) => !BRANCH_KEYS.includes(k));
         if (badKeys.length > 0) {
           throw new Error(
-            `The view's branch() returned unknown keys ${list(badKeys)} for ${info.id}. Use only ${list(BRANCH_KEYS)}.`,
+            `视图的 branch() 为 ${info.id} 返回了未知键 ${badKeys.join("、")}。只能使用 ${BRANCH_KEYS.join("、")}。`,
           );
         }
         if (!isValidLabel(res.label)) {
           throw new Error(
-            `The view's branch() returned invalid label ${literal(res.label)} for ${info.id}.`,
+            `视图的 branch() 为 ${info.id} 返回了无效标签 ${literal(res.label)}。`,
           );
         }
         if (res.detail !== undefined && !isValidLabel(res.detail)) {
           throw new Error(
-            `The view's branch() returned invalid detail ${literal(res.detail)} for ${info.id}.`,
+            `视图的 branch() 为 ${info.id} 返回了无效 detail ${literal(res.detail)}。`,
           );
         }
         return { label: res.label, detail: res.detail };
       }
       throw new Error(
-        `The view's branch() returned ${literal(res)} for ${info.id}. Return a non-empty string, { label, detail? }, or undefined.`,
+        `视图的 branch() 为 ${info.id} 返回了 ${literal(res)}。请返回非空字符串、{ label, detail? } 或 undefined。`,
       );
     });
 
@@ -187,7 +187,7 @@ export function checkLeanView(
       if (res === undefined) return undefined;
       if (isValidLabel(res)) return res;
       throw new Error(
-        `The view's caseLabel() returned ${literal(res)} for ${tag}. Return a non-empty string or undefined.`,
+        `视图的 caseLabel() 为 ${tag} 返回了 ${literal(res)}。请返回非空字符串或 undefined。`,
       );
     });
 

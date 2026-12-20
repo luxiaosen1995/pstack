@@ -112,7 +112,7 @@ export function drawRegions(
     for (const s of states.values()) {
       if (parents.size && parents.has(tupleKey(s.path)))
         throw new Error(
-          `The view's state() returned ${s.path.join(" / ")} both as a state and as a parent state${name ? ` in ${name}` : ""}. Give that state a child name of its own.`,
+          `视图的 state() 把 ${s.path.join(" / ")} 同时作为状态和父状态返回${name ? `（位于 ${name} 中）` : ""}。请为该状态指定一个独立的子名称。`,
         );
       const rules = new Map<string, Rule>();
       for (const i of s.members) for (const rule of tla[i].breaks) rules.set(ruleKey(rule), rule);
@@ -139,14 +139,14 @@ export function drawRegions(
     const words = (vs: Iterable<string>) => {
       const texts: string[] = [];
       for (const v of vs) texts.push(unkey(v).join(" / "));
-      return texts.sort(byText).join(two ? " or " : ", ");
+      return texts.sort(byText).join(two ? " 或 " : ", ");
     };
     const is = (o: number, vs: Set<string>) =>
-      two ? `when ${words(vs)}` : `${names[o]} is ${vs.size > 1 ? "one of " : ""}${words(vs)}`;
+      two ? `当 ${words(vs)}` : `${names[o]} 为 ${vs.size > 1 ? "以下之一：" : ""}${words(vs)}`;
     const isNot = (o: number, vs: string[]) =>
       two
-        ? `unless ${words(vs)}`
-        : `${names[o]} is ${vs.length > 1 ? "none of" : "not"} ${words(vs)}`;
+        ? `除非 ${words(vs)}`
+        : `${names[o]} 不是 ${vs.length > 1 ? "以下任何一个：" : ""}${words(vs)}`;
     const moves: RegionMove[] = [];
     const pairs = new Map<number, RegionMove>();
     const size = sizes[r];
@@ -236,7 +236,7 @@ export function drawRegions(
           to: toKey,
           label: text,
           condition: andHolds,
-          when: parts.length ? (two ? parts[0] : `when ${parts.join(" and ")}`) : undefined,
+          when: parts.length ? (two ? parts[0] : `当 ${parts.join(" 且 ")}`) : undefined,
         });
       } else if (fits(orHolds)) {
         const parts: string[] = [];
@@ -246,7 +246,7 @@ export function drawRegions(
           to: toKey,
           label: text,
           condition: orHolds,
-          when: `when ${parts.join(" or ")}`,
+          when: `当 ${parts.join(" 或 ")}`,
         });
       } else
         arrows.push({

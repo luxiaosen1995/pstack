@@ -109,7 +109,7 @@ export function agrees(module: string, files: { [name: string]: string[] }, cfg:
     );
     assert.doesNotMatch(shown, /Chart\w*Mark/);
     if (cli.status !== 2) assert.equal(cli.stderr, "");
-    if (!report) assert.match(cli.stderr, /TLC could not check/);
+    if (!report) assert.match(cli.stderr, /TLC 无法检查/);
     if (cli.status === 2) {
       const error = plain.out.match(/^Error: .*$/m)?.[0];
       assert.ok(
@@ -120,9 +120,9 @@ export function agrees(module: string, files: { [name: string]: string[] }, cfg:
 
     const breaks = new Map<string, number>();
     const bounded = new Set<string>();
-    for (const [, rule, body] of report.matchAll(/^## (\S+) breaks\n(.*)$/gm)) {
-      const said = body.match(/has (\d+) steps?:/)?.[1];
-      const file = body.match(/ is in (tlc-\S+\.out)\./)?.[1];
+    for (const [, rule, body] of report.matchAll(/^## (\S+) 被违反\n(.*)$/gm)) {
+      const said = body.match(/(?:最短路径有|反例有) (\d+) 个步骤：/)?.[1];
+      const file = body.match(/位于 (tlc-\S+\.out)。/)?.[1];
       if (!file) {
         breaks.set(rule, Number(said));
         continue;
@@ -137,8 +137,8 @@ export function agrees(module: string, files: { [name: string]: string[] }, cfg:
         .match(new RegExp(`^## ${title}\\n(.*)$`, "m"))?.[1]
         .split(", ")
         .sort() ?? [];
-    const holds = list("Rules that hold");
-    const unchecked = list("Rules not checked");
+    const holds = list("成立的规则");
+    const unchecked = list("未检查的规则");
     const chartFile = path.join(out, "chart.mmd");
     const chart = fs.existsSync(chartFile) ? fs.readFileSync(chartFile, "utf8") : "";
     if (plain.broke) assert.equal(breaks.get(plain.broke), plain.steps, shown);

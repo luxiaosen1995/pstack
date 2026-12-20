@@ -1,24 +1,24 @@
 # NativeDecide.main
 
-Audit findings: 1 unproven path.
+审计发现：1 条未证明路径。
 
-File: `NativeDecide.lean` · Module: `NativeDecide` · Lean: `v4.34.1`
-Lemmas: 2 drawn of 2 · Proof blocks: 1 drawn of 1.
+文件：`NativeDecide.lean` · 模块：`NativeDecide` · Lean：`v4.34.1`
+引理：绘制 2 条，共 2 条 · 证明块：绘制 1 块，共 1 块。
 
-## Doubt paths
-1. unchecked native code (NativeDecide.main._native.native_decide.ax_1): NativeDecide.main -> NativeDecide.main._native.native_decide.ax_1
+## 疑点路径
+1. 未校验的原生代码（NativeDecide.main._native.native_decide.ax_1）：NativeDecide.main -> NativeDecide.main._native.native_decide.ax_1
 
-## Axioms
-- `NativeDecide.main._native.native_decide.ax_1` (unchecked native code)
+## 公理
+- `NativeDecide.main._native.native_decide.ax_1`（未校验的原生代码）
 
-## Goals
-- **root** (restsOn, assigned, proof)
+## 目标
+- **root**（restsOn，assigned，proof）
   `⊢ 2 + 2 = 4`
-  Tactics: `native_decide`
+  策略：`native_decide`
 
-## Lemmas
-- `NativeDecide.main` (theorem, NativeDecide:3)
+## 引理
+- `NativeDecide.main`（theorem，NativeDecide:3）
   `2 + 2 = 4`
-  Library: of_decide_eq_true
-- `NativeDecide.main._native.native_decide.ax_1` (axiom, NativeDecide:4)
+  库：of_decide_eq_true
+- `NativeDecide.main._native.native_decide.ax_1`（axiom，NativeDecide:4）
   `decide (2 + 2 = 4) = true`

@@ -1,70 +1,70 @@
-# benny automation intent
+# benny 自动化意图
 
-## what i want to automate
+## 我想自动化的内容
 
-i want two cursor automations that work together in one slack issue channel.
+我想要两个在同一个 Slack issue 频道中协同工作的 Cursor 自动化。
 
-### automation 1: triage issue reports
+### 自动化 1：分诊 issue 报告
 
-- trigger: when someone posts a new top-level report in my configured source slack channel, i want this automation to start on that report and keep its original thread coordinates.
-- behavior: i want it to read the thread and attachments, classify the report as a bug or performance issue, feature request, question or feedback, or reroute, and trace the likely owning layer before routing.
-- tracker: i want it to search my configured tracker for duplicates, update a confident duplicate, and create a ticket only for a clear net-new bug.
-- tools: i want slack thread read and reply access, my configured tracker integration, and my optional routing map.
-- outcome: i want exactly one reply in the source thread with a short verdict and `[benny:bug]`, `[benny:performance]`, or `[benny:other]`. a bug or performance marker may include the tracker url.
-- boundary: i never want this automation to post a root message in the source channel.
+- 触发：当有人在我配置的来源 Slack 频道中发布新的顶层报告时，我希望这个自动化针对该报告启动，并保持其原始的讨论串坐标。
+- 行为：我希望它阅读讨论串和附件，把报告归类为缺陷或性能问题、功能请求、问题或反馈，或改道，并在路由之前追踪可能负责的层。
+- 跟踪器：我希望它在配置的跟踪器中搜索重复项，更新有把握的重复项，并且只为明确的全新缺陷创建工单。
+- 工具：我希望拥有 Slack 讨论串的读取和回复权限、配置的跟踪器集成，以及可选的由我配置的路由映射。
+- 结果：我希望在来源讨论串中恰好回复一次，包含简短的裁决以及 `[benny:bug]`、`[benny:performance]` 或 `[benny:other]`。缺陷或性能标记可以附带跟踪器 URL。
+- 边界：我绝不想让这个自动化在来源频道中发布根消息。
 
-### automation 2: reproduce and fix confirmed bugs
+### 自动化 2：复现并修复已确认的缺陷
 
-- trigger: i want this automation to start from the same new top-level report, or another supported trigger chosen during setup, then wait for the trusted triage marker in the original thread.
-- gates: i want it to stop when someone clearly owns the fix. if an existing pull request or merged commit may fix the report, i want verification instead of a competing change.
-- behavior: i want it to use my configured control adapter and feature map, reproduce the exact symptom twice through the real ui, and capture screenshots, video, and a read-only state cross-check.
-- fix: i want it to verify existing pull requests without authoring over them. after a confirmed repro, it may attempt one bounded root-cause fix, use tdd when the test is cheap, smoke the blast radius, and open a draft pull request only when before-and-after proof passes.
-- tools: i want slack thread read and reply access, repository and history access, draft pull request creation, my configured tracker, and my control adapter.
-- outcome: i want evidence and a verified result in the source or optional operations threads, plus an optional draft pull request. updates should be concise.
-- boundary: i never want this automation to post a root message in the source channel.
+- 触发：我希望这个自动化从同样的新顶层报告启动，或从设置期间选择的另一个受支持的触发器启动，然后等待原始讨论串中可信的分诊标记。
+- 关卡：当有人明确负责这项修复时，我希望它停止。如果已有的 pull request 或已合并提交可能修复了报告，我希望进行验证，而不是提交竞争性的改动。
+- 行为：我希望它使用我配置的控制适配器和功能地图，通过真实的 UI 把确切的症状复现两次，并捕获截图、视频和只读的状态交叉核对。
+- 修复：我希望它验证已有的 pull request，而不在其上另写实现。确认复现之后，它可以尝试一次有界的根因修复，在测试成本低时使用 TDD，对影响范围做快速验证，并且只有在前后证明都通过时才创建草稿 pull request。
+- 工具：我希望拥有 Slack 讨论串的读取和回复权限、仓库和历史访问权限、创建草稿 pull request 的能力、配置的跟踪器，以及我的控制适配器。
+- 结果：我希望在来源讨论串或可选的操作讨论串中得到证据和经过验证的结果，外加一个可选的草稿 pull request。更新应当简洁。
+- 边界：我绝不想让这个自动化在来源频道中发布根消息。
 
-### shared rules
+### 共享规则
 
-- i want the source channel and root thread coordinates to stay immutable for the whole run.
-- i treat utility and debug bots as evidence, not delegation or fix ownership.
-- i allow subagents to help, but they cannot post to slack or receive slack credentials.
-- i want this entire pack committed at `.cursor/automations/benny/` in the target repository. its `SKILL.md` files are direct automation instructions, not registered plugin skills.
-- i want pstack enabled through the target repository's committed `.cursor/settings.json` only for shared dependencies such as `why`, `tdd`, `unslop`, and the required principle skills.
-- i want each live automation prompt to read its committed operational file directly. i do not want plugin cache paths, copied excerpts, or slash-skill discovery.
-- i keep user-owned configuration, feature maps, routing maps, and secrets outside `.cursor/automations/benny/` so pack refreshes cannot overwrite them.
-- i want both automations to fail closed when channel coordinates, tracker access, the control adapter, or the feature map are missing or uncertain.
-- i want draft pull requests only. do not merge or deploy.
+- 我希望来源频道和根讨论串坐标在整个运行期间保持不变。
+- 我把实用机器人和调试机器人视为证据，而不是委派对象或修复负责人。
+- 我允许子代理协助，但它们不能向 Slack 发帖，也不能获得 Slack 凭据。
+- 我希望整个包提交在目标仓库的 `.cursor/automations/benny/` 下。它的 `SKILL.md` 文件是直接的自动化指令，不是已注册的插件技能。
+- 我希望仅通过目标仓库中已提交的 `.cursor/settings.json` 为共享依赖启用 pstack，例如 `why`、`tdd`、`unslop` 和所需的原则技能。
+- 我希望每个线上自动化提示都直接读取其已提交的操作文件。我不想要插件缓存路径、复制的摘录或斜杠技能发现机制。
+- 我把用户自有的配置、功能地图、路由映射和密钥放在 `.cursor/automations/benny/` 之外，这样刷新包时不会覆盖它们。
+- 当频道坐标、跟踪器访问权限、控制适配器或功能地图缺失或不确定时，我希望两个自动化都失效关闭（fail closed）。
+- 我只想要草稿 pull request。不要合并或部署。
 
-### my configuration
+### 我的配置
 
-- source slack channel: `<channel>`
-- optional operations channel: `<channel or none>`
-- repository and default branch: `<repo>`, `<branch>`
-- tracker: `<type, team, project, labels, intake status>`
-- routing map: `<path or none>`
-- triage identity: `<slack identity>`
-- control skill: `<configured skill or adapter>`
-- feature map: `<committed same-repo path outside the copied pack, or behavior to paraphrase>`
-- models: `<triage, reproduce, code, media review>`
-- status emoji strings: `<seen, reproducing, reproduced, blocked, fixing, failed, pull request opened>`
-- budgets: `<polling, verdict wait, follow-up, repro, rejection, fix>`
-- optional bot token capability: `<none, file download, or editable operations status>`
+- 来源 Slack 频道：`<频道>`
+- 可选的操作频道：`<频道，或 none>`
+- 仓库和默认分支：`<仓库>`、`<分支>`
+- 跟踪器：`<类型、团队、项目、标签、接入状态>`
+- 路由映射：`<路径，或 none>`
+- 分诊身份：`<Slack 身份>`
+- 控制技能：`<配置的技能或适配器>`
+- 功能地图：`<复制包之外、同一仓库中已提交的路径，或要转述的行为>`
+- 模型：`<分诊、复现、代码、媒体评审>`
+- 状态 emoji 字符串：`<seen, reproducing, reproduced, blocked, fixing, failed, pull request opened>`
+- 预算：`<轮询、裁决等待、跟进、复现、驳回、修复>`
+- 可选机器人 token 能力：`<none、文件下载，或可编辑的操作状态>`
 
-start from [`configuration.example.yaml`](./templates/configuration.example.yaml) and [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md). copy and fill them outside this pack, for example under `.cursor/benny/`. keep secret values in a secret manager or environment.
+从 [`configuration.example.yaml`](./templates/configuration.example.yaml) 和 [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md) 开始。把它们复制并填写到这个包之外，例如放在 `.cursor/benny/` 下。把机密值保存在密钥管理器或环境变量中。
 
-## for the agent
+## 给智能体
 
-the human enters setup by pointing cursor at this file. do not look for or invoke a discovered benny slash skill.
+人类通过让 Cursor 指向本文件来进入设置流程。不要寻找或调用被发现的 benny 斜杠技能。
 
-1. ask which repository will run the automations.
-2. treat the directory containing this `FOR_AGENTS.md` as the source pack.
-3. merge the entire source pack into `<target-repository>/.cursor/automations/benny/`.
-4. preserve every destination-only file. never delete unrelated files or overwrite user-owned configuration, feature maps, or routing maps.
-5. when an existing destination file at a source-managed path differs, review the diff and merge without discarding local edits. if ownership is ambiguous, stop and ask before replacing it.
-6. verify that the copied `FOR_AGENTS.md` and `skills/setup-benny/SKILL.md` exist in the target repository.
-7. read and follow `.cursor/automations/benny/skills/setup-benny/SKILL.md` directly from the target repository.
+1. 询问哪个仓库将运行这些自动化。
+2. 把包含本 `FOR_AGENTS.md` 的目录视为来源包。
+3. 把整个来源包合并到 `<target-repository>/.cursor/automations/benny/`。
+4. 保留每个仅存在于目标位置的文件。绝不删除无关文件，也不覆盖用户自有的配置、功能地图或路由映射。
+5. 当来源管理的路径上已存在不同的目标文件时，评审差异并合并，不要丢弃本地修改。如果归属不明确，停下来询问后再替换。
+6. 验证复制后的 `FOR_AGENTS.md` 和 `skills/setup-benny/SKILL.md` 存在于目标仓库中。
+7. 直接从目标仓库读取并遵循 `.cursor/automations/benny/skills/setup-benny/SKILL.md`。
 
-i want you to merge this entry into the target repository's `.cursor/settings.json`:
+我希望你把这条配置合并到目标仓库的 `.cursor/settings.json` 中：
 
 ```json
 {
@@ -74,16 +74,16 @@ i want you to merge this entry into the target repository's `.cursor/settings.js
 }
 ```
 
-preserve every unrelated setting and plugin. preserve comments and valid jsonc syntax when the existing file uses jsonc.
+保留每个无关的设置和插件。当现有文件使用 jsonc 时，保留注释和有效的 jsonc 语法。
 
-i want verification from a fresh agent rooted in the target repository. confirm that pstack's `why`, `tdd`, `unslop`, and the principle skills used by benny resolve in project scope. do not count skills loaded from the current session or a user-scoped install.
+我希望由一个以目标仓库为根的全新智能体来做验证。确认 pstack 的 `why`、`tdd`、`unslop` 以及 benny 使用的原则技能能在项目作用域中解析。不要计入从当前会话或用户级安装加载的技能。
 
-if project-scoped plugins are unavailable or any shared dependency does not resolve, stop and explain what failed. do not add `.cursor/automations/benny/skills/` to a plugin manifest or expect its files to appear in the slash-skill list.
+如果项目作用域的插件不可用，或任何共享依赖无法解析，就停下来并解释什么失败了。不要把 `.cursor/automations/benny/skills/` 加入插件清单，也不要期望它的文件出现在斜杠技能列表中。
 
-tell me that `.cursor/settings.json`, `.cursor/automations/benny/`, and any referenced secret-free configuration must be committed before either automation is enabled. do not create or update an automation until i explicitly ask.
+告诉我：在启用任一自动化之前，必须提交 `.cursor/settings.json`、`.cursor/automations/benny/` 以及任何被引用的无密钥配置。在我明确要求之前，不要创建或更新自动化。
 
-for first-time creation, use built-in `/automate` once for triage and once for repro and fix. complete the draft review, approval, readiness check, and Automations editor handoff for the first automation before starting the second.
+首次创建时，为分诊使用一次内置的 `/automate`，再为复现与修复使用一次。在开始第二个自动化之前，先完成第一个自动化的草稿评审、批准、就绪检查和 Automations 编辑器交接。
 
-paraphrase this intent and the finished configuration into each draft. the triage prompt must read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`. the repro prompt must read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`. use these repo-relative paths only after `/automate` confirms they are committed in the repository where the automation will run.
+把这份意图和最终配置转述到每个草稿中。分诊提示必须读取并遵循 `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`。复现提示必须读取并遵循 `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`。只有在 `/automate` 确认这些仓库相对路径已提交到自动化将运行的仓库中后，才使用它们。
 
-for existing automations, do not use `/automate` to inspect or update them. validate the configuration, then use the concise field checklist in the copied setup file so i can edit each automation directly in its editor. do not create duplicates.
+对于现有自动化，不要使用 `/automate` 来检查或更新它们。验证配置，然后使用复制后的设置文件中的简洁字段清单，让我可以直接在编辑器中编辑每个自动化。不要创建重复项。

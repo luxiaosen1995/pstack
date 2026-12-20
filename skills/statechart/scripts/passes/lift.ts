@@ -76,7 +76,7 @@ export function lift(chart: Chart): Chart {
           ? f * 2 ** 26 + t
           : `${f},${t}:${s.when}`;
       const prior = merged.get(k);
-      if (prior) prior.label += ` or ${s.label}`;
+      if (prior) prior.label += ` 或 ${s.label}`;
       else merged.set(k, { ...s });
     }
     regions.push({ ...r, steps: [...merged.values()] });

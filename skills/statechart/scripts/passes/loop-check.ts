@@ -59,7 +59,7 @@ export function loopCheck(
           for (let o = 0; o < R; o++) next.push(o === r ? a.to : keys[o][i]);
           if (!inLoop.has(tupleKey(next)) && !takes(a))
             throw new Error(
-              `The chart draws the step ${a.label} out of ${name ? `${name} ` : ""}${unkey(a.from).join(" / ")}, but the ${b.rule.name} loop cannot take it there. Show in a label what stops it.`,
+              `图表画出了从 ${name ? `${name} ` : ""}${unkey(a.from).join(" / ")} 出发的步骤 ${a.label}，但 ${b.rule.name} 的循环无法沿它走到那里。请在标签中说明是什么阻止了它。`,
             );
         }
       }

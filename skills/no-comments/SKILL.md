@@ -1,24 +1,24 @@
 ---
 name: no-comments
-description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
+description: "启动 Comment Sicko，修复被采纳的发现，并为被声明为约束的注释提供编码方案。"
 disable-model-invocation: true
 ---
 
-# No comments
+# 注释审查
 
-Spawn Comment Sicko. Act on accepted findings.
+启动 Comment Sicko。对被采纳的发现采取行动。
 
-Defer to Comment Sicko's fresh perspective.
+以 Comment Sicko 的新鲜视角为准。
 
-## Scope
+## 范围
 
-Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
+使用调用方给出的文件或 diff。否则使用当前相对基础分支的 diff，默认基础分支是 `main`，并包含工作树中的改动。
 
-## Steps
+## 步骤
 
-1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules. If your harness doesn't have comment-sicko registered as a subagent (any harness other than Cursor with the pstack plugin), spawn a general subagent instead: `Agent` in Claude Code (`subagent_type: general-purpose`), `task` in OpenCode (`subagent_type: general`), `spawn_agent` in Codex. Its prompt is [`references/comment-sicko.md`](references/comment-sicko.md) verbatim, then the scope. If your harness has no subagent tool, as in Pi without an extension, run that prompt yourself in a fresh pass over the scope.
-2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it, except a `REVIEW` keep about an outside rule, which stays until someone checks that rule. Report it open. Revert and rerun one rejected report with the failure named. If you reject the rerun too, revert only its rejected findings, report them open, and go on with the accepted ones.
-3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
-4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
-5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
-6. Report the deletion count, restored comments, `REVIEW` keeps, reruns, architect sketch, fixes, encoding offers, encodings, unenforced constraints, and other open work.
+1. 使用 `Task` 启动子代理，并带上 `subagent_type: "comment-sicko"`。传入范围。按照 **poteto-mode** 技能中“子代理”一节的说明，根据任务为每个子代理选择推理强度。不要重述它的规则。如果你的外壳没有把 comment-sicko 注册为子代理（除装有 pstack 插件的 Cursor 之外的任何外壳），就改为启动一个通用子代理：Claude Code 中用 `Agent`（`subagent_type: general-purpose`），OpenCode 中用 `task`（`subagent_type: general`），Codex 中用 `spawn_agent`。它的提示词就是 [`references/comment-sicko.md`](references/comment-sicko.md) 的原文，然后再加上范围。如果你的外壳没有子代理工具，比如没有装扩展的 Pi，那就在全新的一轮中自己按这份提示词对范围运行一遍。
+2. 检查它的报告和 diff。拒绝以下情况：修改应用代码、越出范围、删除受例外保护的注释、错误陈述 `MUST KILL` 的理由，以及把被有意保留的代码当作有问题的标记。针对“我们自己代码中的意外行为”的改形标记（reshape flag）仍然有效。不要恢复那些注释。一条保留（keep）只有在有证据表明它涉及我们无法改变的东西时才能成立。审计被漏掉的、范围内的 lint 和 TypeScript 抑制注释。涉及正确性或安全性的抑制仍应作为可采取行动的 `MUST KILL` 处理。只有符合确切例外并有范围内证据时才恢复被删除的注释。在接受依据单薄的 `IMPORTANT` 或 `do not remove` 所做的删除或保留之前，追踪它们所指的符号，或对其运行 `/why`。如果一次删除含义不明，不要恢复。如果一条保留被驳倒或仍然含义不明，就删掉它；但涉及外部规则的 `REVIEW` 保留除外，它要留到有人核查那条规则为止。把这个保留作为未决事项报告。回退改动并重跑一份被拒绝的报告，同时点明失败原因。如果你也拒绝了重跑结果，只回退其中被拒绝的发现，把它们作为未决事项报告，然后继续处理已采纳的部分。
+3. 通过删除死路径、去掉参数或改用真实 API，直接修复被采纳的简单标记。如果任何修复需要先确定形态，就对已采纳的标记集合及周边代码运行一次 `/architect`。停在草图这一步。由架构技能负责定形，第 4 步负责实现。
+4. 在范围内实施最小的根因修复。移除每一个被点名的变通做法。如果根因在范围之外，就落地范围内最小的修复，并把其余部分作为未决事项报告。**principle-fix-root-causes** 和 **principle-redesign-from-first-principles** 技能只用于指导意图。两者都没有授权扩大边界，也没有授权修复边界之外的实例。绝不要额外加装症状防护措施。
+5. 约束类注释会写 `do not remove`、`do not change wording` 或 `talk to X before changing`。对于涉及我们无法改变之事的保留，照旧保留。提出范围内开销最小的类型、运行时、测试或 CI lint 方案。等待交互式批准。无人值守和评估场景需要调用方事先批准。如果获批，先落实编码，再删除注释。否则删除注释，把该约束作为未决事项报告，并勾画范围之外的工作。
+6. 报告删除数量、恢复的注释、`REVIEW` 保留、重跑情况、架构草图、修复内容、编码提议、已完成的编码、未得到强制执行的约束，以及其他未决工作。

@@ -1,12 +1,12 @@
 stateDiagram-v2
   direction LR
-  state "Legend" as legend {
-    lg0: Path to the QuietWhenStopped bug
-    lg1: Repeats forever, so EventuallyPlays breaks
+  state "图例" as legend {
+    lg0: 通往 QuietWhenStopped 缺陷的路径
+    lg1: 永远重复#65292;因此 EventuallyPlays 被违反
   }
   class lg0 bugPath
   class lg1 repeats
-  state "At the same time" as all {
+  state "同时" as all {
     state "Playback" as r0 {
       s0: Stopped
       s1: Buffering
@@ -16,9 +16,9 @@ stateDiagram-v2
       s0 --> s1: you press play
       s1 --> s0: you press stop
       s1 --> s2: enough data arrives
-      s2 --> s0: the track ends or you press stop
+      s2 --> s0: the track ends 或 you press stop
       s2 --> s1: the network slows
-      s2 --> s3: a call comes in or you press pause
+      s2 --> s3: a call comes in 或 you press pause
       s3 --> s0: you press stop
       s3 --> s2: you press play
     }
@@ -29,10 +29,10 @@ stateDiagram-v2
       s6: Muted
       [*] --> s4
       s4 --> s5: you turn it up
-      s4 --> s6: a call comes in or you press mute
-      s5 --> s4: the track ends or you press stop or you turn it down
-      s5 --> s6: a call comes in or you press mute
-      s6 --> s4: the call ends or you press mute
+      s4 --> s6: a call comes in 或 you press mute
+      s5 --> s4: the track ends 或 you press stop 或 you turn it down
+      s5 --> s6: a call comes in 或 you press mute
+      s6 --> s4: the call ends 或 you press mute
     }
   }
   class s0 bugPath

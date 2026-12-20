@@ -1,15 +1,15 @@
 ---
 name: principle-attack-the-premise
-description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+description: "当两个或更多共享同一前提的修复都在同一道关卡上失败时适用。先把前提写下来并直接检验它，然后再写下一个以该前提为依据的修复。"
 disable-model-invocation: true
 ---
 
-# Attack the Premise
+# 质疑前提
 
-When two or more fixes that share one premise have failed the same gate, suspect the premise, not the fixes.
+当两个或更多共享同一前提的修复都在同一道关卡上失败时，该怀疑的是前提，而不是这些修复。
 
-- Write the premise down: the one sentence every failed fix assumed.
-- Test it before the next fix. Find an observation that would come out differently if the premise were false, and make it. Look at how the failures are distributed, not only at how large they are.
-- If the evidence contradicts the premise, look for what the failures share that it did not predict. If one part always lands on the losing side, change what puts it there instead of adding a mechanism that cleans up after it.
+- 写下前提：也就是每一个失败的修复都默认成立的那一句话。
+- 在下一次修复之前检验它。找出一个如果前提为假就会呈现不同结果的观察，并实际去做这个观察。要看失败是如何分布的，而不只是看失败有多大。
+- 如果证据与前提矛盾，就去找这些失败共同具有、而前提并未预测到的东西。如果某个部分总是落在失败的一边，就去改变把它放到那里的原因，而不是新增一个事后替它收拾的机制。
 
-Do not start the next fix before the premise is written down and tested.
+在前提写下并经过检验之前，不要开始下一个修复。

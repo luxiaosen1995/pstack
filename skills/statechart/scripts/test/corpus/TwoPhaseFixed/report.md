@@ -1,11 +1,11 @@
 # TwoPhaseFixed
 
-TLC reached 56 states and 142 steps. The chart draws 10 states and 12 arrows.
-The chart does not draw 45 steps that stay in one chart state.
-The step RMPrepare changes only one of r1 and r2 at a time.
-The step RMChooseToAbort changes only one of r1 and r2 at a time.
-The step RMRcvAbortMsg changes only one of r1 and r2 at a time.
-The step RMRcvCommitMsg changes only one of r1 and r2 at a time.
+TLC 到达了 56 个状态和 142 个步骤。图表绘制了 10 个状态和 12 条箭头。
+图表不绘制停留在同一个图表状态内的 45 个步骤。
+步骤 RMPrepare 每次只改变 r1、r2 中的一个。
+步骤 RMChooseToAbort 每次只改变 r1、r2 中的一个。
+步骤 RMRcvAbortMsg 每次只改变 r1、r2 中的一个。
+步骤 RMRcvCommitMsg 每次只改变 r1、r2 中的一个。
 
-## Rules that hold
+## 成立的规则
 TPTypeOK, TCConsistent, NoDeadlock

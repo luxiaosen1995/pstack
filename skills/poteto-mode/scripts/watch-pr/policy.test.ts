@@ -43,8 +43,8 @@ const options = {
   allowDraft: false,
 } satisfies PollingOptions;
 
-describe("readiness truth table", () => {
-  it("covers every specified row and every UNKNOWN rollup value", () => {
+describe("就绪真值表", () => {
+  it("覆盖每个指定行和每个 UNKNOWN rollup 值", () => {
     const cases: readonly [
       PullRequestFacts["mergeStateStatus"],
       RollupState,
@@ -69,7 +69,7 @@ describe("readiness truth table", () => {
     }
   });
 
-  it("turns a clean visible list plus GitHub refusal into an explicit CI blocker", async () => {
+  it("可见检查列表干净但 GitHub 拒绝时，转为显式的 CI 阻塞", async () => {
     const reader = fakeReader({
       facts: { mergeStateStatus: "BLOCKED" },
       fastPath: { kind: "checks", checks: [passingCheck()] },
@@ -82,7 +82,7 @@ describe("readiness truth table", () => {
       allowDraft: false,
     });
     expect(snapshot.kind).toBe("open");
-    if (snapshot.kind !== "open") throw new Error("expected open snapshot");
+    if (snapshot.kind !== "open") throw new Error("预期得到 open 快照");
     expect(snapshot.ci.kind).toBe("ci-github-rejected");
     expect(classifyPr(snapshot)).toMatchObject({
       kind: "blocker",
@@ -91,8 +91,8 @@ describe("readiness truth table", () => {
   });
 });
 
-describe("snapshot query planning", () => {
-  it("does not query commit rollups while queued checks are pending", async () => {
+describe("快照查询规划", () => {
+  it("排队检查待完成时不查询提交 rollup", async () => {
     const reader = fakeReader({
       fastPath: { kind: "checks", checks: [pendingCheck()] },
     });
@@ -103,7 +103,7 @@ describe("snapshot query planning", () => {
       allowDraft: false,
     });
     expect(snapshot.kind).toBe("open");
-    if (snapshot.kind !== "open") throw new Error("expected open snapshot");
+    if (snapshot.kind !== "open") throw new Error("预期得到 open 快照");
     expect(snapshot.ci.kind).toBe("ci-pending");
     expect(reader.calls).toEqual([
       "pullRequest",
@@ -112,7 +112,7 @@ describe("snapshot query planning", () => {
     ]);
   });
 
-  it("queries rollups for settled and failed lists", async () => {
+  it("对已定论和失败的检查列表查询 rollup", async () => {
     const settled = fakeReader();
     await readSnapshot({
       reader: settled,
@@ -134,7 +134,7 @@ describe("snapshot query planning", () => {
     expect(failed.calls).toContain("commitRollups");
   });
 
-  it("short-circuits merged rows before threads and checks", async () => {
+  it("对已合并的行提前短路，不查讨论串和检查", async () => {
     const reader = fakeReader({
       facts: { state: "MERGED", mergedAt: "2026-07-26T00:00:00Z" },
     });
@@ -152,7 +152,7 @@ describe("snapshot query planning", () => {
   });
 });
 
-it("scans stacks tier-major so an upstack conflict outranks frontier CI", async () => {
+it("按层级优先扫描栈，让上层冲突优先于前沿 CI", async () => {
   const frontier = await readSnapshot({
     reader: fakeReader({
       fastPath: { kind: "checks", checks: [failedCheck()] },
@@ -175,7 +175,7 @@ it("scans stacks tier-major so an upstack conflict outranks frontier CI", async 
   });
 });
 
-it("attributes a stack wait to the PR whose checks are pending, not the bottom", async () => {
+it("把栈的等待归因到检查待完成的那个 PR，而不是最底层", async () => {
   const readyBottom = await readSnapshot({
     reader: fakeReader(),
     context: context(20),
@@ -198,7 +198,7 @@ it("attributes a stack wait to the PR whose checks are pending, not the bottom",
   });
 });
 
-it("waits on a draft while checks are pending, then reports the draft gate", async () => {
+it("检查待完成时继续等待草稿，随后报告草稿关卡", async () => {
   const pending = await readSnapshot({
     reader: fakeReader({
       facts: { isDraft: true },
@@ -222,7 +222,7 @@ it("waits on a draft while checks are pending, then reports the draft gate", asy
   });
 });
 
-describe("queued-stack cadence", () => {
+describe("queued-stack 节奏", () => {
   async function openSnapshot(pr: PrContext) {
     return readSnapshot({
       reader: fakeReader(),
@@ -232,7 +232,7 @@ describe("queued-stack cadence", () => {
     });
   }
 
-  it("drops a sweep head only after its snapshot succeeds", async () => {
+  it("只有快照成功后才从清扫中移除头部", async () => {
     const queue = [
       context(20),
       context(21),
@@ -253,7 +253,7 @@ describe("queued-stack cadence", () => {
     });
   });
 
-  it("resumes the sweep at the PR whose read failed", async () => {
+  it("在读取失败的 PR 处恢复清扫", async () => {
     const middle = context(21);
     const base = fakeReader();
     let failNext = true;
@@ -287,7 +287,7 @@ describe("queued-stack cadence", () => {
             timeline.push("sleep");
             now += seconds;
             sleeps += 1;
-            if (sleeps === 2) throw new Error("stop after resume proof");
+            if (sleeps === 2) throw new Error("恢复证明完成后停止");
           },
         },
         emit(verdict) {
@@ -297,7 +297,7 @@ describe("queued-stack cadence", () => {
       contexts: [context(20), middle, context(22)],
       options,
     });
-    await expect(running).rejects.toThrow("stop after resume proof");
+    await expect(running).rejects.toThrow("恢复证明完成后停止");
     expect(timeline).toEqual([
       "emit:QUEUE",
       "read:20",
@@ -312,7 +312,7 @@ describe("queued-stack cadence", () => {
     ]);
   });
 
-  it("emits a completed sweep only after its final successful snapshot", async () => {
+  it("只有最终快照成功后才发出完成的清扫", async () => {
     const queue = [context(30), context(31)] satisfies NonEmpty<PrContext>;
     let state = createQueueState(queue, 0);
     const first = applyQueueSnapshot(
@@ -335,7 +335,7 @@ describe("queued-stack cadence", () => {
     expect(second.state.nextSweepAt).toBe(305);
   });
 
-  it("ADVANCE continues directly to the new frontier without sleeping", async () => {
+  it("ADVANCE 直接前进到新前沿，不睡眠", async () => {
     const one = context(40);
     const two = context(41);
     const base = fakeReader();
@@ -370,7 +370,7 @@ describe("queued-stack cadence", () => {
             timeline.push("sleep");
             now += seconds;
             sleeps += 1;
-            if (sleeps === 2) throw new Error("stop after advance proof");
+            if (sleeps === 2) throw new Error("前进证明完成后停止");
           },
         },
         emit(verdict) {
@@ -381,7 +381,7 @@ describe("queued-stack cadence", () => {
       contexts: [one, two],
       options,
     });
-    await expect(running).rejects.toThrow("stop after advance proof");
+    await expect(running).rejects.toThrow("前进证明完成后停止");
     expect(emitted.some((event) => event.kind === "ADVANCE")).toBe(true);
     const firstSleep = timeline.indexOf("sleep");
     expect(timeline.slice(firstSleep, firstSleep + 5)).toEqual([
@@ -393,7 +393,7 @@ describe("queued-stack cadence", () => {
     ]);
   });
 
-  it("deduplicates identical waits and schedules the next due sweep", async () => {
+  it("对相同等待去重，并安排下一次到期的清扫", async () => {
     const queue = [context(50)] satisfies NonEmpty<PrContext>;
     let state = createQueueState(queue, 0);
     state = applyQueueSnapshot(
@@ -404,26 +404,26 @@ describe("queued-stack cadence", () => {
     ).state;
     const first = evaluateQueue(state, 0, options);
     expect(first.kind).toBe("waiting");
-    if (first.kind !== "waiting") throw new Error("expected waiting");
+    if (first.kind !== "waiting") throw new Error("预期处于 waiting 状态");
     expect(first.emit).toBe(true);
     const second = evaluateQueue(first.state, 10, options);
     expect(second.kind).toBe("waiting");
-    if (second.kind !== "waiting") throw new Error("expected waiting");
+    if (second.kind !== "waiting") throw new Error("预期处于 waiting 状态");
     expect(second.emit).toBe(false);
     expect(planQueue(second.state, 300).work?.kind).toBe("whole-stack-sweep");
   });
 });
 
-it("uses the specified retry floor and cap", () => {
+it("使用指定的重试下限和上限", () => {
   expect(queryBackoffSeconds(1, 1)).toBe(60);
   expect(queryBackoffSeconds(1, 2)).toBe(120);
   expect(queryBackoffSeconds(60, 4)).toBe(300);
 });
 
 
-describe("polling deadline sleeps", () => {
+describe("轮询截止时间的睡眠", () => {
   for (const mode of ["single", "queued-stack", "query-retry"] as const) {
-    it(`caps ${mode} sleeps at the configured deadline`, async () => {
+    it(`把 ${mode} 的睡眠限制在配置的截止时间内`, async () => {
       let now = 0;
       const sleeps: number[] = [];
       const pending = fakeReader({ fastPath: { kind: "checks", checks: [pendingCheck()] } });
@@ -450,7 +450,7 @@ describe("polling deadline sleeps", () => {
       expect(now).toBe(5);
     });
   }
-  it("preserves the polling interval when the deadline is disabled", async () => {
+  it("截止时间禁用时保持轮询间隔", async () => {
     let now = 0;
     let reads = 0;
     const sleeps: number[] = [];

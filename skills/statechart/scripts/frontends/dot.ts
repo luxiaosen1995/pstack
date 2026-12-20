@@ -25,7 +25,7 @@ export const parseState = (label: string, parsed = new Map<string, [string, Valu
     let pair = parsed.get(part);
     if (!pair) {
       const [, name, value] = /^(\w+)\s*=\s*([\s\S]*)$/.exec(part) ?? [];
-      if (!name) throw new Error(`cannot read the TLC state line "${part}"`);
+      if (!name) throw new Error(`无法读取 TLC 状态行 "${part}"`);
       parsed.set(part, (pair = [name, parseValue(value)]));
     }
     pairs.push(pair);
@@ -71,7 +71,7 @@ export function parseDot(input: Lines): Graph {
   for (const loose of steps.values())
     if (!states.has(loose.from) || !states.has(loose.to))
       throw new Error(
-        `The TLC graph dump has a step ${loose.action} to or from a state that it does not list.`,
+        `TLC 图转储中有一个步骤 ${loose.action}，它的起点或终点状态不在转储列表中。`,
       );
   return { states, steps: [...steps.values()] };
 }

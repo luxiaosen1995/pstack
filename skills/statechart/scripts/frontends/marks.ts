@@ -67,13 +67,13 @@ export function* readMarks(messages: Iterable<Part>, tag: string): Generator<Mar
     if (texts) for (const v of texts.values) values.push(read(v));
     const broken = texts && ruleNames(read(texts.rules));
     if (!broken)
-      throw new Error(`TLC printed a mark that the command cannot read:\n${chunk.slice(0, 2000)}`);
+      throw new Error(`TLC 打印了命令无法读取的标记：\n${chunk.slice(0, 2000)}`);
     chunk = "";
     yield { values, broken };
   }
   if (chunk)
     throw new Error(
-      `TLC's output ends inside a marked state, so the command cannot tell which rules it breaks:\n${chunk.slice(0, 2000)}`,
+      `TLC 的输出在一个带标记的状态内部结束，因此命令无法判断它违反了哪些规则：\n${chunk.slice(0, 2000)}`,
     );
 }
 

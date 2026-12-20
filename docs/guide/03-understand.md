@@ -1,79 +1,79 @@
-# Understand the code before changing it
+# 先理解代码，再动手修改
 
-Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-poteto-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
+修改你不理解的代码，正是细微回归问题被带上线的原因；这对智能体和对你一样成立。智能体通常以两种方式失败：要么误读你的意图，要么缺少把工作做对的上下文。[提示词里写什么](./02-poteto-mode.md#提示词里写什么)解决了第一种。本页解决第二种。
 
-pstack gives you four ways in. `/how` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/teach` blends both into one explanation. `/recall` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+pstack 提供四种切入方式。`/how` 解释代码现在做了什么；`/why` 挖掘它为什么会是现在这种形态；`/teach` 把两者融合成一份讲解；`/recall` 重建你自己最近在某个话题上的上下文。每一种也都会让智能体用你能核对的话把自己的理解讲清楚。这样你才能监督一个可能比你更懂这段代码的智能体。
 
-![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues under /how and /why.](./images/understanding.jpg)
+![一名侦探用放大镜研究机器蓝图，机器人递来案件卷宗；她身后的证据板在 /how 和 /why 下把线索连在一起。](./images/understanding.jpg)
 
-## Start with a read-only investigation
+## 从只读调查开始
 
-When the cause is unclear, ask for findings, not a fix:
-
-```text
-/poteto-mode investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
-```
-
-"don't change any code yet" routes this to the [Investigation playbook](../../skills/poteto-mode/playbooks/investigation.md). It traces the code, adds `/why` for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
-
-## Trace behavior with `/how`
+当原因不清楚时，要求的是发现，而不是修复：
 
 ```text
-/how do we dedupe notifications? is there an n+1 when we look up subscribers?
+/poteto-mode 调查为什么后台任务每隔几小时就超时。告诉我已知什么、用了哪些数据，以及你最好的假设。先别改任何代码。
 ```
 
-Ask the question you actually have. [`/how`](../../skills/how/SKILL.md) reads the code and answers at the level of a senior engineer onboarding you onto the subsystem, with the runtime flow, the key types, and the non-obvious parts. It starts one read-only subagent that explores the code and writes the explanation.
+“先别改任何代码”会把它路由到[调查操作手册](../../skills/poteto-mode/playbooks/investigation.md)。它会追踪代码，遇到关于动机的问题会加上 `/why`，并返回有引用的解释。如果是在多个选项之间选择，它会返回一份带权衡表的建议。要求“用了哪些数据”会让智能体把证据和猜测分开。当发现指向某个修复时，把修复作为一个新任务重新开始。
 
-## Dig up history with `/why`
+## 用 `/how` 追踪行为
 
 ```text
-/why was the retry limit set to five? does the reason still hold?
+/how 我们是怎么给通知去重的？查询订阅者时有没有 n+1 问题？
 ```
 
-[`/why`](../../skills/why/SKILL.md) answers from the record, not the code. It reads the commits and PR discussions that introduced the code and each later change, and looks at other sources when that trail is thin. The answer cites what the authors wrote, marks the agent's own inferences as inferences, and says what the record does not answer, because "nobody wrote down why" is itself an answer.
+问出你真正持有的问题。[`/how`](../../skills/how/SKILL.md) 会阅读代码，并以资深工程师带你熟悉该子系统的水平来回答：运行时流程、关键类型，以及那些不明显的部分。它会启动一个只读子代理来探索代码并写出解释。
 
-The two compose naturally. `do why first then how` is a good prompt when you suspect the history explains the mess.
-
-## Actually understand it with `/teach`
+## 用 `/why` 挖掘历史
 
 ```text
-/teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
+/why 重试上限为什么设在五次？这个理由现在还成立吗？
 ```
 
-[`/teach`](../../skills/teach/SKILL.md) is for when a summary isn't enough. It runs `/how` and `/why`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
+[`/why`](../../skills/why/SKILL.md) 依据记录而非代码来回答。它会阅读引入这段代码的提交和 PR 讨论，以及之后的每一次改动；当这条线索太单薄时，还会查看其他来源。答案会引用作者写下的内容，把智能体自己的推断明确标为推断，并说明记录未能回答什么——因为“没人写下原因”本身也是一个答案。
 
-It works on the agent's own choices too:
+两者自然可以组合。当你怀疑历史能解释这团乱麻时，“先做 why 再做 how”是一个好提示词。
+
+## 用 `/teach` 真正弄懂
 
 ```text
-/teach me why you implemented it this way and not with a queue. what did you trade off, and why?
+/teach 给我讲讲这个 PR 是怎么改动重试的。说服我它修复的是根因而不是症状。
 ```
 
-Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
+[`/teach`](../../skills/teach/SKILL.md) 适用于摘要不够用的时候。它会运行 `/how` 和 `/why`（对于小改动也许只运行其中一个），并把发现编织成一份朴素的讲解，用一张张图逐步搭建起来。“说服我”这个框架值得沿用。它把讲解变成你可以检验的论证，而不是一次走马观花。
 
-## Rebuild your own context with `/recall`
+它同样适用于智能体自己做出的选择：
 
 ```text
-/recall catch me up on the export work from last week
+/teach 讲讲你为什么这样实现，而不用队列。你做了哪些取舍，为什么？
 ```
 
-[`/recall`](../../skills/recall/SKILL.md) mines your own recent chats plus the shared record (issues, prior fixes, errors still firing) and hands back a brief on where things stand and what's next. Your old chats hold context that a fresh agent lacks, so start new work on an old topic by loading it first, then hand over the new input:
+教学对智能体的帮助不亚于对你。一个必须解释自己工作的智能体，必须阅读代码并用证据支撑每个论断，而不是自信地陈述完就往前走。
+
+## 用 `/recall` 重建你自己的上下文
 
 ```text
-/recall my work on the virtualized list from yesterday, then read this bug report.
+/recall 帮我补上上周导出工作的上下文
 ```
 
-If you want to resume one specific chat, that's the Session pickup playbook below, not `/recall`.
-
-## Take over prior work with Session pickup
-
-When another agent (or you, last week) left a branch mid-flight:
+[`/recall`](../../skills/recall/SKILL.md) 会挖掘你自己最近的对话以及共享记录（issue、先前的修复、仍在触发的错误），交给你一份关于当前进展和下一步的简报。你的旧对话保存着新智能体所缺乏的上下文，所以重新开始旧话题的工作时，先加载它，再把新的输入交给它：
 
 ```text
-/poteto-mode take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
+/recall 我昨天在虚拟化列表上的工作，然后读这份缺陷报告。
 ```
 
-The [Session pickup playbook](../../skills/poteto-mode/playbooks/session-pickup.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
+如果你想恢复某一个具体的对话，那属于下面的会话接续操作手册，而不是 `/recall`。
 
-**Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. `/how` first is cheaper than the second bug.
+## 用会话接续接管先前的工作
 
-Next: [Design the change](./04-design.md).
+当另一个智能体（或上周的你自己）把一个分支留在半途：
+
+```text
+/poteto-mode 接管这个分支。读决策日志，弄清已完成什么，然后从那里继续。不要重做已完成的工作。
+```
+
+[会话接续操作手册](../../skills/poteto-mode/playbooks/session-pickup.md)把先前的痕迹视为权威。它会重建分支状态和决策，指明恢复点，并对照原始目标核实继承来的说法，而不是从头全部重新推导。
+
+**陷阱：** 不要因为“反正智能体也会读代码”就跳过本页的技能。一个没有先追踪清楚模型就开始修改的智能体，往往会在第一个看起来合理的地方去修症状。先 `/how` 比第二个缺陷更便宜。
+
+下一页：[设计改动](./04-design.md)。

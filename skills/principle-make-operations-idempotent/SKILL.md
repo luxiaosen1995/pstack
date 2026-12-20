@@ -1,15 +1,15 @@
 ---
 name: principle-make-operations-idempotent
-description: "Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
+description: "在设计命令、生命周期步骤或处理循环，且它们运行在崩溃、重启和重试之中时适用。无论之前的运行只完成了多少，都收敛到同一个最终状态。"
 disable-model-invocation: true
 ---
 
-# Make Operations Idempotent
+# 让操作幂等
 
-Design every state-changing operation to converge to the correct state however many times it runs and wherever the previous run stopped.
+设计每一个会改变状态的操作，使它在无论运行多少次、上一次运行停在哪里时，都收敛到正确的状态。
 
-Derive each step from the state that exists, not from what the previous run meant to do. Read the current state, compare it to the goal, and apply only the difference.
+每一步都从当前实际存在的状态推导，而不是从上一次运行原本打算做什么推导。读取当前状态，与目标比较，只应用其中的差异。
 
-Anything a run leaves behind (a lock, a temporary file, a half-written record, a claimed job) must be recognizable as stale by the next run, by evidence that holds wherever the previous run could have stopped. Write to a temporary path and rename it into place.
+一次运行留下的任何东西（锁、临时文件、写到一半的记录、已被认领的任务）都必须能被下一次运行凭证据识别为过期，而这些证据在上一次运行可能停下的任何位置都成立。写到临时路径，再重命名到目标位置。
 
-The test: what happens if this runs twice? What if the previous run crashed at every possible point? If the answer depends on what was left behind, add a reconciliation step.
+检验：如果它运行两次会怎样？如果上一次运行在每一个可能的点都崩溃过会怎样？如果答案取决于留下了什么，就补一个对账步骤。

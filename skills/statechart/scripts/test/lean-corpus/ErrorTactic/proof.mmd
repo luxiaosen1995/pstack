@@ -1,16 +1,16 @@
 ---
-title: "main - proof"
+title: "main - 证明"
 ---
 flowchart TD
-  b0("n + 1 = 0<br/>────────<br/>Depends on unproven gap")
-  b1{{"Failing step: rfl"}}
-  b2{{"Failing step: omega"}}
-  b0 ==>|"When true"| b1
-  b0 ==>|"When false"| b2
-  subgraph lg ["Legend"]
-    lg0["Theorem"]
-    lg1["Failing step"]
-    lg2["Depends on unproven gap"]
+  b0("n + 1 = 0<br/>────────<br/>#20381;#36182;#26410;#35777;#26126;#30340;#32570;#21475;")
+  b1{{"#22833;#36133;#30340;#27493;#39588;#65306;rfl"}}
+  b2{{"#22833;#36133;#30340;#27493;#39588;#65306;omega"}}
+  b0 ==>|"#24403;#20026;#30495;#26102;"| b1
+  b0 ==>|"#24403;#20026;#20551;#26102;"| b2
+  subgraph lg ["图例"]
+    lg0["#23450;#29702;"]
+    lg1["#22833;#36133;#30340;#27493;#39588;"]
+    lg2["#20381;#36182;#26410;#35777;#26126;#30340;#32570;#21475;"]
   end
   classDef goalRoot fill:#e8f2ff,stroke:#1680f3,stroke-width:2px,color:#0d4ea6
   classDef error fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834

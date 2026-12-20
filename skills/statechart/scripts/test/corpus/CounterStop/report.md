@@ -1,6 +1,6 @@
 # CounterStop
 
-TLC reached 3 states and 2 steps. The chart draws 3 states and 2 arrows.
+TLC 到达了 3 个状态和 2 个步骤。图表绘制了 3 个状态和 2 条箭头。
 
-## Rules that hold
+## 成立的规则
 TypeOK, NoDeadlock

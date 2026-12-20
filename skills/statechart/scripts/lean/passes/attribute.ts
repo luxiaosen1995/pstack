@@ -136,7 +136,7 @@ export function attribute(script: Script): ProofTree {
         opensByGoal.set(owner, list);
         if (reachMap.size > 0 && mine.length > 1) {
           notes.push(
-            `Step ${ev.step} attached ${unclaimed.length} subgoal(s) via fallback to goal ${owner}.`,
+            `步骤 ${ev.step} 通过回退把 ${unclaimed.length} 个子目标附加到目标 ${owner}。`,
           );
         }
       }

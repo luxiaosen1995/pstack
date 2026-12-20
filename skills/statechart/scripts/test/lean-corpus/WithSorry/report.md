@@ -1,37 +1,37 @@
 # WithSorry.main
 
-Audit findings: 2 unproven paths.
+审计发现：2 条未证明路径。
 
-File: `WithSorry.lean` · Module: `WithSorry` · Lean: `v4.34.1`
-Lemmas: 2 drawn of 2 · Proof blocks: 3 drawn of 3.
+文件：`WithSorry.lean` · 模块：`WithSorry` · Lean：`v4.34.1`
+引理：绘制 2 条，共 2 条 · 证明块：绘制 3 块，共 3 块。
 
-## Doubt paths
-1. unproven gap (sorry) in WithSorry.main (12:4): WithSorry.main
-2. unproven gap (sorry) in WithSorry.bad_helper (5:2): WithSorry.main -> WithSorry.bad_helper
+## 疑点路径
+1. 未证明的缺口（sorry），位于 WithSorry.main（12:4）：WithSorry.main
+2. 未证明的缺口（sorry），位于 WithSorry.bad_helper（5:2）：WithSorry.main -> WithSorry.bad_helper
 
-## Axioms
-- `sorryAx` (unproven gap (sorry))
+## 公理
+- `sorryAx`（未证明的缺口（sorry））
 
-## Goals
-- **root** (clean, assigned, proof)
+## 目标
+- **root**（clean，assigned，proof）
   `b : Bool`
   `n : Nat`
   `⊢ n + 1 > 0`
-  Tactics: `cases b with`
-- **root.0 (When true)** (restsOn, assigned, proof)
+  策略：`cases b with`
+- **root.0（当为真时）**（restsOn，assigned，proof）
   `n : Nat`
   `⊢ n + 1 > 0`
-  Tactics: `exact bad_helper n`
-- **root.1 (When false)** (sorry, assigned, sorry)
+  策略：`exact bad_helper n`
+- **root.1（当为假时）**（sorry，assigned，sorry）
   `n : Nat`
   `⊢ n + 1 > 0`
-  Tactics: `sorry`
+  策略：`sorry`
 
-## Lemmas
-- `WithSorry.main` (theorem, WithSorry:7)
+## 引理
+- `WithSorry.main`（theorem，WithSorry:7）
   `∀ (b : Bool) (n : Nat), n + 1 > 0`
-- `WithSorry.bad_helper` (theorem, WithSorry:4) — Unfinished helper lemma.
+- `WithSorry.bad_helper`（theorem，WithSorry:4） — Unfinished helper lemma.
   `∀ (n : Nat), n + 1 > 0`
 
-## Messages
-- warning at 7:8: declaration uses `sorry`
+## 消息
+- warning，位置 7:8：declaration uses `sorry`

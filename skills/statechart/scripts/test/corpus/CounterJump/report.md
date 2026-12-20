@@ -1,12 +1,12 @@
 # CounterJump
 
-TLC reached 6 states and 5 steps. The chart draws 7 states and 6 arrows.
-1 state outside the constraints ends a rule's path, and the chart includes it. TLC checks the rules in a state outside the constraints, but it does not explore past it.
+TLC 到达了 6 个状态和 5 个步骤。图表绘制了 7 个状态和 6 条箭头。
+有 1 个约束之外的状态结束了一条规则的路径，图表也包含它。TLC 会在约束之外的状态中检查规则，但不会继续探索该状态之后的状态。
 
-## NotThree breaks
-The shortest path has 1 step:
+## NotThree 被违反
+最短路径有 1 个步骤：
 0. jumps=0 x=0
 1. Jump: jumps=1 x=3
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

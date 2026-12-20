@@ -94,11 +94,11 @@ test("an invariant named NoDeadlock and a deadlock break as two rules", { skip }
   const report = read(path.join(out, "report.md"));
   assert.match(
     report,
-    /^## NoDeadlock breaks\nThe shortest path has 1 step:\n0\. 0\n1\. Next: 1$/m,
+    /^## NoDeadlock 被违反\n最短路径有 1 个步骤：\n0\. 0\n1\. Next: 1$/m,
   );
   assert.match(
     report,
-    /^## CHECK_DEADLOCK breaks\nThe shortest path has 3 steps:\n(.*\n){3}3\. Next: 3$/m,
+    /^## CHECK_DEADLOCK 被违反\n最短路径有 3 个步骤：\n(.*\n){3}3\. Next: 3$/m,
   );
 });
 
@@ -210,7 +210,7 @@ for (const [input, name, tla] of [
     assert.equal(r.status, tlc.exit);
     const steps = read(path.join(out, "report.md")).match(
       new RegExp(
-        `^## ${tlc.rule} breaks\\nThe shortest path has \\d+ steps?:\\n0\\. .*\\n((?:\\d+\\. .*\\n?)*)`,
+        `^## ${tlc.rule} 被违反\\n最短路径有 \\d+ 个步骤：\\n0\\. .*\\n((?:\\d+\\. .*\\n?)*)`,
         "m",
       ),
     );
@@ -247,7 +247,7 @@ test("a property that breaks on a loop draws the loop and reports it", { skip },
   assert.equal(r.status, 1);
   assert.match(
     read(path.join(out, "report.md")),
-    /^## Prop breaks\nTLC's counterexample is in tlc-Prop\.out\. It has 3 steps:\n0\. 0\n1\. Next: 1\n2\. Next: 2\n3\. Next: 0\nThe run loops through "0", "1" and "2" forever\.$/m,
+    /^## Prop 被违反\nTLC 的反例位于 tlc-Prop\.out。反例有 3 个步骤：\n0\. 0\n1\. Next: 1\n2\. Next: 2\n3\. Next: 0\n运行永远在 "0"、"1" 和 "2" 之间循环。$/m,
   );
   assert.equal(read(path.join(out, "chart.mmd")).match(/^ {2}class s\d+ repeats$/gm)?.length, 3);
 });
@@ -286,7 +286,7 @@ test(
     assert.equal(r.status, 1);
     assert.match(
       read(path.join(out, "report.md")),
-      /^## Prop breaks\nTLC's counterexample is in tlc-Prop\.out\. It has 17 steps:\n0\. 0\n1\. Deep: 1\n(.*\n){14}16\. Turn: 16\n17\. Back: 15\nThe run loops through "15" and "16" forever\.$/m,
+      /^## Prop 被违反\nTLC 的反例位于 tlc-Prop\.out。反例有 17 个步骤：\n0\. 0\n1\. Deep: 1\n(.*\n){14}16\. Turn: 16\n17\. Back: 15\n运行永远在 "15" 和 "16" 之间循环。$/m,
     );
   },
 );
@@ -299,7 +299,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     0,
     true,
     true,
-    "TLC reached 500 states and 955 steps. The chart draws 500 states and 955 arrows.",
+    "TLC 到达了 500 个状态和 955 个步骤。图表绘制了 500 个状态和 955 条箭头。",
   ],
   [
     3,
@@ -308,7 +308,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     0,
     false,
     false,
-    "TLC reached 501 states, more than the chart budget of 500, so the command wrote no chart.mmd.",
+    "TLC 到达了 501 个状态，超过图表预算 500，因此命令没有写出 chart.mmd。",
   ],
   [
     40,
@@ -317,7 +317,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     0,
     false,
     false,
-    "TLC reached 1,600 states, more than the chart budget of 500, so the command wrote no chart.mmd.",
+    "TLC 到达了 1,600 个状态，超过图表预算 500，因此命令没有写出 chart.mmd。",
   ],
   [
     40,
@@ -326,7 +326,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     1,
     true,
     true,
-    "TLC reached more states than the chart budget of 500, so the chart draws only the bug paths: 4 states and 3 arrows.",
+    "TLC 到达的状态数超过图表预算 500，因此图表只绘制缺陷路径：4 个状态、3 条箭头。",
   ],
   [
     40,
@@ -335,7 +335,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     1,
     false,
     true,
-    "TLC reached more states than the chart budget of 500, so the chart draws only the bug paths: 79 states and 78 arrows.",
+    "TLC 到达的状态数超过图表预算 500，因此图表只绘制缺陷路径：79 个状态、78 条箭头。",
   ],
 ] as const)
   test(
@@ -413,7 +413,7 @@ for (const [what, tla, where] of [
     async () => {
       const base = writeSpec("Broken", [...tla], "INIT Init\nNEXT Next\n");
       await assert.rejects(check(`${base}.tla`, `${base}.cfg`), (error: Error) => {
-        assert.match(error.message, /^SANY could not read .*Broken\.tla \(exit 1\):\n/);
+        assert.match(error.message, /^SANY 无法读取 .*Broken\.tla（退出码 1）：\n/);
         assert.match(error.message, where);
         assert.doesNotMatch(error.message, /^\s+at tla2sany\./m);
         return true;
@@ -431,7 +431,7 @@ test(
     process.env.TMPDIR = tmp;
     try {
       await check(`${login}.tla`, `${login}.cfg`);
-      await assert.rejects(check(`${base}.tla`, `${base}.cfg`), /SANY could not read/);
+      await assert.rejects(check(`${base}.tla`, `${base}.cfg`), /SANY 无法读取/);
     } finally {
       if (saved === undefined) delete process.env.TMPDIR;
       else process.env.TMPDIR = saved;

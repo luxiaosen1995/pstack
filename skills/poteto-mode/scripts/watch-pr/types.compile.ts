@@ -64,8 +64,8 @@ const ready = {
 
 void ready;
 
-// PR 179929's shape. Each assertion below stays a single short statement so a
-// reformat cannot drift the directive away from the line that actually errors.
+// PR 179929 的形状。下面每条断言保持为一条简短语句，这样重新格式化不会让
+// 指令漂离真正报错的那一行。
 const refused = {
   kind: "allowed",
   basis: "rollup",
@@ -73,18 +73,18 @@ const refused = {
   headRollupState: "FAILURE",
 } as const;
 
-// @ts-expect-error BLOCKED with a failing rollup is a refusal, not an allowance.
+// @ts-expect-error BLOCKED 且 rollup 失败属于拒绝，而不是允许。
 const refusalIsNotAllowed: GitHubMergeAllowed = refused;
 
-// @ts-expect-error CI cannot be clean while GitHub refuses the merge.
+// @ts-expect-error GitHub 拒绝合并时 CI 不可能干净。
 const refusalIsNotClean: CiClean = { ...cleanCi, github: refused };
 
-// @ts-expect-error READY cannot carry the failing-checks exit code.
+// @ts-expect-error READY 不能携带失败检查的退出码。
 const readyWithBlockerExit: ReadyVerdict = { ...ready, exitCode: 4 };
 
 const unprovenPr = { kind: "ready-pr", context } as const;
 
-// @ts-expect-error An open READY row must carry positive readiness proof.
+// @ts-expect-error 开放的 READY 行必须携带正向的就绪证明。
 const readyWithoutProof: ReadyPr = unprovenPr;
 
 void refusalIsNotAllowed;

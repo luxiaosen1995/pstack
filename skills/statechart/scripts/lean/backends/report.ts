@@ -103,43 +103,43 @@ export function buildReport(input: {
   if (verdict.clean) {
     const axNote =
       standardAxioms.length > 0
-        ? `standard axioms at most (${standardAxioms.join(", ")})`
-        : "no axioms";
-    lines.push(`Clean. Closed proof resting on ${axNote}.`);
+        ? `最多依赖标准公理（${standardAxioms.join(", ")}）`
+        : "不依赖任何公理";
+    lines.push(`检查通过。封闭证明${axNote}。`);
   } else {
-    lines.push(`Audit findings: ${verdict.reasons.join(", ")}.`);
+    lines.push(`审计发现：${verdict.reasons.join("、")}。`);
   }
 
   lines.push("");
   const metaParts: string[] = [
-    `File: \`${facts.file}\``,
-    `Module: \`${facts.module}\``,
-    `Lean: \`${facts.lean}\``,
+    `文件：\`${facts.file}\``,
+    `模块：\`${facts.module}\``,
+    `Lean：\`${facts.lean}\``,
   ];
-  if (facts.package) metaParts.splice(2, 0, `Package: \`${facts.package}\``);
+  if (facts.package) metaParts.splice(2, 0, `包：\`${facts.package}\``);
   lines.push(metaParts.join(" · "));
 
   const lemmaSummary: string[] = [
-    `Lemmas: ${budgetedLemmas.kept.size} drawn of ${budgetedLemmas.total}`,
+    `引理：绘制 ${budgetedLemmas.kept.size} 条，共 ${budgetedLemmas.total} 条`,
   ];
   if (hiddenByView > 0) {
     lemmaSummary.push(
-      `view hides ${hiddenByView} supporting ${hiddenByView === 1 ? "lemma" : "lemmas"}`,
+      `视图隐藏了 ${hiddenByView} 条辅助引理`,
     );
   }
-  if (budgetedLemmas.cut > 0) lemmaSummary.push(`${budgetedLemmas.cut} cut by budget`);
+  if (budgetedLemmas.cut > 0) lemmaSummary.push(`${budgetedLemmas.cut} 条被预算裁剪`);
   if (graph.reducedEdges > 0)
     lemmaSummary.push(
-      `${graph.reducedEdges} transitive ${graph.reducedEdges === 1 ? "edge" : "edges"} reduced`,
+      `约简了 ${graph.reducedEdges} 条传递边`,
     );
   if (budgetedBlocks) {
     lemmaSummary.push(
-      `Proof blocks: ${budgetedBlocks.shownBlocks} drawn of ${budgetedBlocks.totalBlocks}`,
+      `证明块：绘制 ${budgetedBlocks.shownBlocks} 块，共 ${budgetedBlocks.totalBlocks} 块`,
     );
     if (budgetedBlocks.hiddenBlocks > 0)
-      lemmaSummary.push(`${budgetedBlocks.hiddenBlocks} summarized by budget`);
+      lemmaSummary.push(`${budgetedBlocks.hiddenBlocks} 块被预算汇总`);
   }
-  lines.push(`${lemmaSummary.join(" · ")}.`);
+  lines.push(`${lemmaSummary.join(" · ")}。`);
 
   const isPartial =
     script !== undefined &&
@@ -147,34 +147,34 @@ export function buildReport(input: {
       (budgetedBlocks !== undefined && budgetedBlocks.roots.some((r) => r.root.where === "term")));
   if (isPartial) {
     lines.push(
-      "Note: proof.mmd covers only the tactic sub-proofs; term-mode parts of the theorem are omitted from the proof tree.",
+      "注意：proof.mmd 只涵盖策略子证明；定理的 term 模式部分不在证明树中。",
     );
   }
 
   if (trust.paths.length > 0) {
     lines.push("");
-    lines.push("## Doubt paths");
+    lines.push("## 疑点路径");
     for (const [i, entry] of trust.paths.entries()) {
       const chain = entry.path.map((n) => graph.lemmas.get(n)?.decl.userName ?? n).join(" -> ");
-      lines.push(`${i + 1}. ${formatDoubt(entry.doubt)}: ${chain}`);
+      lines.push(`${i + 1}. ${formatDoubt(entry.doubt)}：${chain}`);
     }
   }
 
   lines.push("");
-  lines.push("## Axioms");
+  lines.push("## 公理");
   if (facts.axioms.length === 0) {
-    lines.push("None.");
+    lines.push("无。");
   } else {
     for (const ax of [...facts.axioms].sort(byText)) {
       const tag =
         ax === "sorryAx"
-          ? "unproven gap (sorry)"
+          ? "未证明的缺口（sorry）"
           : isStandardAxiom(ax)
-            ? "standard"
+            ? "标准"
             : isNativeAxiom(ax)
-              ? "unchecked native code"
-              : "custom axiom";
-      lines.push(`- \`${ax}\` (${tag})`);
+              ? "未校验的原生代码"
+              : "自定义公理";
+      lines.push(`- \`${ax}\`（${tag}）`);
     }
   }
 
@@ -193,14 +193,14 @@ export function buildReport(input: {
 
     if (entries.length > 0) {
       lines.push("");
-      lines.push("## Goals");
+      lines.push("## 目标");
       for (const item of entries) {
         const g = goalById.get(item.entry.entry);
         if (!g) continue;
         const status = branchStatusOf(item.block.marks);
-        const tagPart = item.caseTag ? ` (${item.caseTag})` : "";
+        const tagPart = item.caseTag ? `（${item.caseTag}）` : "";
         lines.push(
-          `- **${item.id}${tagPart}** (${status}, ${g.final}${g.closedBy ? `, ${g.closedBy}` : ""})`,
+          `- **${item.id}${tagPart}**（${status}，${g.final}${g.closedBy ? `，${g.closedBy}` : ""}）`,
         );
         for (const hid of g.hyps) {
           const h = script.hyps[hid];
@@ -219,18 +219,18 @@ export function buildReport(input: {
             })
             .filter((t): t is string => t !== undefined);
           if (stepTexts.length > 0) {
-            lines.push(`  Tactics: ${stepTexts.map((t) => `\`${t}\``).join("; ")}`);
+            lines.push(`  策略：${stepTexts.map((t) => `\`${t}\``).join("; ")}`);
           }
         }
         if (item.entry.errorLabel !== undefined) {
-          lines.push(`  Failing step: \`${item.entry.errorLabel}\``);
+          lines.push(`  失败的步骤：\`${item.entry.errorLabel}\``);
         }
       }
     }
   }
 
   lines.push("");
-  lines.push("## Lemmas");
+  lines.push("## 引理");
   const lemmaNames = [
     graph.target,
     ...[...graph.lemmas.keys()].filter((n) => n !== graph.target).sort(byText),
@@ -241,24 +241,24 @@ export function buildReport(input: {
     const loc = lemma.decl.line ? `:${lemma.decl.line}` : "";
     const docPart = lemma.decl.doc ? ` — ${firstSentence(lemma.decl.doc)}` : "";
     lines.push(
-      `- \`${lemma.decl.userName}\` (${lemma.decl.kind}, ${lemma.decl.module}${loc})${docPart}`,
+      `- \`${lemma.decl.userName}\`（${lemma.decl.kind}，${lemma.decl.module}${loc}）${docPart}`,
     );
     if (lemma.decl.statement)
       lines.push(`  \`${lemma.decl.statement.replace(/\s+/g, " ").trim()}\``);
-    if (lemma.library.length > 0) lines.push(`  Library: ${lemma.library.join(", ")}`);
+    if (lemma.library.length > 0) lines.push(`  库：${lemma.library.join(", ")}`);
   }
 
   if (tree && tree.notes.length > 0) {
     lines.push("");
-    lines.push("## Notes");
+    lines.push("## 备注");
     for (const note of tree.notes) lines.push(`- ${note}`);
   }
 
   if (targetMessages.length > 0) {
     lines.push("");
-    lines.push("## Messages");
+    lines.push("## 消息");
     for (const msg of targetMessages) {
-      lines.push(`- ${msg.severity} at ${msg.at.line}:${msg.at.column}: ${msg.text}`);
+      lines.push(`- ${msg.severity}，位置 ${msg.at.line}:${msg.at.column}：${msg.text}`);
     }
   }
 

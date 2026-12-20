@@ -1,23 +1,23 @@
 # CounterRules
 
-TLC reached 2 states and 1 steps. The chart draws 4 states and 3 arrows.
-2 states outside the constraints each end a rule's path, and the chart includes them. TLC checks the rules in a state outside the constraints, but it does not explore past it.
+TLC 到达了 2 个状态和 1 个步骤。图表绘制了 4 个状态和 3 条箭头。
+有 2 个约束之外的状态各自结束了一条规则的路径，图表也包含它们。TLC 会在约束之外的状态中检查规则，但不会继续探索该状态之后的状态。
 
-## NotThree breaks
-The shortest path has 1 step:
+## NotThree 被违反
+最短路径有 1 个步骤：
 0. 0
 1. M!Jump: 3
 
-## AtMostTwo breaks
-The shortest path has 1 step:
+## AtMostTwo 被违反
+最短路径有 1 个步骤：
 0. 0
 1. M!Jump: 3
 
-## NotTwo breaks
-The shortest path has 2 steps:
+## NotTwo 被违反
+最短路径有 2 个步骤：
 0. 0
 1. Step: 1
 2. Step: 2
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

@@ -1,10 +1,10 @@
-### Pause safely
+### 安全暂停（Pause safely）
 
-**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** This is explicit only. On "keep going", "going to bed, keep going", or "don't stop", do not pause.
+**你负责干净地停下。留下一个冷启动代理可以接续的检查点。** 只有明确要求时才做。遇到“继续”“我去睡了，继续做”或“不要停”，不要暂停。
 
-1. Stop at a safe boundary. Finish the current atomic step or back out of it. Start nothing new, and cancel any nested subagents.
-2. Take no irreversible action to pause. No PR and no push unless you already had one out.
-3. Make the work durable. Commit uncommitted edits as one clear `wip:` commit on the current branch so nothing is lost. If the tree is broken, say so in the commit body in one line.
-4. Write the resume note off-context. Capture intent, what you were doing, progress and what's verified, current state, next steps, key files, and gotchas. For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`. If a show-me-your-work trail exists, point at it instead of duplicating it.
+1. 在安全的边界停下。完成当前的原子步骤或从中回退。不要开始新的事，并取消所有嵌套子代理。
+2. 为了暂停不做任何不可逆动作。不创建 PR，不推送，除非原本已经有发出。
+3. 让工作持久化。把未提交的编辑作为一个干净的 `wip:` 提交提交到当前分支，别丢东西。如果工作树是坏的，在提交正文里用一行说明。
+4. 在上下文之外写接续便条。记录意图、你在做什么、进度和已验证的部分、当前状态、下一步、关键文件和坑。为压缩触发而写时，写到类似 `/tmp/<slug>-resume.md` 的文件。如果已存在 show-me-your-work 轨迹，指向它，不要重复写。
 
-**Reply:** where you are in the loop, what's on disk versus still in your head (paths, no diff dumps), the commits you made and whether the tree is clean, and the first action on resume. This is a pause, not a final report.
+**回复：** 你在循环中的位置、磁盘上有什么而哪些还只在你脑子里（给路径，不贴 diff）、你做了哪些提交以及工作树是否干净、恢复后的第一个动作。这是一次暂停，不是最终报告。

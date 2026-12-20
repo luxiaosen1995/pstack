@@ -1,14 +1,14 @@
 # CounterInstance
 
-TLC reached 3 states and 3 steps. The chart draws 3 states and 3 arrows.
+TLC 到达了 3 个状态和 3 个步骤。图表绘制了 3 个状态和 3 条箭头。
 
-## ReachesThree breaks
-TLC's counterexample is in tlc-ReachesThree.out. It has 3 steps:
+## ReachesThree 被违反
+TLC 的反例位于 tlc-ReachesThree.out。反例有 3 个步骤：
 0. 0
 1. C!Up: 1
 2. C!Up: 2
 3. C!Back: 1
-The run loops through "1" and "2" forever.
+运行永远在 "1" 和 "2" 之间循环。
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

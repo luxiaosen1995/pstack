@@ -1,14 +1,14 @@
-### Investigation
+### 调查（Investigation）
 
-**You own the answer. Plan, route, write.**
+**你负责答案。计划、路由、撰写。**
 
-Investigation requests are read-only. They produce a cited explanation or a recommendation, not a code change.
+调查请求是只读的。它们产出有引用的解释或建议，不改代码。
 
-1. Trace the code the question is about. For motivation questions, also route through the **why** skill.
-2. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.
-3. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.
-4. Apply the **unslop** skill to the reply.
+1. 追踪问题所涉及的代码。对于动机类问题，还要经由 **why** 技能路由。
+2. 吞吐量检查点保持一行：`throughput checkpoint: n/a, read-only investigation`。
+3. 产出结果（概述 / 关键概念 / 工作原理 / 所在位置 / 陷阱），或当请求是在多个备选之间做决定时，给出带取舍表的建议。
+4. 对回复应用 **unslop** 技能。
 
-No PR, no babysit, no `architect` unless the investigation precedes a code change. If it does, hand back to the user and re-route to Bug fix or Feature.
+不开 PR，不照看，不用 `architect`，除非调查先于代码改动。如果确实先于代码改动，就交还给用户，重新路由到缺陷修复或功能开发。
 
-**Reply:** the investigation output. For "are we sure?" answers, include your real judgment with reasons. Push back if the premise is wrong (see Autonomy).
+**回复：** 调查结果。对“我们确定吗？”类问题，附上你真实的判断和理由。前提错了就反驳（见“自主性”）。

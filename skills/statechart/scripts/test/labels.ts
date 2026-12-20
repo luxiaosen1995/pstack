@@ -393,7 +393,7 @@ function expected(chart: Chart): Want {
   };
   const multi = chart.regions.length > 1;
   const used = new Set<string>();
-  if (multi) nodes.set("all", { text: "At the same time", parent: null, group: true });
+  if (multi) nodes.set("all", { text: "同时", parent: null, group: true });
   for (let i = 0; i < chart.regions.length; i++) {
     const region = chart.regions[i];
     const wrap = multi ? `r${i}` : null;
@@ -435,7 +435,7 @@ function expected(chart: Chart): Want {
   let legend = 0;
   for (const [text, cls] of Object.entries(chart.colors))
     if (used.has(cls)) nodes.set(`lg${legend++}`, { text, parent: "legend", group: false });
-  if (legend) nodes.set("legend", { text: "Legend", parent: null, group: true });
+  if (legend) nodes.set("legend", { text: "图例", parent: null, group: true });
   return { nodes, edges, direction: multi ? "LR" : "TB", title: chart.title };
 }
 
@@ -576,7 +576,7 @@ async function check(c: Case, labels: string[], tools: Tools): Promise<Checked> 
     checked = checkView(view, inspect);
   } catch (e) {
     if (!(e instanceof Error)) throw e;
-    if (refuse && /^The view's colors give /.test(e.message))
+    if (refuse && /^视图的 colors 中有无效项/.test(e.message))
       return { refused: true, problems: [] };
     return { problems: [`skill-throws: ${e.message}`] };
   }
@@ -588,7 +588,7 @@ async function check(c: Case, labels: string[], tools: Tools): Promise<Checked> 
     text = chartText(chart);
   } catch (e) {
     if (!(e instanceof Error)) throw e;
-    if (/^The view's (state|step)\(\) returned /.test(e.message))
+    if (/^视图的 (state|step)\(\)/.test(e.message))
       return { refused: true, problems: [] };
     return { problems: [`skill-throws: ${e.constructor.name}: ${e.message}`] };
   }

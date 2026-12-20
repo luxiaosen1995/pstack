@@ -1,12 +1,12 @@
 stateDiagram-v2
   direction LR
-  state "At the same time" as all {
+  state "同时" as all {
     state "Manager" as r0 {
       s0: init
       s1: done
       [*] --> s0
       s0 --> s1: TMAbort
-      s0 --> s1: TMCommit [when r1 is prepared and r2 is prepared]
+      s0 --> s1: TMCommit [当 r1 为 prepared 且 r2 为 prepared]
     }
     --
     state "r1" as r1 {
@@ -17,9 +17,9 @@ stateDiagram-v2
       [*] --> s2
       s2 --> s3: RMPrepare
       s2 --> s4: RMChooseToAbort
-      s2 --> s4: RMRcvAbortMsg [when Manager is done]
-      s3 --> s4: RMRcvAbortMsg [when Manager is done and r2 is not committed]
-      s3 --> s5: RMRcvCommitMsg [when Manager is done and r2 is one of committed, prepared]
+      s2 --> s4: RMRcvAbortMsg [当 Manager 为 done]
+      s3 --> s4: RMRcvAbortMsg [当 Manager 为 done 且 r2 不是 committed]
+      s3 --> s5: RMRcvCommitMsg [当 Manager 为 done 且 r2 为 以下之一#65306;committed, prepared]
     }
     --
     state "r2" as r2 {
@@ -30,8 +30,8 @@ stateDiagram-v2
       [*] --> s6
       s6 --> s7: RMPrepare
       s6 --> s8: RMChooseToAbort
-      s6 --> s8: RMRcvAbortMsg [when Manager is done]
-      s7 --> s8: RMRcvAbortMsg [when Manager is done and r1 is not committed]
-      s7 --> s9: RMRcvCommitMsg [when Manager is done and r1 is one of committed, prepared]
+      s6 --> s8: RMRcvAbortMsg [当 Manager 为 done]
+      s7 --> s8: RMRcvAbortMsg [当 Manager 为 done 且 r1 不是 committed]
+      s7 --> s9: RMRcvCommitMsg [当 Manager 为 done 且 r1 为 以下之一#65306;committed, prepared]
     }
   }

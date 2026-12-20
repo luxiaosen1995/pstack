@@ -69,32 +69,32 @@ export function checkView(
   for (const name of Object.keys(view)) if (!VIEW_EXPORTS.includes(name)) extra.push(name);
   if (extra.length)
     throw new Error(
-      `The view exports ${list(extra)}, which the command does not read. Export only ${list(VIEW_EXPORTS)}.`,
+      `视图导出了 ${list(extra)}，但命令不会读取它们。只能导出 ${list(VIEW_EXPORTS, "或")}。`,
     );
   const wrong: string[] = [];
   const pick = <T>(name: string, kind: string, fits: (v: unknown) => v is T) => {
     const v = view[name];
     if (v === undefined || fits(v)) return v;
-    wrong.push(`${name} must be ${kind}`);
+    wrong.push(`${name} 必须是${kind}`);
     return undefined;
   };
-  const state = pick("state", "a function", isFunction);
-  const step = pick("step", "a function", isFunction);
-  const group = pick("group", "a function", isFunction);
-  const exported = pick("colors", "a plain object", isPlainObject);
-  const title = pick("title", "a string", isString);
-  if (wrong.length) throw new Error(`The view's ${list(wrong)}.`);
+  const state = pick("state", "函数", isFunction);
+  const step = pick("step", "函数", isFunction);
+  const group = pick("group", "函数", isFunction);
+  const exported = pick("colors", "普通对象", isPlainObject);
+  const title = pick("title", "字符串", isString);
+  if (wrong.length) throw new Error(`视图配置有误：${wrong.join("；")}。`);
   if (group !== undefined && exported === undefined)
-    throw new Error("The view exports group() but no colors. Give each group a color in colors.");
+    throw new Error("视图导出了 group()，但没有导出 colors。请在 colors 中为每个分组指定颜色。");
   const colors: { [group: string]: string } = Object.create(null);
   const bad: string[] = [];
   for (const [name, color] of Object.entries(exported ?? {})) {
     if (typeof color === "string" && THEME_COLORS.includes(color)) colors[name] = color;
-    else bad.push(`${JSON.stringify(name)} the color ${literal(color)}`);
+    else bad.push(`${JSON.stringify(name)} 使用了颜色 ${literal(color)}`);
   }
   if (bad.length)
     throw new Error(
-      `The view's colors give ${list(bad)}. Give each group ${list(THEME_COLORS, "or")}.`,
+      `视图的 colors 中有无效项：${list(bad)}。每个分组只能使用 ${list(THEME_COLORS, "或")} 之一。`,
     );
   const named =
     group &&
@@ -102,7 +102,7 @@ export function checkView(
       const g = group(jsonVars(vars));
       if (g !== undefined && !Object.hasOwn(colors, typeof g === "symbol" ? g : String(g)))
         throw new Error(
-          `The view's group() returned ${literal(g)}, which colors does not name. Give each group a color in colors.`,
+          `视图的 group() 返回了 ${literal(g)}，但 colors 中没有指定这个名称的颜色。请在 colors 中为每个分组指定颜色。`,
         );
       return g;
     });

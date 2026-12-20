@@ -91,7 +91,7 @@ const esc = (s: string, quoted = false) => {
   return opened.includes("C4") ? opened.replace(C4, "C#52;") : opened;
 };
 
-const or = (names: Iterable<string>) => [...names].sort(byText).join(" or ");
+const or = (names: Iterable<string>) => [...names].sort(byText).join(" 或 ");
 
 type Edge = { from: string[]; start: boolean; to: string[]; label: string | undefined };
 
@@ -210,7 +210,7 @@ export function mermaidLines(chart: Chart) {
   };
   let body: string[];
   if (chart.regions.length > 1) {
-    body = [`  state "At the same time" as all {`];
+    body = [`  state "同时" as all {`];
     for (const [i, r] of chart.regions.entries()) {
       if (i) body.push("    --");
       body.push(`    state "${esc(r.name, true)}" as r${i} {`);
@@ -222,10 +222,10 @@ export function mermaidLines(chart: Chart) {
   const legend: string[][] = [];
   for (const entry of [
     ...Object.entries(chart.colors),
-    [`Breaks ${or(rules.breaks)}`, "breaks"],
-    [`Breaks ${or(rules.mayBreak)} in some cases`, "mayBreak"],
-    [`Path to the ${or(chart.paths)} bug`, "bugPath"],
-    [`Repeats forever, so ${or(chart.loops)} breaks`, "repeats"],
+    [`违反 ${or(rules.breaks)}`, "breaks"],
+    [`${or(rules.mayBreak)} 在某些情况下被违反`, "mayBreak"],
+    [`通往 ${or(chart.paths)} 缺陷的路径`, "bugPath"],
+    [`永远重复，因此 ${or(chart.loops)} 被违反`, "repeats"],
   ])
     if (used.has(entry[1])) legend.push(entry);
   const lines: string[] = [];
@@ -234,7 +234,7 @@ export function mermaidLines(chart: Chart) {
   lines.push("stateDiagram-v2");
   if (chart.regions.length > 1) lines.push("  direction LR");
   if (legend.length) {
-    lines.push(`  state "Legend" as legend {`);
+    lines.push(`  state "图例" as legend {`);
     for (const [i, [text]] of legend.entries()) lines.push(`    lg${i}: ${esc(text)}`);
     lines.push("  }");
     for (const [i, [, cls]] of legend.entries()) lines.push(`  class lg${i} ${cls}`);

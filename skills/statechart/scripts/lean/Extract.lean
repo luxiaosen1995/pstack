@@ -189,15 +189,15 @@ private def resolveTarget (env : Environment) (query : String) : CoreM (Except S
     return .ok exact[0]!
   if exact.size > 1 then
     let shown := exact.toList.map Name.toString |>.mergeSort (· < ·)
-    return .error s!"ambiguous theorem name '{query}': {", ".intercalate shown}"
+    return .error s!"定理名 '{query}' 有歧义：{", ".intercalate shown}"
   if suffix.size == 1 then
     return .ok suffix[0]!
   if suffix.size > 1 then
     let shown := suffix.toList.map (fun n => (privateToUserName n).toString) |>.mergeSort (· < ·)
-    return .error s!"ambiguous theorem name '{query}': {", ".intercalate shown}"
+    return .error s!"定理名 '{query}' 有歧义：{", ".intercalate shown}"
   let sorted := candidates.toList.eraseDups.mergeSort (· < ·)
-  let preview := if sorted.isEmpty then "(none)" else ", ".intercalate (sorted.take 20)
-  return .error s!"theorem '{query}' not found. Candidates: {preview}"
+  let preview := if sorted.isEmpty then "（无）" else ", ".intercalate (sorted.take 20)
+  return .error s!"找不到定理 '{query}'。候选：{preview}"
 
 private def rangeContained (outer inner : Syntax.Range) : Bool :=
   outer.start.byteIdx ≤ inner.start.byteIdx && inner.stop.byteIdx ≤ outer.stop.byteIdx
@@ -992,11 +992,11 @@ private def extractOneTarget (setup : ModuleSetup) (filePath src : String)
     | .error msg => return .error msg
 
   let some targetCi := privateEnv.checked.get.find? target <|> privateEnv.find? target
-    | return .error s!"theorem '{target}' not found in environment"
+    | return .error s!"环境中找不到定理 '{target}'"
   if targetCi.isUnsafe then
-    return .error s!"'{target}' is an unsafe declaration and cannot be checked as a theorem"
+    return .error s!"'{target}' 是不安全的声明，不能作为定理检查"
   if !(targetCi matches .thmInfo _ | .axiomInfo _) then
-    return .error s!"'{target}' is a {kindStr targetCi}, not a theorem"
+    return .error s!"'{target}' 是 {kindStr targetCi}，不是定理"
 
   let inPackage (n : Name) : Bool :=
     match privateEnv.getModuleIdxFor? n with

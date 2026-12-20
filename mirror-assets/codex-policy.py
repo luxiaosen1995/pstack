@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Give Codex the explicit-only mark that pstack skills already carry.
+"""给 Codex 加上 pstack 技能本来就带的仅显式调用标记。
 
-Codex ignores `disable-model-invocation: true` in SKILL.md frontmatter and reads
-`agents/openai.yaml` instead. For every skill with that mark, this writes
-`skills/<name>/agents/openai.yaml` with `allow_implicit_invocation: false`, so
-Codex leaves the skill out of the startup prompt but still runs it by name.
-It removes the files it wrote for skills that lost the mark or were deleted.
-A file it did not write is left alone.
+Codex 会忽略 SKILL.md frontmatter 中的 `disable-model-invocation: true`，转而读取
+`agents/openai.yaml`。对于每个带有该标记的技能，本脚本会写入
+`skills/<name>/agents/openai.yaml`，其中包含 `allow_implicit_invocation: false`，这样
+Codex 会把该技能排除在启动提示词之外，但仍可按名称运行它。
+它还会删除为那些失去该标记或已被删除的技能写过的文件。
+不是本脚本写的文件保持不动。
 
-Run from the repo root after each sync: python3 mirror-assets/codex-policy.py
-With --check, it changes nothing and exits 1 if a file is missing or stale.
+每次同步后从仓库根目录运行：python3 mirror-assets/codex-policy.py
+加上 --check 时不修改任何内容；如果有文件缺失或过期，则以退出码 1 退出。
 """
 
 import pathlib
 import sys
 
-MARK = "# Written by mirror-assets/codex-policy.py from disable-model-invocation in SKILL.md. Do not edit.\n"
+MARK = "# 由 mirror-assets/codex-policy.py 根据 SKILL.md 中的 disable-model-invocation 生成。请勿编辑。\n"
+# 本脚本在此前写下的英文头部。只用于识别旧生成物，刷新时会重写为 MARK。
+LEGACY_MARKS = (
+    "# Written by mirror-assets/codex-policy.py from disable-model-invocation in SKILL.md. Do not edit.\n",
+)
 BODY = MARK + "policy:\n  allow_implicit_invocation: false\n"
+BODY_BYTES = BODY.encode("utf-8")
+
+
+def written_by_script(text: str) -> bool:
+    # 识别旧生成物时兼容 CRLF；具体文件是否最新由调用方按原始字节比较。
+    text = text.replace("\r\n", "\n")
+    return text.startswith(MARK) or any(text.startswith(mark) for mark in LEGACY_MARKS)
 
 
 def explicit_only(skill_md: pathlib.Path) -> bool:
@@ -35,7 +46,7 @@ def main() -> int:
     check = "--check" in sys.argv[1:]
     skills = pathlib.Path("skills")
     if not skills.is_dir():
-        sys.exit("Run this from the repo root.")
+        sys.exit("请从仓库根目录运行本脚本。")
     want = {
         md.parent / "agents" / "openai.yaml"
         for md in skills.glob("*/SKILL.md")
@@ -43,16 +54,17 @@ def main() -> int:
     }
     stale = []
     for path in sorted(want):
-        if path.exists() and not path.read_text(encoding="utf-8").startswith(MARK):
-            print(f"left alone, not written by this script: {path}")
+        if path.exists() and not written_by_script(path.read_bytes().decode("utf-8")):
+            print(f"保持不动，不是本脚本写入的：{path}")
             continue
-        if not path.exists() or path.read_text(encoding="utf-8") != BODY:
+        # 按原始字节比较并写入，避免 Windows 的文本模式把 LF 写成 CRLF。
+        if not path.exists() or path.read_bytes() != BODY_BYTES:
             stale.append(path)
             if not check:
                 path.parent.mkdir(exist_ok=True)
-                path.write_text(BODY, encoding="utf-8")
+                path.write_bytes(BODY_BYTES)
     for path in sorted(skills.glob("*/agents/openai.yaml")):
-        if path in want or not path.read_text(encoding="utf-8").startswith(MARK):
+        if path in want or not written_by_script(path.read_bytes().decode("utf-8")):
             continue
         stale.append(path)
         if not check:
@@ -62,8 +74,8 @@ def main() -> int:
             if not any(path.parent.parent.iterdir()):
                 path.parent.parent.rmdir()
     for path in stale:
-        print(f"{'stale' if check else 'updated'}: {path}")
-    print(f"{len(want)} explicit-only skills, {len(stale)} {'stale' if check else 'changed'}.")
+        print(f"{'过期' if check else '已更新'}：{path}")
+    print(f"{len(want)} 个仅显式调用的技能，{len(stale)} 个{'过期' if check else '已更改'}。")
     return 1 if check and stale else 0
 
 

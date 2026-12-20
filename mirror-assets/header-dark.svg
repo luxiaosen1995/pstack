@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
-  <title id="title">How the pstack mirror works</title>
-  <desc id="desc">cursor/plugins/pstack is kept in sync with the mirror backnotprop/pstack. npx skills add backnotprop/pstack installs it into Claude Code, Codex, Pi, Cursor, OpenCode, Antigravity, Hermes Agent, and other agents.</desc>
+  <title id="title">pstack 中文版：从上游同步到安装</title>
+  <desc id="desc">cursor/plugins/pstack 与上游 backnotprop/pstack 保持同步；本仓库 luxiaosen1995/pstack 是其中文分叉，可用 npx skills add luxiaosen1995/pstack 安装到 Claude Code、Codex、Pi、Cursor、OpenCode、Antigravity、Hermes Agent 及其他智能体。</desc>
   <style>
-    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Microsoft YaHei', monospace; }
     .fg { fill: #e6e9ee; }
     .mfg { fill: #9da5b1; }
     .pri { fill: #9a9dff; }
@@ -31,17 +31,17 @@
   <!-- upstream -> mirror -->
   <path class="wire" d="M276 197 L337 197" marker-end="url(#arrow)"/>
   <path class="spark s1" d="M276 197 L337 197" pathLength="100"/>
-  <text x="308" y="185" text-anchor="middle" class="mono mfg" font-size="11">sync</text>
+  <text x="308" y="185" text-anchor="middle" class="mono mfg" font-size="11">同步</text>
 
   <rect x="40" y="157" width="236" height="80" rx="12" fill="#151b24" stroke="#343b45" stroke-width="1"/>
-  <text x="58" y="187" class="mono mfg" font-size="11" letter-spacing="1.4">UPSTREAM</text>
+  <text x="58" y="187" class="mono mfg" font-size="11" letter-spacing="1.4">上游来源</text>
   <text x="58" y="213" class="mono fg" font-size="15" font-weight="600">cursor/plugins/pstack</text>
 
   <rect x="340" y="157" width="236" height="80" rx="12" fill="#151b24" stroke="#9a9dff" stroke-width="1.5"/>
   <rect x="340" y="157" width="236" height="80" rx="12" fill="#9a9dff1f"/>
-  <text x="358" y="187" class="mono pri" font-size="11" letter-spacing="1.4">THIS MIRROR</text>
-  <text x="358" y="213" class="mono fg" font-size="15" font-weight="600">backnotprop/pstack</text>
-  <text x="342" y="263" class="mono mfg" font-size="11.5">npx skills add backnotprop/pstack</text>
+  <text x="358" y="187" class="mono pri" font-size="11" letter-spacing="1.4">本中文版</text>
+  <text x="358" y="213" class="mono fg" font-size="15" font-weight="600">luxiaosen1995/pstack</text>
+  <text x="342" y="263" class="mono mfg" font-size="11">npx skills add luxiaosen1995/pstack</text>
 
   <!-- mirror -> agent harnesses -->
   <path class="wire" d="M576 197 L610 197 C 658 197, 656 101, 704 101"/>
@@ -85,6 +85,6 @@
   <text x="730" y="297.5" class="sans fg" font-size="13" font-weight="500">Hermes Agent</text>
   <rect x="704" y="312" width="216" height="26" rx="7" fill="#151b24" stroke="#343b45" stroke-dasharray="3 3"/>
   <circle cx="718" cy="325" r="3" fill="#151b24" stroke="#9a9dff" stroke-width="1.2"/>
-  <text x="730" y="329.5" class="sans mfg" font-size="13" font-weight="400">+ other agents</text>
+  <text x="730" y="329.5" class="sans mfg" font-size="13" font-weight="400">+ 其他智能体</text>
   </g>
 </svg>

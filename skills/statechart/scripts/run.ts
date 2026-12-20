@@ -195,7 +195,7 @@ async function findTlc(cwd: string) {
     const r = await mise("install", JAVA_TOOL, TLC_TOOL);
     if (r.status !== 0)
       throw new Error(
-        `Cannot find TLC: mise install failed: ${r.error?.message ?? r.stderr.trim()}\nOr set TLA2TOOLS to the path of tla2tools.jar, and JAVA to a java binary (Java 11 or later).`,
+        `找不到 TLC：mise install 失败：${r.error?.message ?? r.stderr.trim()}\n或者把 TLA2TOOLS 设为 tla2tools.jar 的路径，把 JAVA 设为 java 可执行文件（Java 11 或更高版本）。`,
       );
     found = await where();
   }
@@ -222,7 +222,7 @@ const tail = (r: FileResult) => {
 
 const firstLines = (text: string) => {
   const lines = text.trim().split("\n");
-  if (lines.length > 40) lines.splice(40, Infinity, `... ${lines.length - 40} more lines`);
+  if (lines.length > 40) lines.splice(40, Infinity, `……还有 ${lines.length - 40} 行`);
   return lines.join("\n");
 };
 
@@ -323,7 +323,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
             ),
           );
       throw new Error(
-        `SANY could not read ${specFile} (exit ${xml.status}):\n${errors ?? tail(xml)}`,
+        `SANY 无法读取 ${specFile}（退出码 ${xml.status}）：\n${errors ?? tail(xml)}`,
       );
     }
     const sany = readSany(fs.readFileSync(xml.stdout, "utf8"));
@@ -392,7 +392,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
           else groups.splice(0, 1, rest, ...pending);
         } else
           throw new Error(
-            `TLC exited ${r.status} on ${specFile}, but its output names no rule that broke:\n${tail(r)}`,
+            `TLC 在 ${specFile} 上以退出码 ${r.status} 结束，但它的输出没有指出被违反的规则：\n${tail(r)}`,
           );
       }
       for (const rule of all) if (!verdicts.has(ruleKey(rule))) decide(rule, "not checked");
@@ -402,7 +402,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
     const judged = await judge();
     const exit = exitClass(judged.first.status);
     const failed = (r: FileResult) =>
-      new Error(`TLC could not check ${specFile} (exit ${r.status}):\n${stopOf(r).message}`);
+      new Error(`TLC 无法检查 ${specFile}（退出码 ${r.status}）：\n${stopOf(r).message}`);
     const initialOnly = initialOnlyProperties(sany, spec);
     const propertiesWith = (bugOf: (trace: Trace) => Lasso | undefined) => {
       const properties: Property[] = [];

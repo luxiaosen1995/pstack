@@ -249,8 +249,8 @@ export const PART = 1 << 24;
 
 export const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export const list = (items: string[], and = "and") =>
-  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`;
+export const list = (items: string[], and = "和") =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join("、")} ${and} ${items.at(-1)}`;
 
 const ESCAPES: { [c: string]: string } = {
   '"': '\\"',
@@ -299,7 +299,7 @@ export const show = (v: Value): string => {
 
 export const must = <K, V>(map: ReadonlyMap<K, V>, key: K): V => {
   const value = map.get(key);
-  if (value === undefined) throw new Error(`The chart lost track of ${JSON.stringify(key)}.`);
+  if (value === undefined) throw new Error(`图表丢失了对 ${JSON.stringify(key)} 的跟踪。`);
   return value;
 };
 
@@ -356,7 +356,7 @@ export const sortBy = (items: Int32Array, keys: Int32Array[]) => {
 export const tupleKey = (parts: unknown[]) => JSON.stringify(parts);
 export const unkey = (k: string) => {
   const parts: unknown = JSON.parse(k);
-  if (!isStrings(parts)) throw new Error(`The chart cannot read the key ${k}.`);
+  if (!isStrings(parts)) throw new Error(`图表无法读取键 ${k}。`);
   return parts;
 };
 
@@ -497,11 +497,11 @@ export const findTrace = <Id>(
     trace.push({ action, vars, values, id: find(values) });
   }
   const end = trace.length - 1;
-  if (end < 0) throw new Error(`TLC's trace for ${rule.name} has no states.`);
+  if (end < 0) throw new Error(`TLC 为 ${rule.name} 给出的轨迹没有任何状态。`);
   for (let i = 0; i < end; i++)
     if (trace[i].id === undefined)
       throw new Error(
-        `TLC's trace for ${rule.name} has a state before its last that the dump does not list.`,
+        `TLC 为 ${rule.name} 给出的轨迹中有一个位于末尾之前的状态，但转储没有列出它。`,
       );
   return trace;
 };

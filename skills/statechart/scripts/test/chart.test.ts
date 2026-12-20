@@ -156,7 +156,7 @@ test("a value outside the grammar TLC prints is an error, never a guess", () => 
     "SUBSET {1}",
     "[S -> T]",
   ])
-    assert.throws(() => parseValue(text), /cannot read TLA\+ value/, text);
+    assert.throws(() => parseValue(text), /无法在 .* 处读取 TLA\+ 值/, text);
 });
 
 test("a label prints each value in TLA+, so values that TLC tells apart look apart", () => {
@@ -318,13 +318,13 @@ test("a chart of only the bug paths words each one with the view, asked once for
   );
   assert.match(
     text,
-    /^TLC reached 1,234 states, more than the chart budget of 500, so the chart draws only the bug paths: 4 states and 3 arrows\.$/m,
+    /^TLC 到达了 1,234 个状态，超过图表预算 500，因此图表只绘制缺陷路径：4 个状态、3 条箭头。$/m,
   );
   assert.ok(files.has("chart.mmd"));
   for (const rule of ["NotOne", "NotOneOrThree", "AlsoNotOne"])
     assert.match(
       text,
-      new RegExp(`^## ${rule} breaks\\n.*\\n0\\. x is 0\\n1\\. Next adds one: x is 1$`, "m"),
+      new RegExp(`^## ${rule} 被违反\\n.*\\n0\\. x is 0\\n1\\. Next adds one: x is 1$`, "m"),
     );
   assert.deepEqual(asked, {
     "state 0": 1,
@@ -391,7 +391,7 @@ test("TLC's marks place on their states even when TLC wraps them over lines", ()
         stateRules(spec),
       ),
     {
-      message: `TLC's output ends inside a marked state, so the command cannot tell which rules it breaks:\n${cut.slice(cut.lastIndexOf('<< "chart",'))}\n`,
+      message: `TLC 的输出在一个带标记的状态内部结束，因此命令无法判断它违反了哪些规则：\n${cut.slice(cut.lastIndexOf('<< "chart",'))}\n`,
     },
   );
 });
@@ -455,7 +455,7 @@ test("a tagged line in the wrong shape is an error, not spec output", () => {
   ])
     assert.throws(
       () => [...readMarks(readMessages(`${line}\n`), "chart")],
-      /TLC printed a mark that the command cannot read/,
+      /TLC 打印了命令无法读取的标记/,
       line,
     );
 });
@@ -556,15 +556,15 @@ for (const [name, regions] of [
 ] satisfies [string, boolean][]) {
   test(`${name}: the chart uses regions only when they show the model's moves exactly`, () => {
     const { chart, report: text } = draw(...truthGraphs[name]);
-    assert.equal(chart.includes('state "At the same time"'), regions);
-    assert.equal(/So the chart draws parent states in place of regions\.$/m.test(text), !regions);
+    assert.equal(chart.includes('state "同时"'), regions);
+    assert.equal(/因此图表改为绘制父状态，而不是区域。$/m.test(text), !regions);
   });
 }
 
 test("the report says why regions cannot show a shared step that forks", () => {
   assert.match(
     draw(...truthGraphs.fork).report,
-    /^The regions chart lets A a0, B b0 go to A a1, B b2 by Sync, which the model never does\./m,
+    /^区域图允许通过 Sync 从 A a0, B b0 走到 A a1, B b2，但模型从未这样做。/m,
   );
 });
 
@@ -670,7 +670,7 @@ test("a bug-path step that stays in one state is a loop in a flat chart only", (
   assert.doesNotMatch(flat.report, /does not draw/);
   const regions = draw(graph, { state: (v) => ({ X: `x${v.x}`, Z: "z" }) });
   assert.doesNotMatch(regions.chart, /Tick/);
-  assert.match(regions.report, /^The chart does not draw 1 steps that stay in one chart state\.$/m);
+  assert.match(regions.report, /^图表不绘制停留在同一个图表状态内的 1 个步骤。$/m);
 });
 
 test("a step that leaves every child of a parent the same way is one arrow from the parent", () => {
@@ -985,13 +985,13 @@ test("a view that cannot give a chart says what to change", () => {
   );
   assert.throws(
     () => draw(graph, { state: (v) => String(v.x).split(".") }),
-    /both as a state and as a parent state/,
+    /同时作为状态和父状态返回/,
   );
   assert.throws(
     () => draw(graph, { state: (v) => (v.x === "A" ? { R: "x" } : { S: "y" }) }),
-    /Return the same regions for every state/,
+    /请为每个状态返回相同的区域/,
   );
-  assert.throws(() => draw(graph, { state: () => [] }), /Return a string, an array of strings/);
+  assert.throws(() => draw(graph, { state: () => [] }), /请返回字符串、字符串数组，或由它们组成的对象/);
 });
 
 const keyGraph = () =>
@@ -1041,10 +1041,10 @@ test("a view may hide a step inside a loop, but not a step out of it", () => {
   const loop: Bug = { rule: { kind: "property", name: "Opens" }, ...found };
   const state = (v: Vars) => `${v.pos}, key ${field(v.key, "on") ? "on" : "off"}`;
   const { report } = draw(graph, { state, step: (a) => (a === "Tick" ? null : a) }, [loop]);
-  assert.match(report, /^The run stops in "wait, key off" forever\.$/m);
+  assert.match(report, /^运行永远停在 "wait, key off"。$/m);
   assert.throws(
     () => draw(graph, { state, step: (a) => (a === "Back" ? null : a) }, [loop]),
-    /the step Back that changes pos\. It is on the path to the Opens bug or leaves its loop/,
+    /步骤 Back 返回了 null，而该步骤改变了 pos。它位于通往 Opens 缺陷的路径上，或会离开该缺陷的循环/,
   );
 });
 
@@ -1081,7 +1081,7 @@ test("a loop that passes one state twice names it once", () => {
     stutters: false,
   };
   const { report } = draw(graph, { state: (v) => v.pos }, [loop]);
-  assert.match(report, /^The run loops through "a", "b" and "c" forever\.$/m);
+  assert.match(report, /^运行永远在 "a"、"b" 和 "c" 之间循环。$/m);
 });
 
 test("a chart that draws a way out of a loop that the loop cannot take stops the command", () => {
@@ -1091,7 +1091,7 @@ test("a chart that draws a way out of a loop that the loop cannot take stops the
   const loop: Bug = { rule: { kind: "property", name: "Opens" }, ...found };
   assert.throws(
     () => draw(graph, { state: (v) => v.pos }, [loop]),
-    /draws the step Open out of wait, but the Opens loop cannot take it there/,
+    /图表画出了从 wait 出发的步骤 Open，但 Opens 的循环无法沿它走到那里。请在标签中说明是什么阻止了它。/,
   );
   const { chart } = draw(
     graph,
@@ -1118,7 +1118,7 @@ test("a region named __proto__ is a region like any other", () => {
     state: (v): unknown => JSON.parse(`{"__proto__": "X${v.x}", "Other": "Y${v.y}"}`),
   });
   assert.match(chart, /^ {4}state "#95;#95;proto#95;#95;" as r0 \{$/m);
-  assert.match(chart, /^ {6}s0 --> s1: GoX \[when Y0\]$/m);
+  assert.match(chart, /^ {6}s0 --> s1: GoX \[当 Y0\]$/m);
   assert.match(chart, /^ {4}state "Other" as r1 \{$/m);
 });
 
@@ -1134,9 +1134,9 @@ test("checkView takes a full view and refuses each wrong kind and every bad colo
     },
     inspect,
   );
-  assert.throws(() => checkView({ colors: null }, inspect), /\bcolors\b[\s\S]*\bobject\b/);
-  assert.throws(() => checkView({ colors: ["blue"] }, inspect), /\bcolors\b[\s\S]*\bobject\b/);
-  assert.throws(() => checkView({ state: "Busy" }, inspect), /\bstate\b[\s\S]*\bfunction\b/);
+  assert.throws(() => checkView({ colors: null }, inspect), /\bcolors\b[\s\S]*普通对象/);
+  assert.throws(() => checkView({ colors: ["blue"] }, inspect), /\bcolors\b[\s\S]*普通对象/);
+  assert.throws(() => checkView({ state: "Busy" }, inspect), /\bstate\b[\s\S]*函数/);
   assert.throws(
     () => checkView({ colors: { Busy: "red", Idle: "repeats", Done: "tan" } }, inspect),
     (error: unknown) =>
@@ -1151,7 +1151,7 @@ test("a group named like an Object method still needs its own color", () => {
   const graph = graphOf([["s0", { x: 0 }, true]], []);
   assert.throws(
     () => draw(graph, checkView({ group: () => "toString", colors: {} }, inspect)),
-    /group\(\) returned "toString"/,
+    /group\(\) 返回了 "toString"/,
   );
 });
 
@@ -1164,12 +1164,12 @@ test("a message writes each value the way JavaScript shows it", () => {
         { colors: { Lost: NaN, Far: Infinity, Big: 7n, Boxed: new String("blue"), Loop: loop } },
         inspect,
       ),
-    /"Lost" the color NaN, "Far" the color Infinity, "Big" the color 7n, "Boxed" the color \[String: 'blue'\] and "Loop" the color <ref \*1> \{ self: \[Circular \*1\] \}\./,
+    /"Lost" 使用了颜色 NaN、"Far" 使用了颜色 Infinity、"Big" 使用了颜色 7n、"Boxed" 使用了颜色 \[String: 'blue'\] 和 "Loop" 使用了颜色 <ref \*1> \{ self: \[Circular \*1\] \}。/,
   );
   const graph = graphOf([["s0", { x: 0 }, true]], []);
   assert.throws(
     () => draw(graph, checkView({ group: () => NaN, colors: {} }, inspect)),
-    /group\(\) returned NaN,/,
+    /视图的 group\(\) 返回了 NaN/,
   );
 });
 
@@ -1179,7 +1179,7 @@ test("checkView takes colors only as a plain object", () => {
   const inherited: object = Object.create({ Busy: "blue" });
   for (const colors of [new Map([["Busy", "blue"]]), inherited, new String("blue")])
     assert.throws(() => checkView({ colors }, inspect), {
-      message: "The view's colors must be a plain object.",
+      message: "视图配置有误：colors 必须是普通对象。",
     });
 });
 
@@ -1208,12 +1208,12 @@ test("the chart uses the colors that checkView read once from the view's own key
   const hidden = Object.defineProperty({}, "Busy", { value: "breaks" });
   assert.throws(
     () => draw(graph, checkView({ group: () => "Busy", colors: hidden }, inspect)),
-    /group\(\) returned "Busy", which colors does not name/,
+    /group\(\) 返回了 "Busy"，但 colors 中没有指定这个名称的颜色/,
   );
   const key = Symbol("Busy");
   assert.throws(
     () => draw(graph, checkView({ group: () => key, colors: { [key]: "breaks" } }, inspect)),
-    /group\(\) returned Symbol\(Busy\), which colors does not name/,
+    /group\(\) 返回了 Symbol\(Busy\)，但 colors 中没有指定这个名称的颜色/,
   );
 });
 
@@ -1247,7 +1247,7 @@ test("a graph of 10,000 states draws in seconds with no view", () => {
   const start = performance.now();
   const { chart, report: text } = draw(graphOf(states, steps), {});
   const seconds = (performance.now() - start) / 1000;
-  assert.match(text, /^The shortest path has 198 steps:$/m);
+  assert.match(text, /^最短路径有 198 个步骤：$/m);
   assert.equal(chart.match(/^ {2}s\d+: /gm)?.length, n * n);
   assert.ok(seconds < 5, `drawing took ${seconds.toFixed(1)} s`);
 });

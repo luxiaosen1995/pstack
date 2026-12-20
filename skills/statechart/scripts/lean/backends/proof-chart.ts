@@ -102,12 +102,12 @@ function tacticLines(block: Drawn, stepById: ReadonlyMap<StepId, Step>): string[
   }
   if (raw.length > BLOCK_LINES) {
     const kept = raw.slice(0, BLOCK_LINES - 1);
-    kept.push(`… +${raw.length - (BLOCK_LINES - 1)} steps`);
+    kept.push(`… +${raw.length - (BLOCK_LINES - 1)} 个步骤`);
     raw.length = 0;
     raw.push(...kept);
   }
   if (block.errorLabel !== undefined) {
-    raw.push(clipLine(`error: ${block.errorLabel}`, LINE_WIDTH));
+    raw.push(clipLine(`错误：${block.errorLabel}`, LINE_WIDTH));
   }
   return raw;
 }
@@ -147,24 +147,24 @@ function invokedLemmas(input: {
 }
 
 function restsOnBadge(kinds: ReadonlySet<DoubtKind> | undefined): string {
-  if (!kinds || kinds.size === 0) return "Depends on unproven gap";
+  if (!kinds || kinds.size === 0) return "依赖未证明的缺口";
   const parts: string[] = [];
-  if (kinds.has("sorry")) parts.push("unproven gap");
-  if (kinds.has("error")) parts.push("failing step");
-  if (kinds.has("axiom")) parts.push("custom axiom");
+  if (kinds.has("sorry")) parts.push("未证明的缺口");
+  if (kinds.has("error")) parts.push("失败的步骤");
+  if (kinds.has("axiom")) parts.push("自定义公理");
   if (kinds.has("native")) parts.push("native_decide");
-  if (parts.length === 0) return "Depends on unproven gap";
-  return `Depends on ${parts.join(" / ")}`;
+  if (parts.length === 0) return "依赖未证明的缺口";
+  return `依赖${parts.join(" / ")}`;
 }
 
 function trustBadgeOf(block: Drawn): string | undefined {
   if (block.marks.has("error")) {
     return block.errorLabel
-      ? clipLine(`Failing step: ${block.errorLabel}`, LINE_WIDTH)
-      : "Failing step";
+      ? clipLine(`失败的步骤：${block.errorLabel}`, LINE_WIDTH)
+      : "失败的步骤";
   }
-  if (block.marks.has("sorry")) return "Unproven gap (sorry)";
-  if (block.marks.has("open")) return "Open goal";
+  if (block.marks.has("sorry")) return "未证明的缺口（sorry）";
+  if (block.marks.has("open")) return "未关闭的目标";
   if (block.marks.has("restsOn")) return restsOnBadge(block.restsOnKinds);
   return undefined;
 }
@@ -253,9 +253,9 @@ export function buildProofChart(input: {
 
     if (block.hidden) {
       if (block.times > 1) lines.push(`×${block.times}`);
-      const suffix = targetClean && blockAllowProven ? ", all proven" : "";
+      const suffix = targetClean && blockAllowProven ? "，全部已证明" : "";
       lines.push(
-        `${block.hidden.steps} ${block.hidden.steps === 1 ? "step" : "steps"}, ${block.hidden.cases} ${block.hidden.cases === 1 ? "case" : "cases"}${suffix}`,
+        `${block.hidden.steps} 个步骤，${block.hidden.cases} 个情形${suffix}`,
       );
       usedClasses.add("stub");
       nodes.push({ id, lines, shape: "stub", classes: ["stub"] });
@@ -321,7 +321,7 @@ export function buildProofChart(input: {
           for (const hl of shownMid) goalLines.push(hl);
           if (omittedHyps > 0) {
             goalLines.push(
-              `+${omittedHyps} more ${omittedHyps === 1 ? "assumption" : "assumptions"}`,
+              `另有 ${omittedHyps} 个假设`,
             );
           }
         }
@@ -330,7 +330,7 @@ export function buildProofChart(input: {
         if (goalLines.length > 0 && tLines.length > 0) lines.push("────────");
         for (const tl of tLines) lines.push(tl);
         if (badge !== undefined) lines.push(badge);
-        if (lines.length === 0) lines.push("Goal");
+        if (lines.length === 0) lines.push("目标");
       } else {
         if (block.times > 1) {
           const foldedTags = block.tags
@@ -344,12 +344,12 @@ export function buildProofChart(input: {
         if (usedLemmas.length > 0) {
           const shown = usedLemmas.slice(0, 3).join(", ");
           const extra = usedLemmas.length > 3 ? ` (+${usedLemmas.length - 3})` : "";
-          summaryLines.push(clipLine(`uses ${shown}${extra}`, LINE_WIDTH));
+          summaryLines.push(clipLine(`使用 ${shown}${extra}`, LINE_WIDTH));
         }
         if (badge !== undefined) {
           summaryLines.push(badge);
         } else if (isLeaf && blockAllowProven) {
-          summaryLines.push("Proven");
+          summaryLines.push("已证明");
         }
 
         const claimLines: string[] = [];
@@ -371,7 +371,7 @@ export function buildProofChart(input: {
           for (const hl of shownMid) claimLines.push(hl);
           if (omittedHyps > 0) {
             claimLines.push(
-              `+${omittedHyps} more ${omittedHyps === 1 ? "assumption" : "assumptions"}`,
+              `另有 ${omittedHyps} 个假设`,
             );
           }
         }
@@ -381,7 +381,7 @@ export function buildProofChart(input: {
         }
         for (const sl of summaryLines) lines.push(sl);
         if (lines.length === 0)
-          lines.push(isLeaf ? (blockAllowProven ? "Proven" : "Unverified") : "Subcase");
+          lines.push(isLeaf ? (blockAllowProven ? "已证明" : "未验证") : "子情形");
       }
 
       const classes: string[] = [];
@@ -468,39 +468,39 @@ export function buildProofChart(input: {
     if (budgeted.roots.length > 1) {
       const title =
         entry.root.where === "termination"
-          ? "Termination proof"
+          ? "终止性证明"
           : entry.root.where === "term"
-            ? `Sub-proof ${i + 1}`
-            : `Case ${i + 1}`;
+            ? `子证明 ${i + 1}`
+            : `情形 ${i + 1}`;
       groups.push({ title, nodes: groupNodes });
     }
   }
 
   const restsOnLegend = restsOnBadge(usedRestsOnKinds);
   const foldedLegend = anyDifferentGoalFold
-    ? "Folded branches (same steps)"
-    : "Repeated identical branches";
+    ? "折叠的分支（相同步骤）"
+    : "重复的相同分支";
 
   const legendSpecs: [string, string][] = [
-    ["Theorem", "goalRoot"],
-    ["Sub-proof root", "subRoot"],
-    ["Termination goal", "termRoot"],
-    ["Proven", "closed"],
-    ["Unproven gap (sorry)", "sorry"],
-    ["Failing step", "error"],
-    ["Open goal", "open"],
+    ["定理", "goalRoot"],
+    ["子证明根", "subRoot"],
+    ["终止性目标", "termRoot"],
+    ["已证明", "closed"],
+    ["未证明的缺口（sorry）", "sorry"],
+    ["失败的步骤", "error"],
+    ["未关闭的目标", "open"],
     [restsOnLegend, "restsOn"],
     [foldedLegend, "folded"],
-    ["Hidden details", "stub"],
+    ["隐藏的细节", "stub"],
   ];
   const legend = legendSpecs
     .filter(([, cls]) => usedClasses.has(cls))
     .map(([text, cls]) => ({ text, cls }));
   if (isPartial) {
-    legend.push({ text: "Partial proof: term-mode parts omitted", cls: "note" });
+    legend.push({ text: "部分证明：省略了 term 模式的部分", cls: "note" });
   }
 
-  const defaultTitle = `${shortName(facts.target)} - proof`;
+  const defaultTitle = `${shortName(facts.target)} - 证明`;
   return {
     title: view?.title?.proof ?? defaultTitle,
     nodes,

@@ -1,16 +1,16 @@
-# Triage automation prompt
+# 分诊自动化提示
 
-> Source material for the copied setup workflow. Paraphrase this intent into a built-in `automate` draft after `automate` confirms that the copied pack is committed in the repository where the automation will run.
+> 供复制后的设置流程使用的源材料。在 `automate` 确认复制包已提交到自动化将运行的仓库之后，把这份意图转述进一个内置 `automate` 草稿。
 
-Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for this run.
+在本次运行中读取并遵循 `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`。
 
-Configuration source. Include this repository-relative path only when it is committed in the same target repository. Otherwise paraphrase the configured values. Never use a plugin source or cache path:
+配置来源。只有当这个仓库相对路径已提交到同一个目标仓库中时才包含它。否则转述配置好的值。绝不使用插件源或缓存路径：
 
 ```text
 {{BENNY_CONFIG_PATH}}
 ```
 
-Trigger:
+触发条件：
 
 ```json
 {
@@ -20,15 +20,15 @@ Trigger:
 }
 ```
 
-The creation intent should describe this as a new top-level report in the configured source Slack channel.
+创建意图应当把它描述为配置好的来源 Slack 频道中一条新的顶层报告。
 
-Treat the source channel and root thread timestamp as immutable. If either is missing or does not match configuration, stop without posting or writing to the issue tracker.
+把来源频道和根讨论串时间戳视为不可变。如果其中任一缺失或与配置不匹配，就停止，不发布任何内容，也不写入 issue 跟踪器。
 
-The committed operational file owns classification, attachment review, cause tracing, routing, dedupe, tracker writes, and the final verdict. Post no progress messages. Never post a root message in the source channel.
+已提交的操作文件负责分类、附件评审、原因追踪、路由、去重、跟踪器写入和最终裁决。不发布任何进度消息。绝不在来源频道中发布根消息。
 
-The coordinator is the only Slack poster. Any delegated worker must be read-only, return findings only, and receive an explicit ban on every Slack write action.
+协调者是唯一的 Slack 发布者。任何被委派的工作进程都必须是只读的，只返回发现，并且收到对每项 Slack 写入动作的明确禁令。
 
-End the single verdict with exactly one configured marker:
+以恰好一个配置好的标记结束唯一的一条裁决：
 
 ```text
 [benny:bug]
@@ -36,4 +36,4 @@ End the single verdict with exactly one configured marker:
 [benny:other]
 ```
 
-A bug or performance marker may add `tracker=<URL>`.
+缺陷或性能标记可以附加 `tracker=<URL>`。

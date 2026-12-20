@@ -1,19 +1,19 @@
 # MediaPlayerProps
 
-TLC reached 12 states and 64 steps. The chart draws 7 states and 13 arrows.
-The step a call comes in changes Playback and Volume at the same time.
-The step the track ends changes Playback and Volume at the same time.
-The step you press stop changes Playback and Volume at the same time.
+TLC 到达了 12 个状态和 64 个步骤。图表绘制了 7 个状态和 13 条箭头。
+步骤 a call comes in 同时改变 Playback 和 Volume。
+步骤 the track ends 同时改变 Playback 和 Volume。
+步骤 you press stop 同时改变 Playback 和 Volume。
 
-## EventuallyPlays breaks
-TLC's counterexample is in tlc-EventuallyPlays.out. It has 0 steps:
+## EventuallyPlays 被违反
+TLC 的反例位于 tlc-EventuallyPlays.out。反例有 0 个步骤：
 0. Playback Stopped, Volume Normal volume
-The run stops in "Playback Stopped, Volume Normal volume" forever.
+运行永远停在 "Playback Stopped, Volume Normal volume"。
 
-## QuietWhenStopped breaks
-TLC's counterexample is in tlc-QuietWhenStopped.out. It has 1 step:
+## QuietWhenStopped 被违反
+TLC 的反例位于 tlc-QuietWhenStopped.out。反例有 1 个步骤：
 0. Playback Stopped, Volume Normal volume
 1. you turn it up: Playback Stopped, Volume Loud
 
-## Rules that hold
+## 成立的规则
 TypeOK, NoDeadlock, EventuallyStops, StaysTyped

@@ -26,21 +26,21 @@ const SECTIONS = new Map<string, Section>();
 for (const section of [
   { key: "CONSTANT", plural: "CONSTANTS" },
   { key: CHECK_DEADLOCK, field: "checkDeadlock" },
-  { key: "INIT", field: "init", undefinedNoun: "initial predicate" },
-  { key: "NEXT", field: "next", undefinedNoun: "next state action" },
-  { key: "SPECIFICATION", field: "spec", undefinedNoun: "name" },
-  { key: "VIEW", field: "view", undefinedNoun: "view function" },
-  { key: "SYMMETRY", field: "symmetry", undefinedNoun: "symmetry function" },
+  { key: "INIT", field: "init", undefinedNoun: "初始谓词" },
+  { key: "NEXT", field: "next", undefinedNoun: "下一状态动作" },
+  { key: "SPECIFICATION", field: "spec", undefinedNoun: "名称" },
+  { key: "VIEW", field: "view", undefinedNoun: "视图函数" },
+  { key: "SYMMETRY", field: "symmetry", undefinedNoun: "对称函数" },
   { key: "TYPE", field: "type" },
   { key: "TYPE_CONSTRAINT", field: "typeConstraint" },
-  { key: "INVARIANT", plural: "INVARIANTS", field: "invariants", undefinedNoun: "invariant" },
-  { key: "PROPERTY", plural: "PROPERTIES", field: "properties", undefinedNoun: "property" },
-  { key: "CONSTRAINT", plural: "CONSTRAINTS", field: "constraints", undefinedNoun: "constraint" },
+  { key: "INVARIANT", plural: "INVARIANTS", field: "invariants", undefinedNoun: "不变式" },
+  { key: "PROPERTY", plural: "PROPERTIES", field: "properties", undefinedNoun: "性质" },
+  { key: "CONSTRAINT", plural: "CONSTRAINTS", field: "constraints", undefinedNoun: "约束" },
   {
     key: "ACTION_CONSTRAINT",
     plural: "ACTION_CONSTRAINTS",
     field: "actionConstraints",
-    undefinedNoun: "action constraint",
+    undefinedNoun: "动作约束",
   },
 ] satisfies Section[]) {
   SECTIONS.set(section.key, section);
@@ -49,7 +49,7 @@ for (const section of [
 export const NAME = /^\w*[A-Za-z]\w*$/;
 const WORD = /\w+/y;
 const CONFIG_HOLDS =
-  "A config can hold only names, numbers, strings, comments, and the symbols { } ( ) [ ] , = ! <-.";
+  "配置只能包含名称、数字、字符串、注释，以及符号 { } ( ) [ ] , = ! <-。";
 const shown = (c: string) => {
   const code = c.codePointAt(0) ?? 0;
   const hex = `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
@@ -61,7 +61,7 @@ type Token = { image: string; line: number };
 
 function tokenizeConfig(text: string, cannot: (line: number, words: string) => Error) {
   if (text.startsWith("\uFEFF"))
-    throw cannot(1, "The file starts with a byte order mark. Save it as UTF-8 without one.");
+    throw cannot(1, "文件以字节顺序标记开头。请将其保存为不带 BOM 的 UTF-8。");
   const tokens: Token[] = [];
   let line = 1;
   let last = 1;
@@ -90,7 +90,7 @@ function tokenizeConfig(text: string, cannot: (line: number, words: string) => E
       do {
         marks.lastIndex = i;
         const m = marks.exec(text);
-        if (!m) throw cannot(start, "A comment starts here and does not end.");
+        if (!m) throw cannot(start, "注释从这里开始，但没有结束。");
         depth += m[0] === "(*" ? 1 : -1;
         skip(m.index + 2);
       } while (depth);
@@ -98,17 +98,17 @@ function tokenizeConfig(text: string, cannot: (line: number, words: string) => E
       let j = i + 1;
       while (text[j] !== '"') {
         const ch = text[j];
-        if (ch === undefined) throw cannot(start, "A string starts here and does not end.");
+        if (ch === undefined) throw cannot(start, "字符串从这里开始，但没有结束。");
         if (ch === "\n" || ch === "\r")
           throw cannot(
             start,
-            "A string starts here and does not end on its line. Write \\n for a line break in a string.",
+            "字符串从这里开始，但没有在本行内结束。请在字符串中用 \\n 表示换行。",
           );
-        if (ch === "\0") throw cannot(start, "A string has the character U+0000.");
+        if (ch === "\0") throw cannot(start, "字符串中包含字符 U+0000。");
         if (ch === "\\" && text[j + 1] !== undefined && !'"\\ntrf'.includes(text[j + 1]))
           throw cannot(
             start,
-            `A string has a backslash before ${shown(text[j + 1])}. A string can use only the escapes \\" \\\\ \\n \\t \\r \\f.`,
+            `字符串在 ${shown(text[j + 1])} 前有一个反斜杠。字符串只能使用转义序列 \\" \\\\ \\n \\t \\r \\f。`,
           );
         j += ch === "\\" ? 2 : 1;
       }
@@ -119,26 +119,26 @@ function tokenizeConfig(text: string, cannot: (line: number, words: string) => E
       if (/^[WS]F_/.test(word))
         throw cannot(
           start,
-          `TLC reads ${word.slice(0, 3)} at the start of a word as a TLA+ keyword, so it cannot read ${word} as a name.`,
+          `TLC 会把词首的 ${word.slice(0, 3)} 读作 TLA+ 关键字，因此无法把 ${word} 读作名称。`,
         );
       if (!/[A-Za-z]/.test(word) && word !== "_") {
         if (/\D/.test(word))
           throw cannot(
             start,
-            `TLC splits ${word} into ${word.match(/\d+|_/g)?.join(" ")}, because a name needs a letter.`,
+            `TLC 会把 ${word} 拆成 ${word.match(/\d+|_/g)?.join(" ")}，因为名称必须包含字母。`,
           );
         if (Number(word) > 2147483647)
-          throw cannot(start, `TLC cannot read a number above 2147483647, such as ${word}.`);
+          throw cannot(start, `TLC 无法读取大于 2147483647 的数字，例如 ${word}。`);
       }
       push(word);
     } else if (two === "<-") push(two);
     else if (["[]", "]_", "==", "=<", "!!"].includes(two))
-      throw cannot(start, `TLC reads ${two} as one TLA+ symbol, and a config cannot hold it.`);
+      throw cannot(start, `TLC 会把 ${two} 读作一个 TLA+ 符号，而配置不能包含它。`);
     else if ("{}()[],=!".includes(c)) push(c);
     else {
       const ch = String.fromCodePoint(text.codePointAt(i) ?? 0);
-      const where = ch > "\x7f" ? " outside a string" : "";
-      throw cannot(start, `It cannot read the character ${shown(ch)}${where}. ${CONFIG_HOLDS}`);
+      const where = ch > "\x7f" ? "（位于字符串外）" : "";
+      throw cannot(start, `无法读取字符 ${shown(ch)}${where}。${CONFIG_HOLDS}`);
     }
   }
   return { tokens, end: last };
@@ -146,9 +146,9 @@ function tokenizeConfig(text: string, cannot: (line: number, words: string) => E
 
 export function readConfig({ file, text }: { file: string; text: string }): Config {
   const refuse = (line: number, words: string) =>
-    new Error(`TLC refuses the config ${file} at line ${line}. ${words}`);
+    new Error(`TLC 拒绝配置文件 ${file} 的第 ${line} 行。${words}`);
   const cannot = (line: number, words: string) =>
-    new Error(`The command cannot read the config ${file} at line ${line}. ${words}`);
+    new Error(`命令无法读取配置文件 ${file} 的第 ${line} 行。${words}`);
   const { tokens, end } = tokenizeConfig(text, cannot);
   const eof: Token = { image: "", line: end };
   let at = 0;
@@ -160,49 +160,49 @@ export function readConfig({ file, text }: { file: string; text: string }): Conf
       defer(
         refuse(
           t.line,
-          `The ${undefinedNoun} ${t.image} specified in the configuration file is not defined in the specification.`,
+          `配置文件中指定的${undefinedNoun} ${t.image} 未在规范中定义。`,
         ),
       );
   };
   const name = (t: Token, what: string) => {
     if (SECTIONS.has(t.image))
-      defer(cannot(t.line, `TLC would read the keyword ${t.image} as ${what}.`));
+      defer(cannot(t.line, `TLC 会把关键字 ${t.image} 读作${what}。`));
     else if (!NAME.test(t.image))
-      defer(cannot(t.line, `TLC would read ${t.image} as ${what}, and it is not a name.`));
+      defer(cannot(t.line, `TLC 会把 ${t.image} 读作${what}，但它不是名称。`));
   };
   const value = (t: Token): void => {
-    if (t === eof) throw refuse(t.line, "It was expecting a value, but did not find it.");
+    if (t === eof) throw refuse(t.line, "这里需要一个值，但没有找到。");
     if (t.image === "{") {
       t = next();
       if (t.image === "}") return;
       value(t);
       while ((t = next()).image === ",") value(next());
-      if (t.image !== "}") throw refuse(t.line, "It was expecting }, but did not find it.");
+      if (t.image !== "}") throw refuse(t.line, "这里需要 }，但没有找到。");
     } else if (SECTIONS.has(t.image))
-      defer(cannot(t.line, `TLC would read the keyword ${t.image} as a value.`));
+      defer(cannot(t.line, `TLC 会把关键字 ${t.image} 读作值。`));
     else if (!NAME.test(t.image) && !/^(\d+|".*")$/.test(t.image))
       defer(
         cannot(
           t.line,
-          `TLC would read ${t.image} as a value. A value is a name, a number, a string, or a set in braces.`,
+          `TLC 会把 ${t.image} 读作值。值可以是名称、数字、字符串或用花括号括起来的集合。`,
         ),
       );
   };
   const constant = (t: Token, loc: number) => {
-    name(t, "a constant name");
-    for (t = next(); t.image === "!"; t = next()) name((t = next()), "a constant name");
+    name(t, "常量名");
+    for (t = next(); t.image === "!"; t = next()) name((t = next()), "常量名");
     if (t.image === "<-") {
       t = next();
       if (t.image === "[") {
         t = next();
-        if (t === eof) throw refuse(t.line, "Expected an identifier after <-[.");
-        name(t, "a module name");
+        if (t === eof) throw refuse(t.line, "<-[ 后面需要一个标识符。");
+        name(t, "模块名");
         t = next();
-        if (t.image !== "]") throw refuse(t.line, "It was expecting ], but did not find it.");
+        if (t.image !== "]") throw refuse(t.line, "这里需要 ]，但没有找到。");
         t = next();
-        if (t === eof) throw refuse(t.line, "Expected an identifier after <-[mod].");
-      } else if (t === eof) throw refuse(t.line, "Expected an identifier after <-.");
-      name(t, "the name after <-");
+        if (t === eof) throw refuse(t.line, "<-[mod] 后面需要一个标识符。");
+      } else if (t === eof) throw refuse(t.line, "<- 后面需要一个标识符。");
+      name(t, "<- 后面的名称");
       return;
     }
     if (t.image === "(") {
@@ -211,18 +211,18 @@ export function readConfig({ file, text }: { file: string; text: string }): Conf
       if (t.image !== ")")
         throw refuse(
           loc,
-          "TLC gives no reason here. An operator's arguments are one or more values in ( ), with commas between them.",
+          "TLC 在这里没有给出原因。运算符的参数是括号 ( ) 中的一个或多个值，用逗号分隔。",
         );
       t = next();
     }
-    if (t.image !== "=") throw refuse(t.line, "It was expecting = or <-, but did not find it.");
+    if (t.image !== "=") throw refuse(t.line, "这里需要 = 或 <-，但没有找到。");
     t = next();
     if (t.image === "[") {
       t = next();
-      if (t === eof) throw refuse(t.line, "Expected an identifier after =[.");
-      name(t, "a module name");
+      if (t === eof) throw refuse(t.line, "=[ 后面需要一个标识符。");
+      name(t, "模块名");
       t = next();
-      if (t.image !== "]") throw refuse(t.line, "It was expecting ], but did not find it.");
+        if (t.image !== "]") throw refuse(t.line, "这里需要 ]，但没有找到。");
       t = next();
     }
     value(t);
@@ -237,7 +237,7 @@ export function readConfig({ file, text }: { file: string; text: string }): Conf
   for (let t = next(); t !== eof;) {
     const keyword = t;
     const section = SECTIONS.get(keyword.image);
-    if (!section) throw refuse(t.line, "It was expecting a keyword, but did not find it.");
+    if (!section) throw refuse(t.line, "这里需要一个关键字，但没有找到。");
     const { key, field, undefinedNoun } = section;
     const begin = at;
     if (field === undefined) {
@@ -252,17 +252,17 @@ export function readConfig({ file, text }: { file: string; text: string }): Conf
       if (t === eof)
         throw refuse(
           keyword.line,
-          `The keyword ${keyword.image} was not followed by an identifier.`,
+          `关键字 ${keyword.image} 后面没有标识符。`,
         );
       if (field === "checkDeadlock" && t.image !== "TRUE" && t.image !== "FALSE")
-        throw refuse(t.line, "It was expecting TRUE or FALSE, but did not find it.");
+        throw refuse(t.line, "这里需要 TRUE 或 FALSE，但没有找到。");
       if (config[field] !== undefined)
-        throw refuse(keyword.line, `The keyword ${keyword.image} appeared twice.`);
+        throw refuse(keyword.line, `关键字 ${keyword.image} 出现了两次。`);
       if (field === "checkDeadlock") config[field] = t.image === "TRUE";
       else {
         config[field] = t.image;
         if (SECTIONS.has(t.image))
-          defer(cannot(t.line, `TLC would read the keyword ${t.image} as the name after ${key}.`));
+          defer(cannot(t.line, `TLC 会把关键字 ${t.image} 读作 ${key} 后面的名称。`));
         else if (undefinedNoun) defined(t, undefinedNoun);
       }
       t = next();

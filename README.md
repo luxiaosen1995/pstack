@@ -1,393 +1,306 @@
-<!-- mirror:start — this top section is specific to the mirror. Everything after mirror:end is the upstream README from cursor/plugins/pstack, unchanged. To sync with upstream, follow MIRROR.md. -->
-<h1 align="center">pstack — standalone mirror</h1>
+<p align="center"><img src="./assets/readme/banner.png" width="100%" alt="pstack 中文版：先深入理解，再可靠交付。60 个技能的简体中文说明，保留上游署名与 MIT 许可。"></p>
 
 <p align="center">
-  <a href="https://github.com/cursor/plugins/tree/main/pstack">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="mirror-assets/header-dark.svg">
-      <img src="mirror-assets/header-light.svg" width="100%" alt="cursor/plugins/pstack is kept in sync with this mirror, backnotprop/pstack. npx skills add backnotprop/pstack installs it into Claude Code, Codex, Pi, Cursor, OpenCode, Antigravity, Hermes Agent, and other agents.">
-    </picture>
-  </a>
+  <img alt="版本 0.15.51" src="https://img.shields.io/badge/pstack-0.15.51-4f46e5">
+  <img alt="简体中文" src="https://img.shields.io/badge/语言-简体中文-0f766e">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-b45309">
 </p>
-
-<p align="center">
-  <b>Mirror</b> of cursor/plugins/pstack by Poteto — kept in sync for standalone use. Sponsored by Plannotator.
-</p>
-
-<p align="center">
-  <a href="https://github.com/backnotprop/plannotator"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="mirror-assets/sponsor-plannotator-dark.svg">
-    <img src="mirror-assets/sponsor-plannotator-light.svg" width="48%" alt="Sponsored by Plannotator">
-  </picture></a>
-  <a href="https://plannotator.ai/inbox/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="mirror-assets/sponsor-inbox-dark.svg">
-    <img src="mirror-assets/sponsor-inbox-light.svg" width="48%" alt="Try Plannotator Inbox today">
-  </picture></a>
-</p>
-
-<p align="center">
-  Poteto's Bro Skill was created by me, <a href="https://github.com/backnotprop/bro">backnotprop/bro</a>
-</p>
-
-## Install
-
-pstack is a folder of plain [Agent Skills](https://agentskills.io) (`skills/<name>/SKILL.md`). You don't need [Cursor](https://github.com/cursor/plugins/tree/main/pstack). The [`skills` CLI](https://skills.sh) installs them into Claude Code, Codex, Pi, Cursor, OpenCode, Antigravity, Hermes Agent, and other agents:
-
-```bash
-npx skills add backnotprop/pstack
-```
-
-The CLI shows every skill in a list you can search. Select the skills you want, then select your agents.
-
-In Antigravity, you can also install pstack as a plugin. Then you type skills as `/pstack:<name>`:
-
-```bash
-agy plugin install https://github.com/backnotprop/pstack
-```
-
-The [Antigravity adapter](./docs/harness/antigravity.md) maps pstack's Cursor names to Antigravity's tools, models and paths.
-
-Hermes Agent can also install one skill at a time:
-
-```bash
-hermes skills install backnotprop/pstack/<name>
-```
-
-The [Hermes adapter](./docs/harness/hermes.md) maps pstack's Cursor names to Hermes's tools, models and paths.
-
-## Skills
-
-Cursor's original README is [further down this page](#pstack).
-
-These skills don't call other pstack skills, so each one works alone:
-
-`unslop`, `bro`, `how`, `why`, `tdd`, `typescript-best-practices`, `arena`, `swarm`, `interrogate`, `reflect`, `show-me-your-work`, `figure-it-out`, `automate-me`, `correct`, `benchmark-checklist`, `in-your-own-words`, `sharpen`, `reframe`, `statechart`
-
-Some skills call other skills. Install these together:
-
-| Skill | Also install |
-|---|---|
-| `teach` | `how`, `why` |
-| `technical-writing` | `unslop` |
-| `architect` | `arena` |
-| `blast-radius` | `arena`, `how`, `why`, `unslop` |
-| `create-verification-skill` | `maintain-verification-skill` |
-| `create-formal-verification-skill` | `maintain-formal-verification-skill`, `statechart` |
-| `no-prose` | `poteto-mode`, `principle-encode-lessons-in-structure` |
-| `ketchup` | `bro` |
-| `ketchup-video` | `ketchup`, `bro` |
-| `poteto-mode` | all `principle-*` skills and most of the other skills |
-| `poteto-help` | the skills you want help with |
-
-Skills that spawn subagents point to the Subagents section of `poteto-mode` to pick each subagent's effort. Without `poteto-mode`, they use the default effort.
-
-## What this mirror changes
-
-Many skills were Cursor-specific. They've been rewritten to work in any harness.
-
-Codex ignores the `disable-model-invocation: true` mark that keeps most pstack skills from running unless you call them. So each marked skill also gets an `agents/openai.yaml` that tells Codex the same thing. The skill stays out of Codex's startup prompt, and `$skill` still runs it. ([#26](https://github.com/backnotprop/pstack/issues/26))
-
-The mirror also carries three community fixes that aren't upstream yet:
-
-- `no-comments` keeps a comment about an outside rule (a dependency, platform, or protocol) when it can't check the rule, and marks it for review instead of deleting it. A rejected review no longer stops the whole run. ([#14](https://github.com/backnotprop/pstack/issues/14))
-- `watch-pr` no longer adds a pull request from a fork to a watched stack, so a fork's review comments stay out of the agent's context, and it strips control characters from review paths, authors and comment text before printing them. Patch from [cursor/plugins#1194](https://github.com/cursor/plugins/pull/1194). ([cursor/plugins#1193](https://github.com/cursor/plugins/issues/1193))
-- Model names work in any harness. `setup-pstack` writes each model in the form your subagent tool takes, such as `opus high` in Claude Code, which rejects Cursor slugs like `claude-opus-5-5-high-fast`. `poteto-agent` no longer names a Cursor model, so a spawn without a model runs on the parent's model. ([#32](https://github.com/backnotprop/pstack/pull/32), [#33](https://github.com/backnotprop/pstack/pull/33))
-<!-- mirror:end -->
 
 ---
 
-# pstack
+## 1. 它是什么
 
-[See Pstack Blog](https://x.com/poteto/article/2094457600259842065?lang=en)
+pstack 是 [Poteto（Lauren Tan）](https://x.com/poteto) 日常用来交付高质量代码的一套 Agent Skills，最初服务于 Cursor。它把工程判断写成技能、操作手册和工作原则，让智能体先理解问题，再动手写更少但更好的代码。项目介绍见[作者原文](https://x.com/poteto/article/2094457600259842065?lang=en)。
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+这套方法抓住三件事：
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
+- **先深入，再提速。** 不把代码行数当目标，而是先搞清问题、约束和验证方式。
+- **可以放心并行。** 一个技能把问题想透并交付可验证的结果后，再把工作拆给多个子代理；`poteto-mode` 负责让它们遵守同一套工程原则。
+- **模型随你选。** 每个前沿模型各有长短，技能里的多模型流程用不同模型交叉审查，不把方法绑死在一家模型上。
 
-**pstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
+本仓库是 [`backnotprop/pstack`](https://github.com/backnotprop/pstack) 的独立简体中文 fork。上游把 [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) 整理成可在多种 Agent 外壳中使用的镜像；中文版在此基础上汉化文档、技能提示、自动化模板、脚本展示文案与指南插图，保留技能名、命令、协议和原始署名。
 
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
+## 2. 它是怎么工作的
 
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
+<p align="center"><img src="./assets/readme/flow.png" width="100%" alt="pstack 工作流：说清目标与验收，按任务选择操作手册，分步执行并在需要时调用专项技能与子代理，最后对真实产物取证并交付。"></p>
 
-fork it. improve it. make it yours. PRs are welcome! 
+`poteto-mode` 是主要入口。调用后它会：
 
-## install
+1. 把任务匹配到下面的操作手册之一，并建立一个待办列表，第一步就是手册中的步骤原文。
+2. 随着步骤推进，把工作路由给合适的专项技能。
+3. 用面向使用者和维护者的方式写清结果，不写空话。
+
+完整规则和操作手册在 [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md)。在 Cursor 里，从 `/` 菜单选择 `/poteto-mode` 后按 `Option+Enter`（macOS）或 `Alt+Enter`（Windows），可以把它作为自定义模式跨轮保留，直到你退出；直接按 Enter 只附加到当前消息。它也适合搭配 Cursor 的 `/loop` 做长时间任务。
+
+## 3. 快速开始
+
+先把中文版仓库加进你的 Agent 外壳：
 
 ```bash
-/add-plugin pstack
+npx skills add luxiaosen1995/pstack
 ```
 
-in claude code:
+命令行会列出可搜索的技能，选你要的技能，再选要安装到的 Agent。pstack 本身是一组纯文本的 [Agent Skills](https://agentskills.io)（`skills/<name>/SKILL.md`），不必先装 Cursor。
 
-```bash
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
-```
+第一次使用按两步走：
 
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@cursor-plugins`.
+1. 运行 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)，选推理预算和你希望各角色使用的模型。
+2. 做需要严谨性的任务时用 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)。它会读取请求、选手册并按需调用其他技能。
 
-claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
+不知道从哪开始，可以先看 [pstack 指南](./docs/guide/README.md)；不确定该用哪个技能，就问 [`/poteto-help`](./skills/poteto-help/SKILL.md)。
 
-claude code installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
+### 安装入口对照
 
-## get started
-
-two steps:
-
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
-2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
-
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
-
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
-
-## usage
-
-use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
-
-pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
-
-### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
-
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-two playbooks:
-
-```
-/poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
-first, then fix and verify.
-```
-
-```
-/poteto-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
-```
-
-<details>
-<summary>the twenty-two playbooks</summary>
-
-| playbook | for |
-|---|---|
-| [investigation](./skills/poteto-mode/playbooks/investigation.md) | a read-only question. how does x work, why was y built this way, are we sure. |
-| [bug fix](./skills/poteto-mode/playbooks/bug-fix.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
-| [perf](./skills/poteto-mode/playbooks/perf-issue.md) | trace a measured slowness and improve it against a baseline. |
-| [hillclimb](./skills/poteto-mode/playbooks/hillclimb.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
-| [runtime forensics](./skills/poteto-mode/playbooks/runtime-forensics.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
-| [feature](./skills/poteto-mode/playbooks/feature.md) | new or changed behavior, built from a named data shape. |
-| [refactoring](./skills/poteto-mode/playbooks/refactoring.md) | a behavior-preserving change to structure or shape. |
-| [prototype](./skills/poteto-mode/playbooks/prototype.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
-| [visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
-| [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
-| [eval](./skills/poteto-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/poteto-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/poteto-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
-| [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
-| [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
-| [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
-| [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
-| [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | work that spans phases or stacked PRs. |
-| [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
-
-</details>
-
-
-
-when invoked it:
-
-1. matches your task to a [playbook](./skills/poteto-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
-2. routes to the other skills as the steps fire.
-3. writes unslopped replies framed for the consumer and the maintainer.
-
-the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
-
-to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
-
-## skills
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
-
-```
-/how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-```
-
-```
-/interrogate review this pr.
-```
-
-<details>
-<summary>all skills</summary>
-
-| skill | use it when |
-|---|---|
-| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
-| [`/poteto-help`](./skills/poteto-help/SKILL.md) | you're new to pstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/poteto-help`. |
-| [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/in-your-own-words`. |
-| [`/sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/sharpen`. |
-| [`/reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/reframe`. |
-| [`/how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
-| [`/why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
-| [`/recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
-| [`/ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
-| [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `/ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
-| [`/blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
-| [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
-| [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
-| [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
-| [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
-| [`/no-prose`](./skills/no-prose/SKILL.md) | you want to cut agent-facing markdown bloat. inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
-| [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
-| [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
-| [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
-| [`/no-comments`](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
-| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
-| [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
-| [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
-| [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
-| [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
-| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
-| [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
-| [`/statechart`](./skills/statechart/SKILL.md) | someone who owns the behavior or proof needs to see it, not read a spec. checks a tla+ model or a lean 4 proof, draws it as mermaid, marks each rule break or unproven gap, and gives the shortest path to each one. |
-| [`/unslop`](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
-| [`/bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
-| [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
-
-</details>
-
-
-
-### examples
-
-mostly i type [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task and let it route to a playbook. the other skills fire as the steps need them. a few i reach for directly.
-
-
-<details>
-<summary>all the examples</summary>
-
-```
-bug fix:           /poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even
-                   when idle. repro first, then fix and verify.
-perf:              /poteto-mode a big list takes a second or two to load even though we virtualize.
-                   run a cpu trace and tell me why.
-feature:           /poteto-mode build a small feature behind a feature flag. verify it really works.
-prototype:         /poteto-mode build two prototypes of the markdown renderer so we can compare.
-                   spawn an agent for each.
-multi-phase:       /poteto-mode open source these skills as a plugin. nothing internal leaks, work
-                   in a temp dir, show me the dependency graph first.
-overnight run:     /poteto-mode i'm going to bed. land the stack even if ci flakes. i want
-                   everything merged by morning.
-babysit:           /poteto-mode check on pr 123. anything outstanding?
-visual parity:     /poteto-mode the row spacing is too tall when this flag is on. the second image
-                   is correct. repro and fix until it matches.
-figure it out:     /poteto-mode i'm stepping away. migrate every caller from the synchronous store
-                   to the new async one, keeping behavior identical. i want to trust it was done
-                   right when i'm back.
-how:               /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-why:               /why is this feature flag not on yet?
-architect:         design this instrumentation to be high signal with no false positives. /architect
-                   this first.
-arena:             /arena take my prompt to the arena verbatim. i want to compare their proposals
-                   with yours.
-swarm:             /swarm check every package under packages/ against its check.sh. one worker per
-                   package. one report.
-interrogate:       /interrogate review this pr.
-tdd:               /tdd implement
-unslop:            can we unslop and tighten the new changes?
-reflect:           /reflect that took too long. capture what we learned so the next run doesn't
-                   repeat it.
-correct:           /correct
-no-prose:          /no-prose
-show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
-automate-me:       /automate-me
-help:              /poteto-help which skill should i use to review this branch?
-```
-
-</details>
-
-## the `poteto-agent` and Comment Sicko subagents
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
-
-pstack also ships [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) as the wrapper for delegates spawned during a run. it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts. do not spawn `poteto-agent` to run the playbook itself.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) route through the same wrapper.
-
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "comment-sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
-
-## principles
-
-twenty-four short skills, one principle each. `poteto-mode` indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
-
-<details>
-<summary>all twenty-four principles</summary>
-
-| principle | group | rule |
+| 目标 | 命令或入口 | 说明 |
 |---|---|---|
-| [laziness-protocol](./skills/principle-laziness-protocol/SKILL.md) | core | Bias toward deletion and the smallest change that solves the problem. |
-| [foundational-thinking](./skills/principle-foundational-thinking/SKILL.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
-| [redesign-from-first-principles](./skills/principle-redesign-from-first-principles/SKILL.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
-| [attack-the-premise](./skills/principle-attack-the-premise/SKILL.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
-| [subtract-before-you-add](./skills/principle-subtract-before-you-add/SKILL.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
-| [minimize-reader-load](./skills/principle-minimize-reader-load/SKILL.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
-| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
-| [experience-first](./skills/principle-experience-first/SKILL.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
-| [exhaust-the-design-space](./skills/principle-exhaust-the-design-space/SKILL.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
-| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
-| [model-the-domain](./skills/principle-model-the-domain/SKILL.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
-| [boundary-discipline](./skills/principle-boundary-discipline/SKILL.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
-| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | architecture | Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas. |
-| [make-operations-idempotent](./skills/principle-make-operations-idempotent/SKILL.md) | architecture | Converge to the same end state regardless of partial prior runs. |
-| [migrate-callers-then-delete-legacy-apis](./skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
-| [separate-before-serializing-shared-state](./skills/principle-separate-before-serializing-shared-state/SKILL.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
-| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
-| [fix-root-causes](./skills/principle-fix-root-causes/SKILL.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
-| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
-| [test-behavior-not-implementation](./skills/principle-test-behavior-not-implementation/SKILL.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
-| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
-| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
-| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
-| [encode-lessons-in-structure](./skills/principle-encode-lessons-in-structure/SKILL.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
+| 独立技能，装到当前 Agent | `npx skills add luxiaosen1995/pstack` | 中文版入口；支持的外壳见 [官方 skills CLI](https://skills.sh) |
+| Antigravity 插件 | `agy plugin install https://github.com/luxiaosen1995/pstack` | 安装后以 `/pstack:<name>` 调用技能；映射见 [Antigravity 适配器](./docs/harness/antigravity.md) |
+| Hermes Agent 单个技能 | `hermes skills install luxiaosen1995/pstack/<name>` | `<name>` 换成实际技能名；映射见 [Hermes 适配器](./docs/harness/hermes.md) |
+| Cursor 官方插件市场 | `/add-plugin pstack` | 安装的是上游英文版，不是本中文 fork |
+| Claude Code 官方市场 | `/plugin marketplace add cursor/plugins`，再 `/plugin install pstack@cursor-plugins` | 安装的是上游英文版；中文版请用 `npx skills add luxiaosen1995/pstack` |
 
-</details>
+Claude Code 默认不为第三方市场开启自动更新，所以插件会停在已安装版本。要开启，运行 `/plugin`，打开 **marketplaces**，选中 `cursor-plugins`，再选 **enable auto-update**；手动更新一次用 `claude plugin update pstack@cursor-plugins`。
 
-## not shipped here
+Claude Code 会给插件命令和代理加前缀：`/poteto-mode` 写作 `/pstack:poteto-mode`。[Claude Code 适配器](./docs/harness/claude-code.md)映射其他 Cursor 名称。`/pstack:setup-pstack` 把模型选择写到 `~/.claude/rules/pstack-models.md`；遇到只属于 Cursor 的步骤（例如 bugbot 或 automations）会跳过并用一行说明。
 
-a few things `poteto-mode` references but doesn't bundle:
+上游仓库还有 Claude Code 用的生成副本，位于其仓库的 [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack)。上游修改 pstack 后，要在上游仓库运行 `node scripts/generate-pstack-harness-trees.mjs` 并提交产物，否则 CI 会因副本过期失败；本中文 fork 不包含这个上游生成脚本。
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `poteto-mode`, pr-status requests go to the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) instead.
+## 4. 操作手册
 
-install `cursor-team-kit` alongside pstack if you want the full set.
+`/poteto-mode` 内置 22 套操作手册。直接选它通常就够了；需要看原文时点下表链接。
 
-## why are there no planning skills?
+| 手册 | 适用场景 |
+|---|---|
+| [调查](./skills/poteto-mode/playbooks/investigation.md) | 只读问题：X 怎么工作、Y 为什么这样实现、我们是否确定。 |
+| [缺陷修复](./skills/poteto-mode/playbooks/bug-fix.md) | 复现缺陷、找根因，并用真实运行证据修复。 |
+| [性能](./skills/poteto-mode/playbooks/perf-issue.md) | 追踪测得的变慢，并相对基线改进。 |
+| [指标爬坡](./skills/poteto-mode/playbooks/hillclimb.md) | 围绕一个目标持续、科学地改进一项指标：提出假设、对比前后测量，每次接受的改进各占一个提交。 |
+| [运行时取证](./skills/poteto-mode/playbooks/runtime-forensics.md) | 从观测数据诊断活体症状：泄漏、空闲 CPU 自旋、偶发异常。 |
+| [轨迹取证](./skills/poteto-mode/playbooks/trace-forensics.md) | 诊断采集到的性能产物：cpuprofile、trace、spindump、堆快照。 |
+| [新功能](./skills/poteto-mode/playbooks/feature.md) | 从一个有名字的数据形状出发，实现新行为或修改行为。 |
+| [重构](./skills/poteto-mode/playbooks/refactoring.md) | 改变结构或形状，同时保持行为。 |
+| [原型](./skills/poteto-mode/playbooks/prototype.md) | 用一次性草图低成本决定设计或行为；也可通过观察实验来决定可实证的选择。 |
+| [视觉一致性](./skills/poteto-mode/playbooks/visual-parity.md) | 两套实现做到像素级一致的界面。 |
+| [编写技能](./skills/poteto-mode/playbooks/authoring-a-skill.md) | 写或改 `SKILL.md`。 |
+| [评估](./skills/poteto-mode/playbooks/eval.md) | 用盲测评估一个技能或提示词改动怎样影响 Agent 行为。 |
+| [看护 PR](./skills/poteto-mode/playbooks/babysit.md) | 把 PR 或 PR 栈推进到可合并：冲突、评审讨论、CI。 |
+| [交付合并](./skills/poteto-mode/playbooks/shipping.md) | 独立验证整栈 CI 已绿，再按已验证的连续区间自底向上通过 GitHub 合并；没有 GitHub 时用 `origin`。 |
+| [自主执行](./skills/poteto-mode/playbooks/autonomous-run.md) | 持续推进长时间任务直到完成，不中途停下。 |
+| [全自动整轮](./skills/poteto-mode/playbooks/autopilot-full.md) | 让独立 PR 推进到已合并，每个 PR 一个负责人。 swarm 验证每个代码就绪的提交；补丁后续每变一次都重新检查。 |
+| [自动交付栈](./skills/poteto-mode/playbooks/autopilot-stack.md) | 与全自动整轮相同，但不合并：构建并验证 PR 交给人评审和合并；只在一个 PR 所依赖的 PR 之上叠放。 |
+| [接手会话](./skills/poteto-mode/playbooks/session-pickup.md) | 继续或接管前一个 Agent 尚未完成的工作。 |
+| [安全暂停](./skills/poteto-mode/playbooks/pause-safely.md) | 干净地挂起进行中的工作，以便以后恢复。 |
+| [多阶段计划](./skills/poteto-mode/playbooks/multi-phase-plan.md) | 跨阶段或跨 PR 栈的工作。 |
+| [清理工作树](./skills/poteto-mode/playbooks/worktree-cleanup.md) | 在安全检查后清理已合并或废弃的工作树与过期 iOS 模拟器，回收磁盘。 |
+| [创建 PR](./skills/poteto-mode/playbooks/opening-a-pr.md) | 从小而有序的提交创建可评审 PR，用 Conventional Commits 标题和简报式正文；其他手册结束时都会调用它。 |
 
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default. 
+## 5. 全部技能
 
-## make it yours
+`/poteto-mode` 会在步骤需要时代为调用 `why`、`architect`、`arena`、`swarm`、`interrogate`、`unslop`、`no-comments`、`technical-writing`、`tdd` 和各项原则。想直接调用具体技能时看下表。
 
-`poteto-mode` is my style. you may not want exactly that.
+以下技能不调用其他 pstack 技能，可以单独安装：`unslop`、`bro`、`how`、`why`、`tdd`、`typescript-best-practices`、`arena`、`swarm`、`interrogate`、`reflect`、`show-me-your-work`、`figure-it-out`、`automate-me`、`correct`、`benchmark-checklist`、`in-your-own-words`、`sharpen`、`reframe`、`statechart`。
 
-type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
+下面这些技能会调用别的技能，要一起安装：
 
-models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+| 技能 | 还要安装 |
+|---|---|
+| `teach` | `how`、`why` |
+| `technical-writing` | `unslop` |
+| `architect` | `arena` |
+| `blast-radius` | `arena`、`how`、`why`、`unslop` |
+| `create-verification-skill` | `maintain-verification-skill` |
+| `create-formal-verification-skill` | `maintain-formal-verification-skill`、`statechart` |
+| `no-prose` | `poteto-mode`、`principle-encode-lessons-in-structure` |
+| `ketchup` | `bro` |
+| `ketchup-video` | `ketchup`、`bro` |
+| `poteto-mode` | 全部 `principle-*` 技能以及大多数其他技能 |
+| `poteto-help` | 你想咨询的技能 |
 
-when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
+会派生子代理的技能，按 `poteto-mode` 的「子代理」一节选每个子代理的推理强度；没装 `poteto-mode` 时用默认强度。
 
-## automations
+| 技能 | 什么时候用 |
+|---|---|
+| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 所有非琐碎任务的默认入口。 |
+| [`/poteto-help`](./skills/poteto-help/SKILL.md) | 刚接触 pstack，或不确定该用哪个技能、手册、原则。先问清你要做什么，回答这一部分，再给你一段可输入的提示词；只有你输入 `/poteto-help` 才运行。 |
+| [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | 开始前先让 Agent 复述你的目标和问题。只有你输入时运行。 |
+| [`/sharpen`](./skills/sharpen/SKILL.md) | 发送前把提示词写深而不是写长：一位顶尖从业者会额外做什么、从哪些原始材料入手、用什么方法和工具、怎样从外部检查结果。它会返回改写后的提示词，要求对能靠实验决定的选择先做原型，并把产品与偏好决定留给你；它不执行任务，只有你输入时运行。 |
+| [`/reframe`](./skills/reframe/SKILL.md) | 你说不清自己在构建什么，因而无法清楚地向 Agent 提要求时：从你的文件和表述出发，列出两三种可能的问题及各自可区分的信号，选最可能的一种；再从相邻领域借 2–3 个已解决同类问题的术语，说明类比在哪里失效，给出 8–12 个按影响排序的专家术语，每个都对应你描述中的一个部分，并附已核实的真实项目链接；最后用新词重写你的描述。只有你输入时运行。 |
+| [`/how`](./skills/how/SKILL.md) | 想逐步理解一个子系统怎么工作。 |
+| [`/why`](./skills/why/SKILL.md) | 想知道某个东西为什么这样设计。从记录而不是代码回答：引入它的提交和 PR 讨论、后续每次修改；记录太少时用其他来源。引用作者原话，标明自己的推断，也说明记录回答不了什么。 |
+| [`/recall`](./skills/recall/SKILL.md) | 开始或恢复工作，想从自己的聊天历史和共享记录中重建某主题的近期上下文，得到一份紧凑的现状简报。 |
+| [`/ketchup`](./skills/ketchup/SKILL.md) | 想看上次发言后聊天里有什么变化：平实的语言配小图，所有等你决定的事项都列出来，单看回复就能决定，即使回复会变长。 |
+| [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | 把 `/ketchup` 的进度回顾做成带字幕的短视频幻灯片，下面附文字列出等你拍板的事项。 |
+| [`/blast-radius`](./skills/blast-radius/SKILL.md) | 改动看起来很小，但想知道还可能破坏什么；用真正运行的代码证明“它为什么安全”，不是口头断言。 |
+| [`/architect`](./skills/architect/SKILL.md) | 即将写跨函数边界的代码，先把调用方用法、类型和模块形状定清楚。 |
+| [`/arena`](./skills/arena/SKILL.md) | 针对同一件事并行做 N 个候选，再取各自最强的部分合成一个结果。 |
+| [`/swarm`](./skills/swarm/SKILL.md) | 把不同切片或竞争项分给 N 个并行工作者，再汇总成一份报告。 |
+| [`/interrogate`](./skills/interrogate/SKILL.md) | 手头有一个 diff，让不同模型尝试挑错，只保留经过运行证明的发现。 |
+| [`/automate-me`](./skills/automate-me/SKILL.md) | 根据你真实的做事方式，起草你自己的 `-mode` 技能。 |
+| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 做一个页面或仪表板，按钮通过 webhook 唤醒 Grok Bot，包含发送方密钥交接和 Tailscale。 |
+| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 选择 pstack 每个角色用哪些模型；检测可用模型并写入配置规则。 |
+| [`/reflect`](./skills/reflect/SKILL.md) | 一个长任务完成后，把这套做法沉淀成技能修改。 |
+| [`/correct`](./skills/correct/SKILL.md) | Agent 反复犯同类错误：从历史中归纳错误类别，在能生效的最高层修复（架构，其次是类型、lint 和 CI，再到测试，文档最后），并维护规则与执行方式的对照表。 |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | 想削减写给 Agent 看的 Markdown 冗余：盘点文档、规则和技能，能执行的陈述改成代码、类型、lint 或测试，删掉死文本，再用盲测消融去掉无效内容。 |
+| [`/teach`](./skills/teach/SKILL.md) | 想真正理解一个改动或子系统，而不只是看摘要；先运行 `how` 和 `why`，再用一张张图串成平实的讲解。 |
+| [`/tdd`](./skills/tdd/SKILL.md) | 修 bug 且有便宜的本地测试路径：先写失败测试，再修复。 |
+| [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 跑过基准，或测到加速／回退：在汇报和行动前审核这个数字——限制因素、调参、误差、重复运行、对端到端是否有意义。 |
+| [`/no-comments`](./skills/no-comments/SKILL.md) | 评审前清掉注释；派发 Comment Sicko，修复被接受的发现，并为声称的约束给出可执行表达。 |
+| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | 读或改 TypeScript 时，把 `type-system-discipline` 原则落到具体语法。 |
+| [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | 内置手册都不合适时，为这项任务设计一套严谨、可审计的操作手册。 |
+| [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | 想要可评审的决策轨迹；把决定记进可提交的 TSV。 |
+| [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | 项目还没有脚本化方式证明应用行为时，生成带功能映射的项目本地验证技能，适用于任何语言或平台。 |
+| [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 验证技能的功能映射与应用现状漂移：读源码并实际运行一轮，最多提交一个只含已证明修正的 PR。 |
+| [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 测试触达不到竞态、重试、状态机、解析器或不安全代码的失效场景时，用合适的工具验证一条性质，并生成本地技能在每次修改后复查。 |
+| [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 形式验证覆盖的代码变了：同步更新模型、验证装置或性质，重新运行，并分辨失败是验证漂移还是代码 bug。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 想让负责行为或证明的人直接看懂，而不是读规格：检查 TLA+ 模型或 Lean 4 证明，画出 Mermaid，标出违反规则或无证明的缺口，并给出到每个问题的最短路径。 |
+| [`/unslop`](./skills/unslop/SKILL.md) | 清理文字里的 AI 腔。 |
+| [`/bro`](./skills/bro/SKILL.md) | 把最后一条消息用平实的人话重说一遍，不带术语。 |
+| [`/technical-writing`](./skills/technical-writing/SKILL.md) | 给文档、RFC、README、PR 描述、提交信息用分层写作规范（Diátaxis、Google 开发者文档风格、STE、Global English）。 |
 
-pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
+## 6. 二十四条工作原则
 
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
+这里有 24 个短技能，每个只讲一条原则。`poteto-mode` 在任务开始时读取内联原则索引；独立文件让其他技能可以按名称引用，也让索引能指向完整规则。
 
-## license
+| 原则 | 分组 | 核心规则 |
+|---|---|---|
+| [laziness-protocol](./skills/principle-laziness-protocol/SKILL.md) | 核心 | 偏好删除，偏好能解决问题的最小改动。 |
+| [foundational-thinking](./skills/principle-foundational-thinking/SKILL.md) | 核心 | 写逻辑前先做：选核心类型和数据结构，安排脚手架与功能的先后，问清并发参与者共享什么。数据结构选对，后续代码会自然清楚。 |
+| [redesign-from-first-principles](./skills/principle-redesign-from-first-principles/SKILL.md) | 核心 | 假设需求从第一天就是基础前提，据此重新设计，而不是事后硬加。 |
+| [attack-the-premise](./skills/principle-attack-the-premise/SKILL.md) | 核心 | 两个或更多基于同一前提的修复在同一道关卡失败时使用：写下前提并直接检验，再决定要不要写下一个仍依赖该前提的修复。 |
+| [subtract-before-you-add](./skills/principle-subtract-before-you-add/SKILL.md) | 核心 | 先删无用负担、重复校验和占位引用，再在更简单的基础上构建。 |
+| [minimize-reader-load](./skills/principle-minimize-reader-load/SKILL.md) | 核心 | 数清问题与答案之间有几层，读者脑子里要记多少隐藏状态；合并单一调用方的包装，缩小可变作用域。 |
+| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | 核心 | 用于有明确阶段边界的重写与迁移：朝目标架构收敛，不用一次性兼容代码维持顺滑的中间状态。 |
+| [experience-first](./skills/principle-experience-first/SKILL.md) | 核心 | 优先让用户用得舒服，而非实现省事；宁可少交付几个打磨好的功能，也不交付更多粗糙功能。 |
+| [exhaust-the-design-space](./skills/principle-exhaust-the-design-space/SKILL.md) | 核心 | 拍板前先做 2–3 个互相竞争的原型并排比较。 |
+| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | 核心 | 任何非琐碎工作都适用，不只是批量任务：编辑、迁移、分析、检查都先造出能完成或证明它的工具——codemod、脚本、生成器或子代理遵守的技能。工具是评审者能重跑的产物。 |
+| [model-the-domain](./skills/principle-model-the-domain/SKILL.md) | 架构 | 用结构表达领域，不把规则散落成条件分支。 |
+| [boundary-discipline](./skills/principle-boundary-discipline/SKILL.md) | 架构 | 把校验集中在系统边界（CLI、配置、网络、外部 API）；内部类型可以信任，业务逻辑保持为纯函数。 |
+| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | 架构 | 让非法状态无法表达；给语义原始值打品牌类型；在边界解析外部数据；穷尽变体；从权威 schema 推导类型。 |
+| [make-operations-idempotent](./skills/principle-make-operations-idempotent/SKILL.md) | 架构 | 不管之前跑到哪一步，再次运行都收敛到同一个最终状态。 |
+| [migrate-callers-then-delete-legacy-apis](./skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) | 架构 | 同一轮里迁移调用方并删掉旧 API，不长期保留兼容层。 |
+| [separate-before-serializing-shared-state](./skills/principle-separate-before-serializing-shared-state/SKILL.md) | 架构 | 先消除共享；只有当“单一共享写入者”是真实不变量时，才用结构串行化。 |
+| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | 验证 | 完成任务后、声称完成前使用：验证真实产物（运行功能、读实际值、检查 diff），不用代理指标、自报或“能编译”代替。 |
+| [fix-root-causes](./skills/principle-fix-root-causes/SKILL.md) | 验证 | 把每个症状追到系统第一次出错的地方并在那里修。只有它处理的状态本身合法时，防线才算修复。 |
+| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | 验证 | 用于多步工作（清扫、迁移、一类批量编辑）和提交/PR 栈：拆成每个都以可验证状态结尾的小单元，逐项验证再继续，并让交付顺序本身向评审者证明它是成立的。 |
+| [test-behavior-not-implementation](./skills/principle-test-behavior-not-implementation/SKILL.md) | 验证 | 编写、修改或保留测试时，断言代码使用者能观察到的行为：行为坏了测试失败，只改内部实现时测试仍通过。 |
+| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | 验证 | 相信、汇报或依据任何测得的数字行动前（加速、回退、吞吐、延迟、评测结果），先找限制它的因素，并排除它测到的不是你以为的工作。 |
+| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | 委派 | 批量工作交给子代理；主线程只留摘要，不留原始大段负载。 |
+| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | 委派 | 先推进并展示结果，让人事后纠偏；只有不可逆操作才预留确认。 |
+| [encode-lessons-in-structure](./skills/principle-encode-lessons-in-structure/SKILL.md) | 元规则 | 把规则写成 lint、元数据标志、运行时检查或脚本，而不是继续加文字。 |
 
-MIT
+## 7. 子代理与自动化
+
+`/poteto-mode` 在收到它的聊天里运行，手册、待办列表和所有子代理的派生都由这个聊天负责。pstack 还提供 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) 作为运行期间派生代理的包装器：它会先完整读取 `poteto-mode`（含内联原则索引）再工作。不要用 `generalPurpose` 替代它，否则会跳过这次阅读并产生漂移；也不要派 `poteto-agent` 去运行手册本身。`/poteto-mode` 和 `poteto-agent` 走同一个包装器。
+
+另外提供只读的注释评审代理 [Comment Sicko](./agents/comment-sicko.md)，可作为 `subagent_type: "comment-sicko"` 使用；通常通过 [`/no-comments`](./skills/no-comments/SKILL.md) 调用，不直接用。
+
+### 这里没有打包的东西
+
+`poteto-mode` 会提到一些没有随包提供的技能：
+
+| 名称 | 在哪里 |
+|---|---|
+| `/deslop` 与 `deslop` 技能 | 在 `cursor-team-kit` 插件中 |
+| `control-cli`（CLI 和 TUI）与 `control-ui`（浏览器、Electron、Web） | 也在 `cursor-team-kit` 中 |
+| `/create-skill` | Cursor 内置 |
+| `/autopilot` | Cursor 内置，用于看护一个 PR；在 `poteto-mode` 中，PR 状态请求应转给[看护 PR 手册](./skills/poteto-mode/playbooks/babysit.md) |
+
+要完整技能集，可把 `cursor-team-kit` 与 pstack 一起安装。
+
+### 自动化包 benny
+
+pstack 还带一个休眠的 [benny 自动化包](./automations/benny/)：它先分流 Slack 问题报告，再复现已确认的 bug，并用真实界面证据修复。其文件不会注册成斜杠技能。
+
+要设置，让 Cursor 阅读 [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md)：设置过程会把包复制到目标仓库的 `.cursor/automations/benny/`，为目标仓库启用 pstack 的共享技能，并把用户配置留在包外。benny 依赖 Cursor Automations，只适用于 Cursor。
+
+### 为什么没有单独的规划技能？
+
+Cursor 已有很好的 Plan mode，与 pstack 配合顺畅。作者个人更相信“最好的规格就是代码”，所以规划不是默认动作；真要规划，`/poteto-mode` 也覆盖，只是不会强制先规划。
+
+## 8. 模型与个性化
+
+`poteto-mode` 只是作者的工作风格，你可以保留 pstack 基础并换成自己的方式：
+
+- 运行 [`/automate-me`](./skills/automate-me/SKILL.md)：它从你最近的对话里归纳你实际的做事方式，起草一个 `<your-name>-mode` 技能，底层仍路由到 pstack。
+- 运行 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)：检测你能用的模型，写一条始终生效的小规则，把代码、判断、评审面板等角色映射到模型。所有技能都读取这条规则；没有规则时用合理默认值，因此只覆盖你想改的角色即可。
+
+上游默认让代码委派（新功能、重构、缺陷修复、性能、指标爬坡）、文字和判断使用 `opus 5.5` 的 `xhigh`，没有任何角色高于 `xhigh`。不在评审面板里时，`fable 5.2` 只有你点名，或两次 `opus 5.5` 对同一份任务书都失败后才运行。默认面板是 `fable 5.2`、`opus 5.5`、`gemini 4 neon`；`/setup-pstack` 可以改。
+
+默认值变化时，旧规则仍会固定住旧默认，直到你再次运行 `/setup-pstack`。再次运行会替换它认识的旧默认，同时保留模型与默认不同的其他角色；要移除它不认识的固定项，先删掉该角色那一行或整个规则文件。
+
+## 9. 不同 Agent 外壳
+
+pstack 的技能原文使用 Cursor 的工具名和设置路径，再通过适配器映射：
+
+| 外壳 | 入口与差异 |
+|---|---|
+| Cursor | 原生插件命令 `/add-plugin pstack` 安装上游版；`/poteto-mode` 等名称原样使用。中文 fork 用 `npx skills add luxiaosen1995/pstack`。 |
+| Claude Code | [适配器](./docs/harness/claude-code.md)映射工具、模型和路径；插件名称加 `pstack:` 前缀。设置写入 `~/.claude/rules/pstack-models.md`。 |
+| Antigravity | [适配器](./docs/harness/antigravity.md)映射 Cursor 名称；插件安装后用 `/pstack:<name>`；独立安装的技能用 `/<name>`，注意内置 `/swarm` 会与同名独立技能冲突。 |
+| Hermes Agent | [适配器](./docs/harness/hermes.md)映射工具名、模型和路径；Hermes 没有逐调用模型，角色在父模型上运行。 |
+
+更完整的安装步骤和逐步教程见 [pstack 指南](./docs/guide/README.md)，以及 [Claude Code](./docs/harness/claude-code.md)、[Antigravity](./docs/harness/antigravity.md)、[Hermes Agent](./docs/harness/hermes.md) 三份适配器手册。
+
+## 10. 常见用法示例
+
+多数时候在任务开头输入 `/poteto-mode`，让它在步骤需要时调度技能即可；少数技能也会直接调用。下面把常用请求译成中文，命令保持原样：
+
+```text
+缺陷修复：  /poteto-mode 这个 PR 有个隐蔽 bug，空闲时滚动也每 750ms 漂移一次。先复现，再修复并验证。
+性能：      /poteto-mode 大列表即使虚拟化了，加载也要一两秒。跑 CPU 轨迹，告诉我为什么。
+新功能：    /poteto-mode 在特性开关后实现一个小功能，并验证它真的可用。
+原型：      /poteto-mode 给 Markdown 渲染器做两个原型来比较，各派一个代理。
+多阶段：    /poteto-mode 把这些技能做成插件开源，不能泄漏内部内容。在临时目录工作，先给我看依赖图。
+过夜执行：  /poteto-mode 我去睡了。就算 CI 偶发失败也要把整个 PR 栈落地，早上之前全部合并。
+看护：      /poteto-mode 检查 PR 123，还有什么没处理完？
+视觉一致：  /poteto-mode 打开这个开关时行距太高。第二张图才对。复现并修到一致。
+自己判断：  /poteto-mode 我要离开一会儿。把所有调用方从同步存储迁到新的异步实现，行为必须一致。回来时我要能相信已经做对。
+理解代码：  /how 我们怎么取消 run？为了取消而查每个 run 时，会不会有 N+1 查询？
+追溯原因：  /why 这个特性开关为什么还没打开？
+架构：      把埋点设计成高信号、没有误报。先 /architect。
+候选方案：  /arena 把我的提示词原样送进竞技场，我想把它们的提案和你的比较。
+并行分工：  /swarm 用 packages/ 下每个包的 check.sh 逐个检查，每包一个工作者，汇总成一份报告。
+挑错：      /interrogate 审查这个 PR。
+TDD：       /tdd 实现
+文字清理：  能帮我把新改动去掉 AI 味、写得更紧凑吗？
+复盘：      /reflect 这次耗时太久了，把学到的经验写成技能修改，别让下次再犯。
+纠正：      /correct
+精简说明：  /no-prose
+决策轨迹：  /show-me-your-work 留一份我回来能审的决策轨迹。
+个性化：    /automate-me
+求助：      /poteto-help 审这个分支应该用哪个技能？
+```
+
+## 11. 仓库来源与维护
+
+### 上游、镜像与中文版
+
+本仓库位于 GitHub 网络中的独立 fork 关系下，上游是 [`backnotprop/pstack`](https://github.com/backnotprop/pstack)，再上游是 [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)。原作者为 Poteto（Lauren Tan）；`/bro` 来自 [backnotprop/bro](https://github.com/backnotprop/bro)，原镜像由 [Plannotator](https://github.com/backnotprop/plannotator) 赞助。中文 fork 保留这些归属。
+
+原镜像为独立使用做了这些改动：
+
+- 许多原本依赖 Cursor 的技能已改写为跨 harness 版本。
+- Codex 会忽略 `disable-model-invocation: true`，所以被标记的技能另有 `agents/openai.yaml` 告诉 Codex 同样的事：技能不出现在启动提示中，但仍可用 `$skill` 调用（[上游镜像 #26](https://github.com/backnotprop/pstack/issues/26)）。
+- `no-comments` 在无法核对某条外部规则（依赖、平台或协议）时保留相关注释并标为待评审，而不是直接删除；一次评审被拒不再中断整轮（[上游镜像 #14](https://github.com/backnotprop/pstack/issues/14)）。
+- `watch-pr` 不把来自 fork 的 PR 加入被看护的栈；打印评审路径、作者和评论文本前会去掉控制字符。补丁来自 [cursor/plugins#1194](https://github.com/cursor/plugins/pull/1194)（[cursor/plugins#1193](https://github.com/cursor/plugins/issues/1193)）。
+- 模型名跨 harness 工作：`setup-pstack` 按子代理工具接受的形式写模型，例如 Claude Code 的 `opus high`，而不是它拒绝的 Cursor slug；`poteto-agent` 不再指定 Cursor 模型，未指定模型的派生使用父模型（[上游镜像 #32](https://github.com/backnotprop/pstack/pull/32)、[#33](https://github.com/backnotprop/pstack/pull/33)）。
+
+中文版另外做的是：把自然语言说明和项目自己生成的展示文案换成简体中文；把指向本仓库的安装入口改为 `luxiaosen1995/pstack`；更新中文 README 与图片。技能 ID、目录、命令、数据结构和技术约束不变。
+
+### 分支与文件
+
+| 路径或分支 | 作用 |
+|---|---|
+| `main` | 中文版交付分支；安装和阅读以它为准 |
+| `upstream` | 原镜像基线，仅作对照，不写入译文 |
+| [LOCALIZATION.md](./LOCALIZATION.md) | 中文版术语、保护边界、安装入口与后续上游同步方式 |
+| [MIRROR.md](./MIRROR.md)、[SYNC-LOG.md](./SYNC-LOG.md) | 原镜像的同步说明与历史记录（已翻译）；中文 main 不能直接套用其中覆盖式同步步骤 |
+| [docs/guide](./docs/guide/README.md) | 从第一次真实任务到过夜运行的中文教程 |
+| [docs/harness](./docs/harness/claude-code.md) | 各 Agent 外壳的适配规则 |
+| `skills/`、`agents/`、`automations/` | 60 个技能、代理提示词和休眠的自动化技能包 |
+
+中文版作为独立分支维护。以后要合入上游，先比较 `source/main`、`upstream` 和 `main`，合并改动并重放译文，再验证；不要把上游英文文件直接覆盖到 `main`。详细口径见 [LOCALIZATION.md](./LOCALIZATION.md)。
+
+## 12. License
+
+MIT。允许使用、复制、修改和分发，须保留版权与许可声明。原始版权归 Lauren Tan（Poteto）及贡献者；详见 [LICENSE](./LICENSE)。本中文 fork 与上游项目没有官方从属或背书关系。

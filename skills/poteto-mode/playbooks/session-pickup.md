@@ -1,11 +1,11 @@
-### Session pickup
+### 会话接手（Session pickup）
 
-**You own the resume point. Read the prior trail, don't redo it.**
+**你负责接续点。读先前的轨迹，不要重做。**
 
-1. Locate the prior trail. A local transcript in the active workspace's session directory (in Cursor, the `agent-transcripts/` directory the system prompt names. Other harnesses: see **Harness** in SKILL.md. Do not glob across every project's directory, that crosses workspace boundaries and reads private chats from unrelated projects), a cloud-agent URL, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill). Pick each subagent's reasoning level for the job, per the Subagents section.
-2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. The prior trail is authoritative input. Resist the bias to re-derive it.
-3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
-4. Route the remaining work to the matching playbook and pick the verdict: continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run. The pickup playbook ends here. The routed playbook owns the rest.
-5. Verify the inherited claims against the original goal on the real artifact (the **principle-prove-it-works** skill). A passing prior self-report is not the proof.
+1. 找到先前的轨迹。当前活动工作区会话目录里的本地对话记录（Cursor 是系统提示词指名的 `agent-transcripts/` 目录。其他外壳：参见 SKILL.md 的 **外壳（Harness）** 一节。不要跨每个项目的目录做 glob，那会越过工作区边界，读到无关项目的私人对话）、云代理 URL 或已推送的分支。先读元数据概览和最后几条消息，然后向前扫找决策点。长对话记录交给子代理解析，主线程只留归约后的时间线（**principle-guard-the-context-window** 技能）。按“子代理”一节为每个子代理的工作挑选推理档位。
+2. 重建操作状态。分支与工作树、已经落地了什么（`git log`、相对基线的 `git diff`）、未关闭的待办、做过的决策。先前的轨迹是权威输入。克制重新推导它的倾向。
+3. 对比已完成与待办。把已交付的与计划对照，点名接续点，不要重跑先前的复现或重做已完成的工作。来一遍“我从头验证一下”意味着你把权威的轨迹当成不可信了。
+4. 把剩余工作路由到匹配的操作手册，并选择裁决方式：继续执行、交付已完成的建议、认可或推翻先前的结论，或对失败的运行做事后复盘。接手操作手册到此结束，其余由路由到的操作手册负责。
+5. 对照原始目标在真实产物上验证继承来的说法（**principle-prove-it-works** 技能）。先前通过的自述不是证明。
 
-**Reply:** where the prior agent stopped, what you inherited vs redid (ideally nothing redone), the resume point, and the outcome.
+**回复：** 先前代理停在哪里、你继承了什么又重做了什么（最好什么都没重做）、接续点，以及结果。

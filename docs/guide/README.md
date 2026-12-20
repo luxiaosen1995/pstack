@@ -1,38 +1,38 @@
-# The pstack guide
+# pstack 指南
 
-pstack works best when you stop micromanaging the agent. You describe what you want and how you'll know it's done. `/poteto-mode` picks the playbook, runs the other skills as the steps need them, and shows you the evidence. This guide teaches that habit with realistic prompts.
+pstack 在你不再事无巨细地指挥智能体时效果最好。你描述自己想要什么，以及怎样才算完成。`/poteto-mode` 会挑选操作手册，在步骤需要时运行其他技能，并向你展示证据。本指南用贴近真实的提示词帮你养成这个习惯。
 
-Here's what you'll learn:
+你将学到：
 
-1. [Set up pstack](./01-setup.md). Install the plugin and pick your models.
-2. [Route work through `/poteto-mode`](./02-poteto-mode.md). Give it a goal and watch it pick a playbook.
-3. [Understand the code](./03-understand.md). A read-only investigation, then `/how`, `/why`, `/teach`, and `/recall` before you edit anything.
-4. [Design the change](./04-design.md). `/architect`, `/arena`, `/swarm`, `/interrogate`, prototypes, and plans before code locks in a shape.
-5. [Build and clean the change](./05-build-and-clean.md). The build playbooks, `/tdd`, `/unslop`, and `/no-comments`.
-6. [Verify and ship](./06-verify-and-ship.md). Prove behavior on the real app, formally verify what tests rarely reach, vet numbers with `/benchmark-checklist`, then open a focused PR and drive it to merged.
-7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and Projects and automations that scale past one agent.
-8. [Steer with principle names](./08-principles.md). The 24 names that redirect an agent mid-task.
-9. [Make it yours](./09-make-it-yours.md). Your own mode, `/correct` for repeated mistakes, and how to test a skill change.
-10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
+1. [安装并配置 pstack](./01-setup.md)。安装插件并选择模型。
+2. [通过 `/poteto-mode` 分派工作](./02-poteto-mode.md)。给出一个目标，看它如何挑选操作手册。
+3. [理解代码](./03-understand.md)。先做一次只读调查，在动手修改之前使用 `/how`、`/why`、`/teach` 和 `/recall`。
+4. [设计改动](./04-design.md)。在代码锁定形态之前，使用 `/architect`、`/arena`、`/swarm`、`/interrogate`、原型和计划。
+5. [实现改动并清理差异](./05-build-and-clean.md)。实现类操作手册，以及 `/tdd`、`/unslop` 和 `/no-comments`。
+6. [验证并交付](./06-verify-and-ship.md)。在真实应用上证明行为，对测试很少触及的部分做形式化验证，用 `/benchmark-checklist` 核验数字，然后创建聚焦的 PR 并推动它走到合并。
+7. [在你睡觉时继续干活](./07-overnight.md)。在跑循环之前建立信任、过夜契约、可供审计的决策日志，以及能扩展到单个智能体之外的 Projects 和自动化。
+8. [用原则名称引导智能体](./08-principles.md)。24 个可以在任务中途改变智能体方向的名字。
+9. [把它变成你自己的](./09-make-it-yours.md)。你自己的模式、用 `/correct` 处理重复错误，以及如何测试技能改动。
+10. [配方与陷阱](./10-recipes-and-pitfalls.md)。可以直接复制的提示词和应当避开的错误。
 
-Read the pages in order the first time. After that, each page stands alone.
+第一次请按顺序阅读。之后每一页都可以单独阅读。
 
-When you're stuck, or can't tell which skill fits, type [`/poteto-help`](../../skills/poteto-help/SKILL.md) with your question:
-
-```text
-/poteto-help which skill should i use to review this branch?
-```
-
-It answers, hands you a prompt to send, and links the skill or guide page the answer came from. It doesn't start the work, because a pstack run spends real tokens, so you send the prompt when you're ready. It runs only when you type it.
-
-## If you only remember one thing
-
-Give the agent a goal and a way to check it, in your own words:
+当你卡住或分不清哪个技能合适时，输入 [`/poteto-help`](../../skills/poteto-help/SKILL.md) 并附上你的问题：
 
 ```text
-/poteto-mode the export writes duplicate rows when a retry lands mid-run. repro first, then fix and verify.
+/poteto-help 审这个分支应该用哪个技能？
 ```
 
-You don't need to name a playbook or list skills. "repro first" and a checkable outcome are all the routing signal `/poteto-mode` needs. It matches the Bug fix playbook, copies the steps into a todo list, and calls the right skills as each step fires.
+它会回答你，给你一段可以发送的提示词，并附上答案来源的技能或指南页面链接。它不会开始干活，因为一次 pstack 运行会消耗真实的 token，所以等你准备好再发送提示词。只有你输入它时它才会运行。
 
-Next: [Set up pstack](./01-setup.md).
+## 如果只记住一件事
+
+用自己的话给智能体一个目标，以及一种检查它的方法：
+
+```text
+/poteto-mode 重试发生在运行中途时，导出会写出重复行。先复现，再修复并验证。
+```
+
+你不需要点名操作手册或列出技能。“先复现”加上一个可检查的结果，就是 `/poteto-mode` 需要的全部路由信号。它会匹配缺陷修复操作手册，把步骤复制到待办列表，并在每一步触发时调用合适的技能。
+
+下一页：[安装并配置 pstack](./01-setup.md)。

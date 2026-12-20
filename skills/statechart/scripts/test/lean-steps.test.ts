@@ -23,6 +23,9 @@ import { markBlocks } from "../lean/passes/mark.ts";
 import { analyzeTrust } from "../lean/passes/trust.ts";
 import { compileLean } from "../lean/pipeline.ts";
 
+const shown = (mmd: string) =>
+  mmd.replace(/#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
+
 const goal = (id: number, overrides: Partial<Goal> = {}): Goal => ({
   id,
   tag: undefined,
@@ -254,11 +257,11 @@ test("mark recovers dropped failing no-change step as errorLabel and marks rests
   const out = compileLean(facts);
   assert.equal(out.exit, 1);
   const mmd = out.files.get("proof.mmd") ?? "";
-  assert.match(mmd, /Failing step: omega/);
+  assert.match(shown(mmd), /失败的步骤：omega/);
   assert.match(mmd, /class b0 error/);
 
   const outTactics = compileLean(facts, { tactics: true });
-  assert.match(outTactics.files.get("proof.mmd") ?? "", /error: omega/);
+  assert.match(shown(outTactics.files.get("proof.mmd") ?? ""), /错误：omega/);
 });
 
 test("fold keeps 2 distinct-goal branches separate, folds 3+ distinct-goal branches without false claims, and folds 2 identical-goal branches", () => {
@@ -465,7 +468,7 @@ test("budgetBlocks summarizes largest clean subtrees and preserves all marked bl
   assert.ok(budgeted.shownBlocks <= 6);
   assert.ok(budgeted.hiddenBlocks > 0);
   const mmd = renderFlow(buildProofChart({ budgeted, script, facts, graph }));
-  assert.match(mmd, /all proven/);
+  assert.match(shown(mmd), /全部已证明/);
   assert.match(mmd, /sorry/);
 });
 
@@ -486,7 +489,7 @@ test("errors outside targetSpan do not fail a clean theorem", () => {
   });
   const out = compileLean(facts);
   assert.equal(out.exit, 0);
-  assert.match(out.report, /Clean\. Closed proof/);
+  assert.match(out.report, /检查通过。封闭证明/);
   assert.doesNotMatch(out.report, /unrelated theorem failed/);
 });
 
@@ -565,7 +568,7 @@ test("tactics mode preserves unproven badges and lemma chart styles all trust.be
   const outTactics = compileLean(facts, { tactics: true });
   assert.equal(outTactics.exit, 1);
   assert.match(outTactics.files.get("proof.mmd") ?? "", /exact midB/);
-  assert.match(outTactics.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
+  assert.match(shown(outTactics.files.get("proof.mmd") ?? ""), /依赖未证明的缺口/);
 
   const lemmasMmd = outTactics.files.get("lemmas.mmd") ?? "";
   const doubtClasses = [...lemmasMmd.matchAll(/^ {2}class n\d+ doubtPath$/gm)];
@@ -676,7 +679,7 @@ test("fold preserves nested child goals in report.md and intersects lemmas on di
   assert.equal(out.exit, 0);
   const proofMmd = out.files.get("proof.mmd") ?? "";
   assert.match(proofMmd, /×3 \(c1, c2, c3\)/);
-  assert.match(proofMmd, /uses common/);
+  assert.match(shown(proofMmd), /使用 common/);
   assert.doesNotMatch(proofMmd, /onlyA|onlyB|onlyC/);
   assert.doesNotMatch(proofMmd, /Mid1|Leaf1|Right1/);
   for (const target of [

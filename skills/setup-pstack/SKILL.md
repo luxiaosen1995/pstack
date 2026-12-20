@@ -1,78 +1,78 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: 配置 pstack 每个角色使用的模型以及推理预算。检测你可用的模型，并写入一条始终生效的规则，覆盖技能默认值。用于 /setup-pstack、“配置 pstack 模型”、“pstack 预算”，或更改 pstack 的模型选择。
 ---
 
-# Setup pstack
+# 设置 pstack
 
-Write pstack's model settings, one model per role:
+写入 pstack 的模型设置，每个角色一个模型：
 
-- **Cursor:** `~/.cursor/rules/pstack-models.mdc`, an always-applied rule.
-- **Claude Code:** `~/.claude/rules/pstack-models.md`. Claude Code loads every file in `~/.claude/rules/` into each new session.
-- **Every other harness** (Codex, Pi, OpenCode, and others): `~/.agents/pstack-models.md`. These harnesses don't load it on their own, so pstack skills read this file when they pick a model.
+- **Cursor：** `~/.cursor/rules/pstack-models.mdc`，一条始终生效的规则。
+- **Claude Code：** `~/.claude/rules/pstack-models.md`。Claude Code 会把 `~/.claude/rules/` 下的每个文件加载进每个新会话。
+- **其他所有外壳**（Codex、Pi、OpenCode 等）：`~/.agents/pstack-models.md`。这些外壳不会自行加载它，所以 pstack 技能在选择模型时会读取这个文件。
 
-"The settings file" below means the file for your harness. In Claude Code, if that file is missing, read `~/.agents/pstack-models.md` instead, where older versions of this skill wrote it.
+下文说的“设置文件”指你所处外壳对应的文件。在 Claude Code 中，如果该文件不存在，改读 `~/.agents/pstack-models.md`，旧版本的技能把设置写在那里。
 
-## Model values outside Cursor
+## Cursor 之外的模型值
 
-pstack's defaults are Cursor slugs, such as `claude-opus-5-5-high-fast`. A slug packs the model family, version, effort, and speed into one name. Other harnesses name models their own way. So outside Cursor, write each real value in the form your subagent tool takes. Map every slug this skill names, the step 5 defaults included, with these rules:
+pstack 的默认值是 Cursor slug，例如 `claude-opus-5-5-high-fast`。一个 slug 把模型家族、版本、推理档位和速度打包进一个名字。其他外壳用自己的方式命名模型。所以在 Cursor 之外，要把每个真实值写成你的子代理工具接受的形式。用以下规则映射本技能点名的每个 slug，包括第 5 步的默认值：
 
-- Keep the family and the effort. A slug becomes the closest model of its family that your tool can run. Its effort token goes in your tool's effort setting. Drop what your tool can't set, such as `-fast`.
-- If your tool takes the model and the effort as separate fields, write the value as `<model> <effort>`. In Claude Code, the `Agent` tool takes a family alias (`opus`, `sonnet`, `haiku`, `fable`) as `model` and a level as `effort`, and it rejects a Cursor slug. So `claude-opus-5-5-xhigh-fast` is `opus xhigh`, `claude-opus-5-5-high-fast` is `opus high`, and `claude-fable-5-2-high` is `fable high`.
-- If your tool has no effort setting, write the model alone. The budget in step 3 leaves it as is.
-- A slug whose family your tool can't run, such as a `gemini-*` slug in Claude Code, becomes `inherit-parent`.
+- 保留家族和档位。把 slug 变成你的工具能运行的、同家族最接近的模型。它的 effort 记号放进工具的 effort 设置。工具设定不了的部分就去掉，例如 `-fast`。
+- 如果你的工具把模型和档位分成两个字段，就写成 `<model> <effort>`。在 Claude Code 中，`Agent` 工具的 `model` 接受家族别名（`opus`、`sonnet`、`haiku`、`fable`），`effort` 接受档位，并且拒绝 Cursor slug。因此 `claude-opus-5-5-xhigh-fast` 是 `opus xhigh`，`claude-opus-5-5-high-fast` 是 `opus high`，`claude-fable-5-2-high` 是 `fable high`。
+- 如果你的工具没有 effort 设置，就只写模型。第 3 步的预算会保持原样。
+- 家族是你的工具跑不了的 slug，例如 Claude Code 里的 `gemini-*` slug，变成 `inherit-parent`。
 
-The effort is the last token, so the budget in step 3 moves it as written. Where a step below says "slug", read it as a value in your tool's form. Compare a value with a default only after both are mapped. The rules about `-fast` slugs and Gemini levels apply only to Cursor slugs.
+档位是最后一个记号，所以第 3 步的预算会按写出的形式移动它。下面某一步说“slug”时，把它读作你的工具形式的值。只有把两个值都映射之后，才把某个值与默认值作比较。关于 `-fast` slug 和 Gemini 档位的规则只适用于 Cursor slug。
 
-## Steps
+## 步骤
 
-### 1. Detect available models
+### 1. 检测可用模型
 
-Enumerate the model slugs you can pass to a subagent in this session (Cursor `Task`, Claude Code `Agent`, OpenCode `task`, Codex `spawn_agent`). That is the dependable source. If your harness also has a command that lists the user's models, prefer it for completeness (for example `opencode models` or `pi --list-models`). If you cannot detect any, ask the user to paste the slugs they have access to. Never write a real slug you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs. Outside Cursor, the detected values are the models your subagent tool accepts, each paired with each effort level it accepts at `xhigh` or below. In Claude Code, those are the `model` and `effort` values of the `Agent` tool schema.
+枚举本次会话中可以传给子代理的模型 slug（Cursor 的 `Task`、Claude Code 的 `Agent`、OpenCode 的 `task`、Codex 的 `spawn_agent`）。这是可靠的来源。如果你的外壳还有列出用户模型的命令，为了完整起见优先用它（例如 `opencode models` 或 `pi --list-models`）。如果一个都检测不到，请用户粘贴他们有权使用的 slug。绝不要写入你没有确认可用的真实 slug。别名 `inherit-parent` 和 `auto` 始终有效，即使它们不是检测出来的 slug。在 Cursor 之外，检测到的值是你的子代理工具接受的模型，各自配上它在 `xhigh` 及以下接受的每个档位。在 Claude Code 中，这些就是 `Agent` 工具 schema 的 `model` 和 `effort` 值。
 
-### 2. Load current state
+### 2. 加载当前状态
 
-The default role-to-model mapping is the rule shape shown in step 5 below. If the settings file already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`, is from a retired role. Drop it.
+默认的角色到模型映射就是下面第 5 步展示的规则形状。如果设置文件已存在，读取它，把其中的 `# budget` 行和各角色值视为当前选择；否则从这些默认值开始。角色不在第 5 步里的行，例如 `hardest tasks`、`architect runners`、`reflect tooling` 或 `why investigators`，来自已退役的角色。删掉它。
 
-Older defaults put another Gemini model, then `gemini-4-neon-high`, in the panel seat. So in any settings file, a `gemini-4-neon-high` entry, or a `gemini-4-*` entry other than `gemini-4-neon-*`, in a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`) is an old default. Each one becomes `gemini-4-neon-xhigh`. A Gemini 4 Neon entry at any other level is the user's choice and stays. Tell the user which entries you replaced.
+较旧的默认值在小组席位里先放了另一个 Gemini 模型，后来是 `gemini-4-neon-high`。所以在任何设置文件中，小组角色（`arena runners`、`arena cross-judge pool`、`interrogate reviewers`）里的 `gemini-4-neon-high` 条目，或 `gemini-4-neon-*` 之外的 `gemini-4-*` 条目，都是旧默认值。每一个都改成 `gemini-4-neon-xhigh`。其他档位的 Gemini 4 Neon 条目是用户的选择，保留不动。告诉用户你替换了哪些条目。
 
-A settings file without the `# defaults: 3` line comes from an older setup. That setup wrote a line for every role, so some of its values are old defaults, not choices. Before step 3, replace these values:
+没有 `# defaults: 3` 行的设置文件来自较旧的设置流程。那套流程为每个角色都写了一行，所以其中一些值是旧默认值，不是用户的选择。在第 3 步之前，替换这些值：
 
-- An `arena cross-judge pool` list of exactly one `claude-fable-*` entry, one `claude-opus-*` entry, and one `gemini-*` entry, in any order, takes the role's step 5 list. Fable and Opus are one vendor, so the Fable entry could judge only where the Opus entry also could.
-- A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`.
-- If the settings file has no `# defaults: 2` line either, an old slug is one that matches `grok-*`. An old slug in `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, or `swarm workers` takes the role's step 5 default. In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a list of exactly one `claude-opus-*` entry and one old slug, in either order, takes the role's step 5 list. In any other list, each old slug becomes `claude-opus-5-5-high-fast`.
+- `arena cross-judge pool` 列表恰好包含一个 `claude-fable-*` 条目、一个 `claude-opus-*` 条目和一个 `gemini-*` 条目（顺序不限）时，改为该角色在第 5 步的列表。Fable 和 Opus 是同一家厂商，所以 Fable 条目只能在 Opus 条目也能评审的场合评审。
+- `# budget: unlimited` 行改成 `large`，因为没有角色运行在 `xhigh` 之上。
+- 如果设置文件也没有 `# defaults: 2` 行，那么旧 slug 是指匹配 `grok-*` 的条目。`feature, refactoring`、`bug-fix`、`perf-issue`、`hillclimb` 或 `swarm workers` 中的旧 slug 改为该角色在第 5 步的默认值。在小组角色（`arena runners`、`arena cross-judge pool`、`interrogate reviewers`）中，恰好包含一个 `claude-opus-*` 条目和一个旧 slug 的列表（顺序不限）改为该角色在第 5 步的列表。任何其他列表里，每个旧 slug 都改成 `claude-opus-5-5-high-fast`。
 
-Every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
+其他所有值都是用户的选择，保留不动，包括任何其他角色里的旧 slug，以及每个 `inherit-parent` 或 `auto` 值。告诉用户你替换了哪些值。
 
-Outside Cursor, a settings file can still hold Cursor slugs that your tool can't run. After the replacements above, map each one with Model values outside Cursor. Tell the user which values you mapped.
+在 Cursor 之外，设置文件里可能仍有你的工具跑不了的 Cursor slug。完成上面的替换后，按“Cursor 之外的模型值”一节映射每一个。告诉用户你映射了哪些值。
 
-### 3. Budget, map, and confirm
+### 3. 预算、映射与确认
 
-**(a) Ask for a budget.** Prefer your structured-question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code, `question` in OpenCode) over free text. Offer these three options with these exact labels, and name the current budget when the rule records one. With no rule, say that `large` matches the skill defaults.
+**（a）询问预算。** 优先使用结构化提问工具（Cursor 的 `AskQuestion`、Claude Code 的 `AskUserQuestion`、OpenCode 的 `question`），而不是自由文本。给出以下三个选项，使用这些确切的标签文字；规则里记录了当前预算时，同时说出当前预算。没有规则时，说明 `large` 与技能默认值一致。
 
-- `large — xhigh reasoning`
-- `medium — high reasoning`
-- `small — medium reasoning`
+- `large — xhigh 推理`
+- `medium — high 推理`
+- `small — medium 推理`
 
-**(b) Apply it.** Build the working table from the skill defaults, and on a re-run keep any role you changed by family, list, or alias (`inherit-parent`, `auto`). Families are the ones Phase A of the **arena** skill defines, so Fable is its own family. Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort token of every real slug in the role, panel entries included, to the role's target. The effort token is the last token, or the one before a trailing `fast`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5-high-fast` and `claude-opus-5-5-high-fast` into `claude-opus-5-5-medium-fast`, and `small` turns them into `claude-opus-5-5-medium-fast` and `claude-opus-5-5-low-fast`. Opus 5.5 always runs its `-fast` slug, so every Opus 5.5 value ends in `-fast`. Fable 5.2 and Gemini have no fast slug, so never write one. Gemini 4 Neon slugs run from `low` to `xhigh` with no `max` or `fast` slug, so its seat runs at `gemini-4-neon-xhigh`, its top slug. A Gemini 4 Neon entry in a panel role takes its own target, `xhigh` moved by the budget, so `large` keeps `gemini-4-neon-xhigh`, `medium` writes `gemini-4-neon-high`, and `small` writes `gemini-4-neon-medium`.
+**（b）应用预算。** 从技能默认值构建工作表；重新运行时，保留用户按家族、列表或别名（`inherit-parent`、`auto`）改动过的任何角色。家族由 **arena** 技能的 Phase A 定义，所以 Fable 自成一家族。每个角色有一个目标档位，即它的默认档位按预算移动后的结果。`large` 保持不变，`medium` 下调一档，`small` 下调两档，阶梯为 `xhigh` > `high` > `medium` > `low`。任何角色都不高于 `xhigh`，已在阶梯底部的目标保持不动。大多数默认值在 `xhigh`，每个预算标签都写明了它们会落在哪里。把角色里每个真实 slug（包括小组条目）的 effort 记号设成该角色的目标档位。effort 记号是最后一个记号，或者在末尾 `fast` 之前的那个记号。如果结果不是检测到的 slug，就用同家族中档位不高于目标、尽可能高的检测到的 slug，否则把该角色标记为需要选择。`inherit-parent` 和 `auto` 不变。因此 `medium` 把 `claude-opus-5-5-xhigh-fast` 变成 `claude-opus-5-5-high-fast`，把 `claude-opus-5-5-high-fast` 变成 `claude-opus-5-5-medium-fast`；`small` 把它们变成 `claude-opus-5-5-medium-fast` 和 `claude-opus-5-5-low-fast`。Opus 5.5 始终使用它的 `-fast` slug，所以每个 Opus 5.5 值都以 `-fast` 结尾。Fable 5.2 和 Gemini 没有 fast slug，绝不要写。Gemini 4 Neon 的 slug 从 `low` 到 `xhigh`，没有 `max` 或 `fast` slug，所以它的席位运行在它最高的 slug `gemini-4-neon-xhigh`。小组角色里的 Gemini 4 Neon 条目采用自己的目标档位，即 `xhigh` 按预算移动后的结果：`large` 保持 `gemini-4-neon-xhigh`，`medium` 写出 `gemini-4-neon-high`，`small` 写出 `gemini-4-neon-medium`。
 
-**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer your structured-question tool over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+**（c）展示角色并确认。** 展示每个角色及其模型，把不在检测集合里的真实 slug 标记为需要选择。同时列出第 2 步删掉的每一行。询问是原样接受还是修改特定角色，选项提供 `xhigh` 及以下的检测到的模型，外加 `inherit-parent` 和 `auto`（两者含义相同：该角色在父对话的模型上运行，Auto 用户因此能保持 Auto）。优先使用结构化提问工具，而不是自由文本。对于小组角色（`arena runners`、`interrogate reviewers`），值是一个列表，每个条目运行一个子代理，别名条目也算，所以列表长度决定数量。`arena cross-judge pool` 也是列表，但 Arena 只运行一名裁判。它只尝试与父模型不同厂商的值，按列表顺序进行，所以请按偏好排序。Fable 和其他 Claude 模型属于同一家厂商。`inherit-parent` 或 `auto` 值永远不会担任裁判。`swarm workers` 是每个 worker 的默认模型，除非竞速或对比按分支指定了另一个模型。
 
-### 4. Validate
+### 4. 校验
 
-Every real slug written must be in the detected set and at `xhigh` or below. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again. Outside Cursor, a real value passes when your subagent tool accepts its model and its effort, and the effort is at `xhigh` or below. A Cursor slug passes only if your tool accepts it.
+写入的每个真实 slug 都必须在检测集合里，且档位不高于 `xhigh`。`inherit-parent` 和 `auto` 总是通过。如果选中的真实 slug 不可用，停下来重新询问。在 Cursor 之外，当你的子代理工具接受其模型和档位，且档位不高于 `xhigh` 时，真实值就通过。Cursor slug 只有你的工具接受它才通过。
 
-### 5. Write the rule
+### 5. 写入规则
 
-Write the settings file with the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels poteto-mode uses. In Cursor, include the frontmatter below with `alwaysApply: true`. In other harnesses, write the settings file without the frontmatter (start at the first `#` line). Overwrite the whole file so re-runs stay idempotent. Shape:
+写入设置文件：包含 `# defaults: 3` 行、写明所选标签及该标签对应档位的 `# budget` 行，以及每个角色一行，角色标签与 poteto-mode 使用的相同。在 Cursor 中，附上下面带 `alwaysApply: true` 的 frontmatter。在其他外壳中，写设置文件时不带 frontmatter（从第一行 `#` 开始）。覆盖整个文件，让重跑保持幂等。形状如下：
 
 ```
 ---
-description: pstack per-role model choices (overrides skill defaults)
+description: pstack 按角色的模型选择（覆盖技能默认值）
 alwaysApply: true
 ---
-# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the subagent `model` and spawn a general-purpose subagent). Alias entries in a panel list still count toward its fan-out.
+# pstack 模型配置。每个角色一行。删除某一行即回退到技能默认值。
+# 把值设为 `inherit-parent` 或 `auto`：该角色在父对话的模型上运行（省略子代理的 `model`，改为派生通用子代理）。小组列表中的别名条目仍计入扇出数量。
 # defaults: 3
 # budget: large (xhigh)
 feature, refactoring: claude-opus-5-5-xhigh-fast
@@ -86,12 +86,12 @@ swarm workers: claude-opus-5-5-high-fast
 interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
 ```
 
-Outside Cursor, write the values mapped with Model values outside Cursor. Add one comment line after the second comment line, so the chat that spawns a subagent knows how to pass a value. In Claude Code, with the `large` budget, the file is:
+在 Cursor 之外，写入按“Cursor 之外的模型值”映射后的值。在第二条注释行之后加一行注释，让派生子代理的对话知道如何传值。在 Claude Code 中，使用 `large` 预算时，文件如下：
 
 ```
-# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit the subagent `model` and spawn a general-purpose subagent). Alias entries in a panel list still count toward its fan-out.
-# A value `<model> <effort>`, such as `opus high`, is the subagent tool's model and effort. Pass both on every spawn.
+# pstack 模型配置。每个角色一行。删除某一行即回退到技能默认值。
+# 把值设为 `inherit-parent` 或 `auto`：该角色在父对话的模型上运行（省略子代理的 `model`，改为派生通用子代理）。小组列表中的别名条目仍计入扇出数量。
+# 值 `<model> <effort>`（例如 `opus high`）就是子代理工具的模型与档位。每次派生都传这两个值。
 # defaults: 3
 # budget: large (xhigh)
 feature, refactoring: opus xhigh
@@ -105,14 +105,14 @@ swarm workers: opus high
 interrogate reviewers: fable high, opus high, inherit-parent
 ```
 
-### 6. Confirm
+### 6. 确认
 
-Tell the user which file was written. In Cursor and Claude Code, it applies to new sessions. In other harnesses, pstack skills read `~/.agents/pstack-models.md` when they pick a model. Re-running this skill updates it.
+告诉用户写入了哪个文件。在 Cursor 和 Claude Code 中，它对新会话生效。在其他外壳中，pstack 技能在选择模型时会读取 `~/.agents/pstack-models.md`。重新运行本技能会更新它。
 
-### 7. Offer a verification skill (optional)
+### 7. 提供验证技能（可选）
 
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /create-verification-skill." On yes, invoke `/create-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin). On no, move on without pushing.
+检查项目是否有办法驱动真实应用来取证（`verify-*` 技能，或已有的驱动外壳）。如果没有，提供一次：“想要一个项目本地的验证技能吗？这样代理可以像用户那样驱动应用，并证明改动有效。我可以用 /create-verification-skill 生成一个。”用户同意时，调用 `/create-verification-skill`（在 pstack 安装的任何位置解析：工作区、用户或插件）。不同意就继续，不要推销。
 
-### 8. Offer a formal verification skill (optional)
+### 8. 提供形式化验证技能（可选）
 
-Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /create-formal-verification-skill." On yes, invoke `/create-formal-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin). On no, move on without pushing.
+检查项目是否已有形式化验证技能（一种针对代码运行模型检查器、证明或其他验证器的项目技能）。如果没有，提供一次：“想要一个形式化验证技能吗？这样代理可以证明代码的关键属性在范围内每种情况下都成立，而不只是测试覆盖到的那些情况。我可以用 /create-formal-verification-skill 生成一个。”用户同意时，调用 `/create-formal-verification-skill`（在 pstack 安装的任何位置解析：工作区、用户或插件）。不同意就继续，不要推销。

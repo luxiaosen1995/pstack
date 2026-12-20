@@ -1,43 +1,43 @@
 ---
 name: ketchup
-description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup."
+description: "同步用户自上次发言以来这个聊天里发生了什么，用平实的语言和简短的可视化呈现。把每一项在等用户处理的事项都列出来，并给出仅凭回复就能做出决定所需的信息。用于 /ketchup。"
 disable-model-invocation: true
 ---
 
 # Ketchup
 
-Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+向用户同步自他们在 `/ketchup` 之前写下最后一条消息以来，这个聊天里发生了什么变化；帮助他们理解每一处变化，而不只是说明每件事目前处于什么状态。然后把每一个等待用户做的决定摆出来，让他们仅凭你的回复就能做出决定。通知和子代理的结果不算用户的消息。假定用户只记得自己发的最后一条消息，之后的事一概不知。
 
-Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
+使用 [`/bro`](../bro/SKILL.md) 的语气，而不是它的任务：用平实的词、短句，不用行话，就像一个人向另一个人讲述近况。说对用户而言发生了什么变化，而不是你如何做到的。说“测试通过了”，不要说“CI 绿了”。省略哈希、文件路径、命令、构建编号和测试数量，除非用户需要其中一项才能行动。用用户能认出的名字来称呼每个 PR、分支或代理，不要用你自己造出来的标签。如果某个事实需要背景才能讲通，就补上背景，或者不要写这个事实。
 
-## Gather what changed
+## 收集变化
 
-Keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Check each number you will show against the facts it comes from, and say so when you correct one.
+这一轮保持只读。只用手头已有的材料制作可视化：不要改代码、不要启动应用或任务，也不要发布任何内容。收集自那条消息以来你自己的工作、子代理的报告，以及这个聊天里其他任何人的消息。检查这个聊天触及的每个 PR、CI 运行或代理的当前状态。把你将要展示的每个数字与它所依据的事实核对；如果你更正了某个数字，要说明这一点。
 
-An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item. Never make up a call to fill the reply. A step the user did not ask for and the work does not need is not an action item, unless it is irreversible and waiting on the user: give it one line and no visual.
+行动项是只有用户才能做的决定或步骤，比如产品选择、批准、不可逆的操作，或者你缺少的访问权限。凡仍在等待用户处理的都要列入，即使是在用户上一条消息之前就提出的。你自己还能做的工作不算行动项。绝不要为了凑满回复而编造一个决定。用户没有要求、工作本身也不需要的一步不算行动项，除非它不可逆且在等待用户：这种情况用一行说明，不要配可视化。
 
-One call can cover many items, such as each PR in a set awaiting merge. For each item, collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs that you do not know. Leave out a link you do not have.
+一个决定可以涵盖多个条目，比如一组等待合并的 PR 中的每一个。对每个条目，收集它的链接、它给用户带来的变化、你作出推荐所依据的证据、它的风险，以及你的推荐。决定需要但你不知道的事实用“未知”表示。没有的链接不要写。
 
-## Write the reply
+## 撰写回复
 
-Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
+把篇幅花在需要用户做的决定上，而不是事情的经过上。发生的事情控制在 100 词以内，不计图片；发生的事少就写得更短。省略对用户没有任何影响的工作。每个条目大约 30 词。回复篇幅随条目数量增长：两个条目合计要远少于 150 词（不计图片），三十个条目则需要多得多。绝不能为了不超过词数而删减条目或压缩它们：不能用数量代替列表，也不能用链接代替条目。链接可以补充细节，但仅凭回复本身就必须足以做出决定。
 
-Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
+用一句简短的话开头，点明有什么在等用户处理，或者说明没有这样的事项。细节放在行动项里。如果什么都没发生，也没有任何事在等用户处理，就照实说明并就此打住。
 
-Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
+然后展示发生了什么，先放图片。内嵌工作过程中产生的截图和视频，再放任何能解释某项变化的图表。接着用每条一个短句的项目符号总结用户请求的每件事：结果如何，以及它是已完成、仍在运行、失败，还是未检查。每一行都按你会口头说出来的方式写：“搜索很慢，因为少了索引”，而不是“搜索评审：完成”或“搜索慢：缺索引”。点名途中发现并修复的任何 bug。每一行单独读都必须成立。凡是仍在等待用户处理的事，绝不标为已完成；行动项里已经说过的内容，总结里一律不写。在总结下方，最多写三行简短的话，内容要能改变用户已知的信息或必须做的事。然后用一行点名你自己还能继续做的剩余工作。
 
-Then list the action items. Ask the call the user owns, such as merge, approve, or pick, and give your pick. A step you would take first goes in your pick. So does anything that must happen first, and anything that cannot be undone. Give the number or link of each PR, issue, or agent a call is about, also in a call between options.
+接着列出行动项。提出需要用户拍板的决定，比如合并、批准或选择，并给出你的推荐。你会先做的一步要写进推荐里。必须先发生的任何事，以及任何不可撤销的事，也要写进推荐里。每个决定涉及的 PR、issue 或代理，都要给出编号或链接；在选项之间做决定时也一样。
 
-Fit the shape to the call. A call about one item is one bullet: the call, your pick, what it changes for users, the evidence behind your pick, and its risk, with the item named once. When items share a call, write the call and your pick once, then give each item its own bullet, riskiest first: its link and name, what it changes for users, the evidence behind your pick, and its risk. Name an item's pick only where it differs from the call's. Give each item's risk even when it is low, such as "Low risk: only the colors change." Say what waiting costs only when it is more than a delay, such as a deadline or lost data.
+按决定的类型安排形式。只涉及一个条目的决定写成一个项目符号：决定、你的推荐、它给用户带来的变化、你作出推荐的依据，以及它的风险，条目名称只出现一次。当多个条目共用一个决定时，只写一次决定和你的推荐，然后给每个条目单独一个项目符号，风险最高的排在前面：条目的链接和名称、它给用户带来的变化、你作出推荐的依据，以及它的风险。只有当某个条目的推荐与整个决定的推荐不同时，才单独写出该条目的推荐。每个条目都要写明风险，即使风险很低，比如“低风险：只改了颜色”。只有当等待的代价超出单纯延迟时，才说明等待的代价，比如错过截止日期或数据丢失。
 
-For a call between options, give every option the work weighed, each with what it gets the user and what it costs, and the current state when there is one. Those costs are the call's risk, so add no separate risk line. When the screenshots above show the options, write each option's gain and cost under its screenshot.
+对于在多个选项之间做决定的行动项，列出工作中权衡过的每个选项，分别写明它能为用户带来什么、代价是什么，如果已有当前状态也一并说明。这些代价就是这个决定的风险，所以不要再单列一行风险。如果上方的截图展示了这些选项，就把每个选项的收益和代价写在对应截图下方。
 
-## Visuals
+## 可视化
 
-A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart or diagram from `/visualize` (Cursor) or your harness's charting tool, or a generated image. A Markdown table is not a visual, even with before and after columns.
+可视化就是一张图：截图、视频、Mermaid 图、来自 `/visualize`（Cursor）或你的外壳所提供图表工具的图表或示意图，或者生成的图片。Markdown 表格不算可视化，即使有“之前”和“之后”两列。
 
-When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, a PR stack or dependency chain with each PR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
+当某件事用图比用句子更容易理解时，就把它画出来：设计或系统如何运作、带每个 PR 状态的 PR 栈或依赖链、修复前后的对比，或者并排展示的选项。绝不要画状态列表、行动项列表，也不要画彼此毫无连线的方框。同一个事实绝不要给两遍，无论是在正文里还是跨多个可视化。
 
-Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
+每个可视化都要小到一眼能读懂：最多六个方框，每个方框最多八个词。标签要用一个人会说的平实词语，而不是“测试：通过”这类标签。需要一整句话才能说清的事实，要么写进正文，要么不写。
 
-Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a chart for numbers (`/visualize` in Cursor, or your harness's charting tool). Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
+当变化是可见的时，要把截图和视频内嵌到回复里，而不只是给链接。如果某项可见的变化没有截图或视频，就在它的总结行标注“暂无截图”，并在那里说明屏幕上改了什么。只用你掌握的事实来画图和做图表：用 Mermaid 图表示连接关系，用图表表示数字（在 Cursor 中用 `/visualize`，或使用你的外壳提供的图表工具）。绝不编造数字，也绝不绘制或生成一张你没有实际截取的屏幕画面。只链接确实存在的产物。

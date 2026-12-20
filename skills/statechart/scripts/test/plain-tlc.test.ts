@@ -218,7 +218,7 @@ test(
     assert.deepEqual(v.holds, ["NoDeadlock", "Small"]);
     assert.match(
       v.report,
-      /^TLC found no state that satisfies Init, so no state can break a rule\.$/m,
+      /^TLC 没有找到满足 Init 的状态，因此没有状态能违反规则。$/m,
     );
   },
 );
@@ -249,7 +249,7 @@ test(
     assert.deepEqual(v.unchecked, ["Back", "NoDeadlock"]);
     assert.match(
       v.report,
-      /^After the first break, each TLC run stops at 100,000 distinct states\./m,
+      /^首次出现违反之后，每次 TLC 运行会在 100,000 个不同状态处停止。/m,
     );
   },
 );

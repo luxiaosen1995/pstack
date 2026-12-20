@@ -30,8 +30,8 @@ const context = {
   number: parsePrNumber(42),
 };
 
-describe("checks fallback chain", () => {
-  it("uses a non-empty fast-path result without a rollup query", async () => {
+describe("检查回退链", () => {
+  it("快速路径结果非空时，不再发起 rollup 查询", async () => {
     const reader = fakeReader({
       fastPath: { kind: "checks", checks: [passingCheck("fast")] },
     });
@@ -41,7 +41,7 @@ describe("checks fallback chain", () => {
     expect(reader.calls).toEqual(["checksFastPath"]);
   });
 
-  it("paginates GraphQL when the fast path is unusable", async () => {
+  it("快速路径不可用时，分页查询 GraphQL", async () => {
     const reader = fakeReader({
       fastPath: { kind: "unusable", exitCode: 8, stderr: "" },
       rollupPages: [
@@ -59,7 +59,7 @@ describe("checks fallback chain", () => {
     ]);
   });
 
-  it("falls back when valid fast-path JSON represented an empty list", async () => {
+  it("快速路径返回有效 JSON 但为空列表时回退", async () => {
     const reader = fakeReader({
       fastPath: { kind: "checks", checks: [] },
       rollupPages: [{ checks: [pendingCheck("fallback")], endCursor: null }],
@@ -70,7 +70,7 @@ describe("checks fallback chain", () => {
     expect(reader.calls).toEqual(["checksFastPath", "checkRollupPage:null"]);
   });
 
-  it("fails closed when both paths are empty", async () => {
+  it("两条路径都为空时故障关闭", async () => {
     const reader = fakeReader({
       fastPath: {
         kind: "unusable",
@@ -85,8 +85,8 @@ describe("checks fallback chain", () => {
   });
 });
 
-describe("rollup node mapping", () => {
-  it("maps terminal and non-terminal CheckRun states fail closed", () => {
+describe("rollup 节点映射", () => {
+  it("对终态与非终态 CheckRun 状态做故障关闭映射", () => {
     const cases = [
       ["IN_PROGRESS", null, "pending", "PENDING"],
       ["COMPLETED", "SUCCESS", "passed", "SUCCESS"],
@@ -108,7 +108,7 @@ describe("rollup node mapping", () => {
     }
   });
 
-  it("classifies an in-progress Code Review Gate from the rollup as the gate", () => {
+  it("把 rollup 中运行中的 Code Review Gate 归类为审批关卡", () => {
     expect(
       mapRollupNode({
         __typename: "CheckRun",
@@ -126,7 +126,7 @@ describe("rollup node mapping", () => {
     ).toMatchObject({ kind: "code-review-gate" });
   });
 
-  it("classifies a Code Review Gate waiting on an owner approval as the gate", () => {
+  it("把等待负责人审批的 Code Review Gate 归类为审批关卡", () => {
     expect(
       mapRollupNode({
         __typename: "CheckRun",
@@ -141,7 +141,7 @@ describe("rollup node mapping", () => {
     });
   });
 
-  it("classifies a fast-path Code Review Gate waiting on an owner approval as the gate", () => {
+  it("把快速路径中等待负责人审批的 Code Review Gate 归类为审批关卡", () => {
     expect(
       parseFastCheck({
         name: "Code Review Gate",
@@ -157,7 +157,7 @@ describe("rollup node mapping", () => {
     ).toMatchObject({ kind: "failed", reportedState: "ACTION_REQUIRED" });
   });
 
-  it("maps StatusContext states and drops unknown typenames", () => {
+  it("映射 StatusContext 状态并丢弃未知的 typename", () => {
     expect(
       mapRollupNode({
         __typename: "StatusContext",
@@ -176,7 +176,7 @@ describe("rollup node mapping", () => {
   });
 });
 
-describe("closed enum parsing", () => {
+describe("封闭枚举解析", () => {
   const rawPullRequest = {
     mergeable: "MERGEABLE",
     mergeStateStatus: "CLEAN",
@@ -189,7 +189,7 @@ describe("closed enum parsing", () => {
     isDraft: false,
   };
 
-  it("accepts mergeStateStatus CONFLICTING", () => {
+  it("接受 mergeStateStatus 为 CONFLICTING", () => {
     expect(
       parsePullRequest(
         { ...rawPullRequest, mergeStateStatus: "CONFLICTING" },
@@ -198,26 +198,26 @@ describe("closed enum parsing", () => {
     ).toBe("CONFLICTING");
   });
 
-  it("reads gh's empty reviewDecision as no decision rather than a parse failure", () => {
+  it("把 gh 的空 reviewDecision 读作没有决定，而不是解析失败", () => {
     expect(
       parsePullRequest({ ...rawPullRequest, reviewDecision: "" }, context)
         .reviewDecision
     ).toBeNull();
   });
 
-  it("still rejects an unknown reviewDecision", () => {
+  it("仍然拒绝未知的 reviewDecision", () => {
     expect(() =>
       parsePullRequest({ ...rawPullRequest, reviewDecision: "MAYBE" }, context)
     ).toThrow(WatcherQueryError);
   });
 
-  it("rejects unknown enum values as retryable errors carrying the raw value", () => {
+  it("把未知枚举值作为携带原始值的可重试错误拒绝", () => {
     try {
       parsePullRequest(
         { ...rawPullRequest, mergeStateStatus: "FUTURE_STATE" },
         context
       );
-      throw new Error("expected parser to throw");
+      throw new Error("预期解析器抛出错误");
     } catch (error) {
       expect(error).toBeInstanceOf(WatcherQueryError);
       if (!(error instanceof WatcherQueryError)) throw error;
@@ -230,7 +230,7 @@ describe("closed enum parsing", () => {
   });
 });
 
-it("annotates Bugbot threads with distinct review-pass counts", () => {
+it("为 Bugbot 讨论串标注不同的评审轮次数", () => {
   const response = {
     data: {
       repository: {
@@ -295,7 +295,7 @@ it("annotates Bugbot threads with distinct review-pass counts", () => {
   expect(threads.map((thread) => thread.bugbotReviewPasses)).toEqual([3, 3]);
 });
 
-describe("review thread pagination", () => {
+describe("评审讨论串分页", () => {
   const thread = (id: string, resolved = false) => ({
     id,
     firstComment: {
@@ -308,7 +308,7 @@ describe("review thread pagination", () => {
     resolved,
   });
 
-  it("keeps walking pages until the cursor is exhausted", async () => {
+  it("持续翻页直到游标耗尽", async () => {
     const reader = fakeReader({
       threadPages: [
         { threads: [thread("one")], endCursor: "next" },
@@ -325,7 +325,7 @@ describe("review thread pagination", () => {
     ]);
   });
 
-  it("sees an unresolved thread that sits past the first page", async () => {
+  it("能看到位于第一页之后的未解决讨论串", async () => {
     const reader = fakeReader({
       threadPages: [
         { threads: [thread("early", true)], endCursor: "next" },
@@ -336,7 +336,7 @@ describe("review thread pagination", () => {
     expect(threads.map((item) => item.id)).toEqual(["late"]);
   });
 
-  it("stops after a single page when the cursor is exhausted", async () => {
+  it("游标耗尽时只查一页就停止", async () => {
     const reader = fakeReader({
       threadPages: [{ threads: [thread("only")], endCursor: null }],
     });
@@ -344,7 +344,7 @@ describe("review thread pagination", () => {
     expect(reader.calls).toEqual(["reviewThreadPage:null"]);
   });
 
-  it("counts Bugbot review passes across every page", async () => {
+  it("跨所有页统计 Bugbot 评审轮次", async () => {
     const bugbot = (id: string, runId: string) => ({
       id,
       firstComment: {
@@ -366,7 +366,7 @@ describe("review thread pagination", () => {
     expect(threads.map((item) => item.bugbotReviewPasses)).toEqual([2, 2]);
   });
 
-  it("drops resolved threads from later pages too", async () => {
+  it("后续页里的已解决讨论串同样丢弃", async () => {
     const reader = fakeReader({
       threadPages: [
         { threads: [thread("one")], endCursor: "next" },
@@ -378,7 +378,7 @@ describe("review thread pagination", () => {
     ).toEqual(["one"]);
   });
 
-  it("rejects a page that omits pageInfo instead of assuming one page", async () => {
+  it("缺少 pageInfo 的页直接拒绝，而不是假设只有一页", async () => {
     const response = {
       data: {
         repository: {
@@ -390,8 +390,8 @@ describe("review thread pagination", () => {
   });
 });
 
-describe("context and stack discovery", () => {
-  it("returns a fully explicit context without any reader call", async () => {
+describe("上下文与栈发现", () => {
+  it("上下文完全显式时不调用读取器", async () => {
     const reader = fakeReader();
     expect(
       await resolveContext({
@@ -404,7 +404,7 @@ describe("context and stack discovery", () => {
     expect(reader.calls).toEqual([]);
   });
 
-  it("uses the local origin before currentPr for an explicit number", async () => {
+  it("显式给出编号时，先用本地 origin 再退回 currentPr", async () => {
     const reader = fakeReader({ origin: { owner: "local", repo: "checkout" } });
     expect(
       await resolveContext({
@@ -417,7 +417,7 @@ describe("context and stack discovery", () => {
     expect(reader.calls).toEqual(["originRepo"]);
   });
 
-  it("orders the connected stack bottom-to-top", () => {
+  it("把相连的栈按自底向上排序", () => {
     const ordered = orderStack(context, [
       {
         number: parsePrNumber(41),
@@ -440,7 +440,7 @@ describe("context and stack discovery", () => {
     ]);
     expect(ordered.map((item) => Number(item.number))).toEqual([41, 42, 43]);
   });
-  it("does not use a fork's same-named head as a stack parent", () => {
+  it("不把 fork 的同名 head 当作栈的父分支", () => {
     const ordered = orderStack(context, [
       { number: parsePrNumber(41), headRefName: "base-feature", baseRefName: "main", isCrossRepository: true },
       { number: context.number, headRefName: "feature", baseRefName: "base-feature", isCrossRepository: false },
@@ -448,7 +448,7 @@ describe("context and stack discovery", () => {
     expect(ordered.map((item) => Number(item.number))).toEqual([42]);
   });
 
-  it("does not attach upstream branch children to a fork head", () => {
+  it("不把上游分支的子 PR 挂到 fork head 下", () => {
     const ordered = orderStack(context, [
       { number: context.number, headRefName: "feature", baseRefName: "main", isCrossRepository: true },
       { number: parsePrNumber(43), headRefName: "upstack", baseRefName: "feature", isCrossRepository: false },
@@ -456,7 +456,7 @@ describe("context and stack discovery", () => {
     expect(ordered.map((item) => Number(item.number))).toEqual([42]);
   });
 
-  it("does not attach a fork PR as a child of a stack branch", () => {
+  it("不把 fork PR 作为栈分支的子项挂上", () => {
     const ordered = orderStack(context, [
       { number: context.number, headRefName: "feature", baseRefName: "main", isCrossRepository: false },
       { number: parsePrNumber(43), headRefName: "patch", baseRefName: "feature", isCrossRepository: true },
@@ -464,8 +464,8 @@ describe("context and stack discovery", () => {
     expect(ordered.map((item) => Number(item.number))).toEqual([42]);
   });
 
-  it("terminates when an unrelated fork opens main against main", () => {
-    // Bound the subprocess so this regression reports a failure instead of hanging the suite.
+  it("无关的 fork 拿 main 对 main 开 PR 时能终止", () => {
+    // 给子进程设上限，让这个回归测试报告失败而不是把测试套件挂住。
     const program = `import { orderStack } from ${JSON.stringify(import.meta.dir + "/github.ts")};
       console.log(JSON.stringify(orderStack(${JSON.stringify(context)}, [
         { number: 41, headRefName: "main", baseRefName: "main", isCrossRepository: true },
@@ -477,7 +477,7 @@ describe("context and stack discovery", () => {
     expect(JSON.parse(child.stdout).map((item: { number: number }) => item.number)).toEqual([42]);
   });
 
-  it("requests and parses fork identity from gh before stack discovery", () => {
+  it("发现栈之前先向 gh 请求并解析 fork 身份", () => {
     const directory = mkdtempSync(join(tmpdir(), "watch-pr-fork-"));
     try {
       writeFileSync(join(directory, "gh"), `#!/bin/sh

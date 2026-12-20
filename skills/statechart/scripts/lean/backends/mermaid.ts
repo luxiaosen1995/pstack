@@ -157,7 +157,7 @@ export function renderFlowLines(flow: Flow): string[] {
   }
 
   if (flow.legend.length > 0) {
-    lines.push(`  subgraph lg ["Legend"]`);
+    lines.push(`  subgraph lg ["图例"]`);
     for (const [i, entry] of flow.legend.entries()) {
       const lid = `lg${i}`;
       lines.push(`    ${lid}["${encodeText(entry.text)}"]`);

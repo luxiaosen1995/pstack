@@ -27,7 +27,7 @@ const isLabel = (l: unknown): l is string =>
 const shapeOf = (shape: unknown, vars: Vars): Shape => {
   function fail(): never {
     throw new Error(
-      `The view's state() returned ${JSON.stringify(shape) ?? "undefined"} for the state ${stateText(vars)}. Return a string, an array of strings, or an object of those.`,
+      `视图的 state() 为状态 ${stateText(vars)} 返回了 ${JSON.stringify(shape) ?? "undefined"}。请返回字符串、字符串数组，或由它们组成的对象。`,
     );
   }
   const path = (p: unknown) => {
@@ -49,7 +49,7 @@ const stepOf = (view: View) => (action: string, from: Vars, to: Vars) => {
   const label = (view.step ?? ((a: string) => a))(action, from, to);
   if (label === null || isLabel(label)) return label;
   throw new Error(
-    `The view's step() returned ${JSON.stringify(label) ?? "undefined"} for the step ${action}.`,
+    `视图的 step() 为步骤 ${action} 返回了 ${JSON.stringify(label) ?? "undefined"}。`,
   );
 };
 
@@ -62,7 +62,7 @@ function unlabeled(
   const changed: string[] = [];
   for (const k of Object.keys(after)) if (key(before[k]) !== key(after[k])) changed.push(k);
   throw new Error(
-    `The view's step() returned null for the step ${action} that changes ${changed.join(", ") || "nothing"}. It is on the path to the ${bug.rule.name} bug${bug.loop === undefined ? "" : " or leaves its loop"}, so label it.`,
+    `视图的 step() 对步骤 ${action} 返回了 null，而该步骤改变了 ${changed.join("、") || "无"}。它位于通往 ${bug.rule.name} 缺陷的路径上${bug.loop === undefined ? "" : "，或会离开该缺陷的循环"}，请为它提供标签。`,
   );
 }
 
@@ -78,7 +78,7 @@ export function ask(graph: Graph, { states: tla, nameOf, from, to }: Walk, view:
   for (let i = 0; i < n; i++)
     if (tupleKey(Object.keys(shapes[i])) !== regionsKey)
       throw new Error(
-        `The view's state() returned the regions ${names.join(", ")} for one state and ${Object.keys(shapes[i]).join(", ")} for the state ${stateText(tla[i].vars)}. Return the same regions for every state.`,
+        `视图的 state() 为一个状态返回了区域 ${names.join("、")}，而为状态 ${stateText(tla[i].vars)} 返回了 ${Object.keys(shapes[i]).join("、")}。请为每个状态返回相同的区域。`,
       );
   const step = stepOf(view);
   const labels = new Array<string | Hidden>(m);
@@ -209,12 +209,12 @@ export function labelGraph(
     for (let r = 0; r < R; r++) if (entry.changed[r]) changed.push(names[r]);
     if (changed.length < 2) continue;
     if (!together.has(text)) {
-      notes.push(`The step ${text} changes only one of ${list(changed)} at a time.`);
+      notes.push(`步骤 ${text} 每次只改变 ${changed.join("、")} 中的一个。`);
       continue;
     }
     const sets = [...entry.sets];
     notes.push(
-      `The step ${text} changes ${sets.length > 1 ? `${sets.join(", or ")},` : sets[0]} at the same time.`,
+      `步骤 ${text} 同时改变 ${sets.length > 1 ? sets.join("，或 ") : sets[0]}。`,
     );
   }
   return {

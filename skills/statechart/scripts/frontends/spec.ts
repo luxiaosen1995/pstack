@@ -4,11 +4,11 @@ import { NAME } from "./config.ts";
 export type Checks = Pick<Spec, "invariants" | "properties" | "deadlock" | "written">;
 
 export function readChecks({ configFile, config }: { configFile: string; config: Config }): Checks {
-  const refuse = (words: string) => new Error(`TLC refuses the config ${configFile}. ${words}`);
+  const refuse = (words: string) => new Error(`TLC 拒绝配置文件 ${configFile}。${words}`);
   if (config.spec && (config.init || config.next))
-    throw refuse("The configuration file cannot specify both INIT/NEXT and SPECIFICATION fields.");
+    throw refuse("配置文件不能同时指定 INIT/NEXT 和 SPECIFICATION 字段。");
   if (!config.spec && !config.init)
-    throw refuse("The configuration file did not specify the initial state predicate.");
+    throw refuse("配置文件没有指定初始状态谓词。");
   const written: ConfigSection[] = [];
   for (const s of config.sections)
     if (!["INVARIANT", "PROPERTY", "CHECK_DEADLOCK"].includes(s.key)) written.push(s);

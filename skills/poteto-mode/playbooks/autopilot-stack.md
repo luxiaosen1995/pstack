@@ -1,8 +1,8 @@
-### Autopilot-stack
+### 自动驾驶栈（Autopilot-stack）
 
-Run the Autopilot-full playbook, but do not merge.
+按“全自动驾驶（Autopilot-full）”操作手册执行，但不合并。
 
-1. **In place of step 5, stop at verified.** Stop when each PR is verified and green at its current head, then hand the PRs to the operator. After the handoff, nobody pushes without the operator's go. Every loop tick prompt names this file, so each tick sees the no-merge rule.
-2. **Stack a PR only when it builds on another PR.** This is the one exception to step 3. Base the PR on the other PR's branch in place of trunk, per `playbooks/opening-a-pr.md`. In place of step 2's rebase onto trunk, each PR rebases onto its parent PR's branch, and the stack root rebases onto trunk. A new head on the lower PR restacks the PRs above it, and a PR whose `git patch-id` the restack leaves unchanged keeps its verdict.
+1. **用“停在已验证”代替第 5 步。** 当每个 PR 在其当前 head 上验证通过、CI 全绿时停下，然后把 PR 交给操作者。交接之后，没有操作者放行，任何人都不推送。每个循环滴答的提示词都点名本文件，这样每个滴答都看得到不合并规则。
+2. **只有当 PR 建立在另一个 PR 之上时才堆叠。** 这是第 3 步唯一的例外。按 `playbooks/opening-a-pr.md`，把 PR 的基线设为另一个 PR 的分支，而不是主干。用“每个 PR rebase 到其父 PR 的分支，栈根 rebase 到主干”代替第 2 步的 rebase 到主干。下层 PR 有了新 head 就重新堆叠它上面的 PR；重新堆叠后 `git patch-id` 未变的 PR 保留其裁决。
 
-**Reply:** list each PR with its verdict, in place of what merged.
+**回复：** 列出每个 PR 及其裁决，代替汇报合并了什么。

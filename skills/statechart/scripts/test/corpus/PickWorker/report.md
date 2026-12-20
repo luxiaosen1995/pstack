@@ -1,7 +1,7 @@
 # PickWorker
 
-TLC reached 2 states and 1 steps. The chart draws 2 states and 1 arrows.
-With SYMMETRY, TLC keeps one representative for each group of states that it counts as the same. An arrow can lead to the representative rather than to the state that the step reaches.
+TLC 到达了 2 个状态和 1 个步骤。图表绘制了 2 个状态和 1 条箭头。
+存在 SYMMETRY 时，TLC 会为每组它视为相同的状态保留一个代表。箭头可能指向该代表，而不是步骤实际到达的状态。
 
-## Rules that hold
+## 成立的规则
 PicksFirst

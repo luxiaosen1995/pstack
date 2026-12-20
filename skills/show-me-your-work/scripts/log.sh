@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Append a well-formed row to a show-me-your-work decision log (TSV).
-# Usage: log.sh <logfile> <phase> <decision> <why> <evidence> <result>
+# 向 show-me-your-work 决策日志（TSV）追加一行格式正确的记录。
+# 用法：log.sh <logfile> <phase> <decision> <why> <evidence> <result>
 set -euo pipefail
 
 if [ "$#" -ne 6 ]; then
-	printf 'usage: log.sh <logfile> <phase> <decision> <why> <evidence> <result>\n' >&2
+	printf '用法：log.sh <logfile> <phase> <decision> <why> <evidence> <result>\n' >&2
 	exit 1
 fi
 
@@ -16,19 +16,18 @@ if [ -n "$logdir" ] && [ "$logdir" != "." ] && [ ! -d "$logdir" ]; then
 	mkdir -p "$logdir"
 fi
 
-# Use `>>` here, never `>`. A network mount can fail this test for a log
-# that exists. Then the cost is one stray header line, not the rows.
+# 这里用 `>>`，绝不用 `>`。对于已经存在的日志，网络挂载可能让这个
+# 检查失败。那样代价只是一行多余的表头，而不是丢掉已有的行。
 if [ ! -s "$logfile" ]; then
 	printf 'ts\tphase\tdecision\twhy\tevidence\tresult\n' >> "$logfile"
 fi
 
 ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-# Strip tabs/newlines/CR so cells stay on one line, and prefix any cell
-# whose first char a spreadsheet would parse as a formula (=, +, -, @)
-# with a single quote. The skill expects this log to be read in
-# spreadsheets, so attacker-controlled evidence (PR titles, filenames,
-# generated text) must not become formula execution when a reviewer
-# opens the file.
+# 清除制表符/换行符/CR，让单元格保持单行；并对首个字符会被
+# 电子表格当作公式解析（=、+、-、@）的单元格，在前面加一个
+# 单引号。本技能期望这份日志在电子表格中阅读，因此审阅者打开
+# 文件时，攻击者可控的证据（PR 标题、文件名、生成的文本）绝不能
+# 变成公式执行。
 clean() {
 	local v
 	v=$(printf '%s' "$1" | tr '\t\n\r' '   ')

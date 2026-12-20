@@ -18,16 +18,16 @@ function unhideableReason(input: {
   target: string;
   trust: Trust;
 }): string | undefined {
-  if (input.name === input.target) return "is the target theorem";
+  if (input.name === input.target) return "是目标定理";
   const own = input.trust.own.get(input.name) ?? [];
-  if (own.some((d) => d.kind === "error")) return "has a failing step";
-  if (own.some((d) => d.kind === "sorry")) return "has an unproven gap (sorry)";
-  if (own.some((d) => d.kind === "native")) return "uses unchecked native code";
+  if (own.some((d) => d.kind === "error")) return "存在失败的步骤";
+  if (own.some((d) => d.kind === "sorry")) return "存在未证明的缺口（sorry）";
+  if (own.some((d) => d.kind === "native")) return "使用了未校验的原生代码";
   if (own.some((d) => d.kind === "axiom") || input.lemma.decl.kind === "axiom") {
-    return "is or uses a custom axiom";
+    return "是自定义公理或使用了自定义公理";
   }
   const below = input.trust.below.get(input.name) ?? [];
-  if (below.length > 0) return "depends on an unproven gap or axiom";
+  if (below.length > 0) return "依赖未证明的缺口或公理";
   return undefined;
 }
 
@@ -77,7 +77,7 @@ export function applyLemmaView(input: {
         const reason = unhideableReason({ name, lemma, target: graph.target, trust });
         if (reason !== undefined) {
           throw new Error(
-            `The view tried to hide ${lemma.decl.userName}, which ${reason}. A view can hide only clean supporting lemmas.`,
+            `视图试图隐藏 ${lemma.decl.userName}，但它${reason}。视图只能隐藏干净的支持引理。`,
           );
         }
         hidden.add(name);

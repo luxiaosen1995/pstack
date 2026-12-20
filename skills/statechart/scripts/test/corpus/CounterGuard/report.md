@@ -1,14 +1,14 @@
 # CounterGuard
 
-TLC reached 2 states and 1 steps. The chart draws 2 states and 1 arrows.
-TLC stopped the drawing run with exit 75, so the chart draws only the states that it reached before it stopped.
+TLC 到达了 2 个状态和 1 个步骤。图表绘制了 2 个状态和 1 条箭头。
+TLC 以退出码 75 停止了绘制运行，因此图表只绘制停止前到达的状态。
 
-## TypeOK breaks
-TLC found a counterexample. It is in tlc-TypeOK.out.
+## TypeOK 被违反
+TLC 找到了一个反例，位于 tlc-TypeOK.out。
 
-## Rules not checked
+## 未检查的规则
 Lookup, NoDeadlock
-TLC stopped with exit 75 before it checked these rules:
+TLC 在检查这些规则之前以退出码 75 停止了：
 ```
 Error: Evaluating invariant Lookup failed.
 Attempted to apply tuple

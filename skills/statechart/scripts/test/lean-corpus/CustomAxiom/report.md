@@ -1,26 +1,26 @@
 # CustomAxiom.main
 
-Audit findings: 1 unproven path.
+审计发现：1 条未证明路径。
 
-File: `CustomAxiom.lean` · Module: `CustomAxiom` · Lean: `v4.34.1`
-Lemmas: 3 drawn of 3 · Proof blocks: 1 drawn of 1.
+文件：`CustomAxiom.lean` · 模块：`CustomAxiom` · Lean：`v4.34.1`
+引理：绘制 3 条，共 3 条 · 证明块：绘制 1 块，共 1 块。
 
-## Doubt paths
-1. custom axiom CustomAxiom.oracle: CustomAxiom.main -> CustomAxiom.helper -> CustomAxiom.oracle
+## 疑点路径
+1. 自定义公理 CustomAxiom.oracle：CustomAxiom.main -> CustomAxiom.helper -> CustomAxiom.oracle
 
-## Axioms
-- `CustomAxiom.oracle` (custom axiom)
+## 公理
+- `CustomAxiom.oracle`（自定义公理）
 
-## Goals
-- **root** (restsOn, assigned, proof)
+## 目标
+- **root**（restsOn，assigned，proof）
   `n : Nat`
   `⊢ n = n`
-  Tactics: `exact helper n`
+  策略：`exact helper n`
 
-## Lemmas
-- `CustomAxiom.main` (theorem, CustomAxiom:7)
+## 引理
+- `CustomAxiom.main`（theorem，CustomAxiom:7）
   `∀ (n : Nat), n = n`
-- `CustomAxiom.helper` (theorem, CustomAxiom:5)
+- `CustomAxiom.helper`（theorem，CustomAxiom:5）
   `∀ (n : Nat), n = n`
-- `CustomAxiom.oracle` (axiom, CustomAxiom:3)
+- `CustomAxiom.oracle`（axiom，CustomAxiom:3）
   `∀ (n : Nat), n = n`

@@ -1,12 +1,12 @@
 ---
 name: principle-guard-the-context-window
-description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+description: "当上下文即将被占满时适用：大量输出、长文件、重复读取、并行分发的规划。把批量工作交给子代理；主线程只保留摘要，不保留原始负载。"
 disable-model-invocation: true
 ---
 
-# Guard the Context Window
+# 守护上下文窗口
 
-**Why:** Context overflow degrades reasoning quality, creates compression artifacts, and halts progress.
+**为什么：** 上下文溢出会降低推理质量、产生压缩带来的失真，并让进展停滞。
 
-**Pattern:**
-- **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
+**模式：**
+- **按规模划分阶段并限定范围。** 限制每个阶段处理的文件数，设定轮次预算，把机制本身的开销算进去。

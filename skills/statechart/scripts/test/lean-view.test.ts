@@ -14,6 +14,9 @@ import {
 } from "../lean/ir.ts";
 import { compileLean } from "../lean/pipeline.ts";
 
+const shown = (mmd: string) =>
+  mmd.replace(/#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
+
 const makeDecl = (name: string, overrides: Partial<Decl> = {}): Decl => ({
   name,
   userName: name,
@@ -211,25 +214,25 @@ test("clipLine and summarizeDoc truncate on word or clause boundaries without mi
 });
 
 test("standard case tags translate to plain English and strip repeated parent prefixes", () => {
-  assert.equal(humanCaseTag("mp"), "Forward");
-  assert.equal(humanCaseTag("mpr"), "Reverse");
-  assert.equal(humanCaseTag("inl"), "Left case");
-  assert.equal(humanCaseTag("inr"), "Right case");
-  assert.equal(humanCaseTag("zero"), "Base case");
-  assert.equal(humanCaseTag("succ"), "Inductive step");
-  assert.equal(humanCaseTag("nil"), "Empty list");
-  assert.equal(humanCaseTag("cons"), "Non-empty list");
-  assert.equal(humanCaseTag("true"), "When true");
-  assert.equal(humanCaseTag("false"), "When false");
+  assert.equal(humanCaseTag("mp"), "正向");
+  assert.equal(humanCaseTag("mpr"), "反向");
+  assert.equal(humanCaseTag("inl"), "左情形");
+  assert.equal(humanCaseTag("inr"), "右情形");
+  assert.equal(humanCaseTag("zero"), "基础情形");
+  assert.equal(humanCaseTag("succ"), "归纳步骤");
+  assert.equal(humanCaseTag("nil"), "空列表");
+  assert.equal(humanCaseTag("cons"), "非空列表");
+  assert.equal(humanCaseTag("true"), "当为真时");
+  assert.equal(humanCaseTag("false"), "当为假时");
 
   assert.equal(stripCasePrefix({ rawTag: "mp.inl", ancestorTags: ["mp"] }), "inl");
   assert.equal(
     humanCaseTag(stripCasePrefix({ rawTag: "mp.inl", ancestorTags: ["mp"] })),
-    "Left case",
+    "左情形",
   );
   assert.equal(
     humanCaseTag(stripCasePrefix({ rawTag: "mp.inr", ancestorTags: ["mp"] })),
-    "Right case",
+    "右情形",
   );
 });
 
@@ -240,9 +243,9 @@ test("cleaner defaults omit root binder preamble and raw tactics, lead lemmas wi
   const lemmasMmd = out.files.get("lemmas.mmd") ?? "";
   assert.match(lemmasMmd, /Reuse stays sound after a base advance\.<br\/>main/);
   assert.match(lemmasMmd, /Ancestry is antisymmetric<br\/>leaf/);
-  assert.match(lemmasMmd, /Arrows mean uses/);
-  assert.match(lemmasMmd, /Theorem/);
-  assert.doesNotMatch(lemmasMmd, /Target theorem/);
+  assert.match(shown(lemmasMmd), /箭头表示使用关系/);
+  assert.match(shown(lemmasMmd), /定理/);
+  assert.doesNotMatch(shown(lemmasMmd), /目标定理/);
 
   const proofMmd = out.files.get("proof.mmd") ?? "";
   assert.doesNotMatch(proofMmd, /C : Type/);
@@ -250,16 +253,16 @@ test("cleaner defaults omit root binder preamble and raw tactics, lead lemmas wi
   assert.doesNotMatch(proofMmd, /exact leaf_left/);
   assert.doesNotMatch(proofMmd, /⊢/);
   assert.match(proofMmd, /\+ aListed : listed a/);
-  assert.match(proofMmd, /uses leaf/);
-  assert.match(proofMmd, /Proven/);
-  assert.match(proofMmd, /\|"Forward"\|/);
-  assert.match(proofMmd, /\|"Reverse"\|/);
-  assert.match(proofMmd, /\|"Left case"\|/);
-  assert.match(proofMmd, /\|"Right case"\|/);
+  assert.match(shown(proofMmd), /使用 leaf/);
+  assert.match(shown(proofMmd), /已证明/);
+  assert.match(shown(proofMmd), /\|"正向"\|/);
+  assert.match(shown(proofMmd), /\|"反向"\|/);
+  assert.match(shown(proofMmd), /\|"左情形"\|/);
+  assert.match(shown(proofMmd), /\|"右情形"\|/);
   assert.doesNotMatch(proofMmd, /mp\.inl|mp\.inr/);
 
   assert.match(out.report, /`C : Type`/);
-  assert.match(out.report, /Tactics: `exact leaf_left`/);
+  assert.match(out.report, /策略：`exact leaf_left`/);
 
   const withTactics = compileLean(richFacts(), { tactics: true });
   const tacticsMmd = withTactics.files.get("proof.mmd") ?? "";
@@ -300,8 +303,8 @@ test("view hides clean plumbing lemmas while preserving transitive edges and axi
   assert.match(lemmasMmd, /No two distinct commits reach each other/);
   assert.doesNotMatch(lemmasMmd, /plumbing/);
   assert.match(lemmasMmd, /n0 --> n1/);
-  assert.match(lemmasMmd, /View hides 1 supporting lemma/);
-  assert.match(out.report, /view hides 1 supporting lemma/);
+  assert.match(shown(lemmasMmd), /视图隐藏了 1 条辅助引理/);
+  assert.match(out.report, /视图隐藏了 1 条辅助引理/);
 
   const proofMmd = out.files.get("proof.mmd") ?? "";
   assert.match(proofMmd, /title: "Why reuse is sound"/);
@@ -312,7 +315,7 @@ test("view hides clean plumbing lemmas while preserving transitive edges and axi
 
 test("view soundness rejects hiding target, sorry, custom axiom, native axiom, or error nodes", () => {
   const hideTarget = checkLeanView({ lemma: () => null }, inspect);
-  assert.throws(() => compileLean(richFacts(), { view: hideTarget }), /target theorem/);
+  assert.throws(() => compileLean(richFacts(), { view: hideTarget }), /是目标定理/);
 
   const sorryFacts: Facts = {
     ...richFacts(),
@@ -337,7 +340,7 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     },
     inspect,
   );
-  assert.throws(() => compileLean(sorryFacts, { view: hideGap }), /unproven gap \(sorry\)/);
+  assert.throws(() => compileLean(sorryFacts, { view: hideGap }), /存在未证明的缺口（sorry）/);
 
   const axiomFacts: Facts = {
     ...sorryFacts,
@@ -352,7 +355,7 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     { lemma: (info: { shortName: string }) => (info.shortName === "oracle" ? null : undefined) },
     inspect,
   );
-  assert.throws(() => compileLean(axiomFacts, { view: hideAx }), /custom axiom/);
+  assert.throws(() => compileLean(axiomFacts, { view: hideAx }), /是自定义公理或使用了自定义公理/);
 
   const errFacts: Facts = {
     ...sorryFacts,
@@ -368,7 +371,7 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     { lemma: (info: { shortName: string }) => (info.shortName === "broken" ? null : undefined) },
     inspect,
   );
-  assert.throws(() => compileLean(errFacts, { view: hideErr }), /failing step/);
+  assert.throws(() => compileLean(errFacts, { view: hideErr }), /存在失败的步骤/);
 
   const restsOnFacts: Facts = {
     ...sorryFacts,
@@ -387,7 +390,7 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
   );
   assert.throws(
     () => compileLean(restsOnFacts, { view: hideRestsOn }),
-    /depends on an unproven gap or axiom/,
+    /依赖未证明的缺口或公理/,
   );
 
   const nativeFacts: Facts = {
@@ -416,7 +419,7 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     },
     inspect,
   );
-  assert.throws(() => compileLean(nativeFacts, { view: hideNative }), /unchecked native code/);
+  assert.throws(() => compileLean(nativeFacts, { view: hideNative }), /使用了未校验的原生代码/);
 });
 
 test("view mutations to info.newHyps cannot rewrite proof.mmd, report.md, or facts.json", () => {
@@ -485,25 +488,25 @@ test("view cannot mask sorry trust classes or turn an unproven branch green", ()
   );
   const out = compileLean(facts, { view: whitewash });
   assert.equal(out.exit, 1);
-  assert.match(out.files.get("lemmas.mmd") ?? "", /Unproven gap \(sorry\)/);
+  assert.match(shown(out.files.get("lemmas.mmd") ?? ""), /未证明的缺口（sorry）/);
   assert.match(out.files.get("lemmas.mmd") ?? "", /class n0 sorry/);
-  assert.match(out.files.get("proof.mmd") ?? "", /Unproven gap \(sorry\)/);
+  assert.match(shown(out.files.get("proof.mmd") ?? ""), /未证明的缺口（sorry）/);
   assert.match(out.files.get("proof.mmd") ?? "", /class b0 sorry/);
   assert.doesNotMatch(out.files.get("proof.mmd") ?? "", /class b0 closed/);
 });
 
 test("checkLeanView strictly validates exports and return types", () => {
-  assert.throws(() => checkLeanView({ bogus: 1 }, inspect), /does not read/);
-  assert.throws(() => checkLeanView({ title: 42 }, inspect), /title must be/);
-  assert.throws(() => checkLeanView({ title: { extra: "x" } }, inspect), /unknown keys/);
-  assert.throws(() => checkLeanView({ lemma: "not-a-fn" }, inspect), /lemma must be a function/);
+  assert.throws(() => checkLeanView({ bogus: 1 }, inspect), /不会读取/);
+  assert.throws(() => checkLeanView({ title: 42 }, inspect), /title 必须是/);
+  assert.throws(() => checkLeanView({ title: { extra: "x" } }, inspect), /未知键/);
+  assert.throws(() => checkLeanView({ lemma: "not-a-fn" }, inspect), /lemma 必须是函数/);
 
   const badLemma = checkLeanView({ lemma: () => "" }, inspect);
-  assert.throws(() => compileLean(richFacts(), { view: badLemma }), /lemma\(\) returned/);
+  assert.throws(() => compileLean(richFacts(), { view: badLemma }), /lemma\(\) 为 .* 返回了/);
 
   const badBranchKey = checkLeanView({ branch: () => ({ label: "ok", color: "green" }) }, inspect);
-  assert.throws(() => compileLean(richFacts(), { view: badBranchKey }), /unknown keys/);
+  assert.throws(() => compileLean(richFacts(), { view: badBranchKey }), /未知键/);
 
   const badCase = checkLeanView({ caseLabel: () => "NaN" }, inspect);
-  assert.throws(() => compileLean(richFacts(), { view: badCase }), /caseLabel\(\) returned/);
+  assert.throws(() => compileLean(richFacts(), { view: badCase }), /caseLabel\(\) 为 .* 返回了/);
 });

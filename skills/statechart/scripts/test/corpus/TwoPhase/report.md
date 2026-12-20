@@ -1,14 +1,14 @@
 # TwoPhase
 
-TLC reached 76 states and 192 steps. The chart draws 10 states and 16 arrows.
-The chart does not draw 59 steps that stay in one chart state.
-The step RMPrepare changes only one of r1 and r2 at a time.
-The step RMChooseToAbort changes only one of r1 and r2 at a time.
-The step RMRcvAbortMsg changes only one of r1 and r2 at a time.
-The step RMRcvCommitMsg changes only one of r1 and r2 at a time.
+TLC 到达了 76 个状态和 192 个步骤。图表绘制了 10 个状态和 16 条箭头。
+图表不绘制停留在同一个图表状态内的 59 个步骤。
+步骤 RMPrepare 每次只改变 r1、r2 中的一个。
+步骤 RMChooseToAbort 每次只改变 r1、r2 中的一个。
+步骤 RMRcvAbortMsg 每次只改变 r1、r2 中的一个。
+步骤 RMRcvCommitMsg 每次只改变 r1、r2 中的一个。
 
-## TCConsistent breaks
-The shortest path has 5 steps:
+## TCConsistent 被违反
+最短路径有 5 个步骤：
 0. Manager init, r1 working, r2 working
 1. RMChooseToAbort: Manager init, r1 working, r2 aborted
 2. RMPrepare: Manager init, r1 prepared, r2 aborted
@@ -16,5 +16,5 @@ The shortest path has 5 steps:
 4. TMCommit: Manager done, r1 prepared, r2 aborted
 5. RMRcvCommitMsg: Manager done, r1 committed, r2 aborted
 
-## Rules that hold
+## 成立的规则
 TPTypeOK, NoDeadlock

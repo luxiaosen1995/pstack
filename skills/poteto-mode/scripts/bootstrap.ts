@@ -40,12 +40,12 @@ export function ensureDependenciesInstalled(): void {
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
     throw new Error(
-      `bun install --frozen-lockfile exited with status ${result.exitCode}`
+      `bun install --frozen-lockfile 以状态码 ${result.exitCode} 退出`
     );
   }
   if (!existsSync(commanderPackagePath)) {
     throw new Error(
-      "bun install --frozen-lockfile completed without installing commander"
+      "bun install --frozen-lockfile 执行完成，但没有安装 commander"
     );
   }
 

@@ -1,7 +1,7 @@
 stateDiagram-v2
-  state "Legend" as legend {
-    lg0: Breaks NotFive or NotOdd or NotThree
-    lg1: Path to the NotFive or NotOdd or NotThree bug
+  state "图例" as legend {
+    lg0: 违反 NotFive 或 NotOdd 或 NotThree
+    lg1: 通往 NotFive 或 NotOdd 或 NotThree 缺陷的路径
   }
   class lg0 breaks
   class lg1 bugPath
@@ -10,7 +10,7 @@ stateDiagram-v2
   s2: 2
   s3: 4
   [*] --> s0
-  s0 --> s1: Inc or Jump
+  s0 --> s1: Inc 或 Jump
   s1 --> s2: Inc
   s2 --> s1: Inc
   s1 --> s3: Inc

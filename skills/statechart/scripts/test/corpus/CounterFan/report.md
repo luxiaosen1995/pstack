@@ -1,12 +1,12 @@
 # CounterFan
 
-TLC reached 25 states and 36 steps. The chart draws 25 states and 36 arrows.
+TLC 到达了 25 个状态和 36 个步骤。图表绘制了 25 个状态和 36 条箭头。
 
-## NotDone breaks
-The shortest path has 2 steps:
+## NotDone 被违反
+最短路径有 2 个步骤：
 0. done=FALSE x=0
 1. Pick: done=FALSE x=1
 2. Finish: done=TRUE x=1
 
-## Rules that hold
+## 成立的规则
 NoDeadlock

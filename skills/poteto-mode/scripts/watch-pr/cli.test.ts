@@ -23,7 +23,7 @@ function testRuntime(reader: GitHubReader): {
         now: () => 0,
         observedAt: () => "2026-07-26T00:00:00.000Z",
         async sleep() {
-          throw new Error("test unexpectedly slept");
+          throw new Error("测试意外进入了睡眠");
         },
       },
       stdout: (value) => stdout.push(value),
@@ -33,7 +33,7 @@ function testRuntime(reader: GitHubReader): {
 }
 
 describe("parseArgs", () => {
-  it("uses the specified defaults", () => {
+  it("使用指定的默认值", () => {
     expect(parseArgs([], silentIo)).toMatchObject({
       owner: null,
       repo: null,
@@ -52,7 +52,7 @@ describe("parseArgs", () => {
     });
   });
 
-  it("parses a frozen queued stack bottom-to-top", () => {
+  it("自底向上解析冻结的排队栈", () => {
     const parsed = parseArgs(
       [
         "--queued-stack",
@@ -83,7 +83,7 @@ describe("parseArgs", () => {
     expect(parsed.pretty).toBe(true);
   });
 
-  it("rejects every invalid mode and numeric shape as usage", async () => {
+  it("把每种非法模式和数值形状都当作用法错误拒绝", async () => {
     const invalid = [
       ["--unknown"],
       ["--interval", "0"],
@@ -98,12 +98,12 @@ describe("parseArgs", () => {
       const harness = testRuntime(fakeReader());
       expect(await main(argv, harness.runtime)).toBe(64);
       expect(harness.stdout).toEqual([]);
-      expect(harness.stderr.join("")).toContain("error:");
+      expect(harness.stderr.join("")).toMatch(/error:|错误：/);
     }
   });
 });
 
-describe("rendering", () => {
+describe("渲染", () => {
   const context = {
     owner: "owner",
     repo: "repo",
@@ -138,21 +138,21 @@ describe("rendering", () => {
     ],
   } satisfies WatcherVerdict;
 
-  it("emits compact valid JSON by default", () => {
+  it("默认输出紧凑且有效的 JSON", () => {
     const rendered = renderJson(status);
     expect(rendered.endsWith("\n")).toBe(true);
     expect(JSON.parse(rendered)).toEqual(status);
   });
 
-  it("renders the Markdown table from the same verdict only", () => {
+  it("只根据同一份裁决渲染 Markdown 表格", () => {
     const rendered = renderPretty(status);
-    expect(rendered).toContain("| PR | CI | Review | Merge |");
+    expect(rendered).toContain("| PR | CI | 评审 | 合并 |");
     expect(rendered).toContain(
-      "| [#1](https://github.com/owner/repo/pull/1) | \u2014 | \u2014 | ✅ merged |"
+      "| [#1](https://github.com/owner/repo/pull/1) | \u2014 | \u2014 | ✅ 已合并 |"
     );
   });
 
-  it("sanitizes review thread paths, authors, and comment bodies in blocker output", () => {
+  it("在阻塞输出中净化评审讨论串的路径、作者和评论正文", () => {
     const blockerVerdict = {
       schemaVersion: 1,
       sequence: 1,
@@ -193,7 +193,7 @@ describe("rendering", () => {
 });
 
 describe("main", () => {
-  it("returns EX_USAGE 64 and writes usage errors only to stderr", async () => {
+  it("返回 EX_USAGE 64，并只把用法错误写到 stderr", async () => {
     const harness = testRuntime(fakeReader());
     expect(await main(["--interval", "0"], harness.runtime)).toBe(64);
     expect(harness.stdout).toEqual([]);
@@ -202,7 +202,7 @@ describe("main", () => {
     );
   });
 
-  it("bypasses the queue machine for queued-stack status-only", async () => {
+  it("对 queued-stack 的 status-only 绕过队列状态机", async () => {
     const reader = fakeReader();
     const harness = testRuntime(reader);
     const code = await main(
@@ -230,7 +230,7 @@ describe("main", () => {
     expect(harness.stdout[0]).not.toContain('"kind":"QUEUE"');
   });
 
-  it("returns exit 4 for a hidden GitHub-side CI refusal", async () => {
+  it("对隐藏的 GitHub 侧 CI 拒绝返回退出码 4", async () => {
     const reader = fakeReader({
       facts: { mergeStateStatus: "BLOCKED" },
       fastPath: { kind: "checks", checks: [passingCheck()] },
@@ -253,11 +253,11 @@ describe("main", () => {
     });
   });
 
-  it("shows help without touching the reader", async () => {
+  it("显示帮助且不触碰读取器", async () => {
     const reader = fakeReader();
     const harness = testRuntime(reader);
     expect(await main(["--help"], harness.runtime)).toBe(0);
-    expect(harness.stdout.join("")).toContain("JSON (NDJSON while polling)");
+    expect(harness.stdout.join("")).toContain("默认输出 JSON（轮询期间为 NDJSON）");
     expect(reader.calls).toEqual([]);
   });
 });
