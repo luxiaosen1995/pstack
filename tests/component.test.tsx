@@ -4,6 +4,9 @@ import { Profiler } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { PstackSkillsControl, type PstackInputActions, type PstackInputState } from '../src/client/PstackSkillsButton.tsx'
 import { ensureStyles, STYLE_ID } from '../src/client/styles.ts'
+import { FIXTURE_CATALOG } from './fixtures/catalog.ts'
+
+vi.mock('../src/shared/catalog.ts', async () => ({ SKILL_CATALOG: (await import('./fixtures/catalog.ts')).FIXTURE_CATALOG }))
 
 const baseInput: PstackInputState = { draft: '', draftRev: 3, phase: 'plain' }
 
@@ -12,7 +15,7 @@ function makeActions(overrides: Partial<PstackInputActions> = {}) {
     captureInsertion: vi.fn<PstackInputActions['captureInsertion']>(() => ({ start: baseInput.draft.length, end: baseInput.draft.length, draftRev: 3 })),
     insertText: vi.fn<PstackInputActions['insertText']>(() => true),
   }
-  return Object.assign(actions, overrides) as typeof actions
+  return Object.assign(actions, overrides)
 }
 
 function renderControl(input: PstackInputState = baseInput, actions = makeActions()) {
@@ -34,7 +37,7 @@ function openMenu(): HTMLElement {
 
 const rect = (left: number, top: number, width = 76, height = 32): DOMRect => ({
   left, top, right: left + width, bottom: top + height, width, height, x: left, y: top, toJSON: () => ({}),
-}) as DOMRect
+})
 
 beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(140, 800))
@@ -66,12 +69,12 @@ describe('输入栏技能按钮与中文菜单', () => {
     renderControl()
     const dialog = openMenu()
     expect(dialog.getAttribute('style')).toContain('width: 392px')
-    expect(screen.getByText('60 个可用技能')).toBeTruthy()
+    expect(screen.getByText(FIXTURE_CATALOG.length + ' 个可用技能')).toBeTruthy()
     const search = screen.getByRole('combobox', { name: '搜索技能' })
     expect(search.getAttribute('aria-controls')).toBeTruthy()
     expect(document.activeElement).toBe(search)
     const allOptions = screen.getAllByRole('option')
-    expect(allOptions).toHaveLength(60)
+    expect(allOptions).toHaveLength(FIXTURE_CATALOG.length)
     expect(allOptions.every(option => option.tagName === 'BUTTON' && option.getAttribute('tabindex') === '-1')).toBe(true)
     expect(screen.getByRole('group', { name: '开始与协作' })).toBeTruthy()
     expect(screen.getByRole('group', { name: '工作原则' })).toBeTruthy()
@@ -162,7 +165,7 @@ describe('输入栏技能按钮与中文菜单', () => {
     renderControl()
     openMenu()
     fireEvent.click(screen.getByRole('button', { name: '验证与维护' }))
-    expect(screen.getAllByRole('option')).toHaveLength(5)
+    expect(screen.getAllByRole('option')).toHaveLength(2)
     expect(screen.getByRole('button', { name: '验证与维护' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getAllByRole('option').every(option => option.id.includes('pstack-opt'))).toBe(true)
     const search = screen.getByRole('combobox', { name: '搜索技能' })
@@ -171,8 +174,8 @@ describe('输入栏技能按钮与中文菜单', () => {
     expect(screen.getByText('没有找到匹配的技能')).toBeTruthy()
     expect(screen.getByText('找到 0 个技能')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '清除搜索条件' }))
-    expect((screen.getByRole('combobox', { name: '搜索技能' }) as HTMLInputElement).value).toBe('')
-    expect(screen.getAllByRole('option')).toHaveLength(60)
+    expect(screen.getByRole<HTMLInputElement>('combobox', { name: '搜索技能' }).value).toBe('')
+    expect(screen.getAllByRole('option')).toHaveLength(FIXTURE_CATALOG.length)
     expect(document.activeElement).toBe(screen.getByRole('combobox', { name: '搜索技能' }))
   })
 
@@ -236,7 +239,7 @@ describe('输入栏技能按钮与中文菜单', () => {
     expect(actions.insertText).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(screen.getByRole('combobox', { name: '搜索技能' })).toBeTruthy()
-    expect((screen.getByRole('combobox', { name: '搜索技能' }) as HTMLInputElement).value).toBe('架构设计')
+    expect(screen.getByRole<HTMLInputElement>('combobox', { name: '搜索技能' }).value).toBe('架构设计')
   })
 
   it('动作抛错也按失败处理，两次后中文报错', async () => {
@@ -253,23 +256,23 @@ describe('输入栏技能按钮与中文菜单', () => {
 
   it('发送或提交阶段禁用；处理中打开着菜单时自动关闭', () => {
     const { actions, rerenderWith } = renderControl({ draft: '', draftRev: 3, phase: 'sending' })
-    const trigger = screen.getByRole('button', { name: '技能' })
-    expect((trigger as HTMLButtonElement).disabled).toBe(true)
+    const trigger = screen.getByRole<HTMLButtonElement>('button', { name: '技能' })
+    expect(trigger.disabled).toBe(true)
     expect(trigger.getAttribute('title')).toBe('正在处理，完成后可选择技能')
     fireEvent.click(trigger)
     expect(screen.queryByRole('dialog')).toBeNull()
     rerenderWith({ draft: '', draftRev: 4, phase: 'plain' }, actions)
-    expect((screen.getByRole('button', { name: '技能' }) as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '技能' }).disabled).toBe(false)
     openMenu()
     rerenderWith({ draft: '', draftRev: 5, phase: 'adjudicating' }, actions)
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect((screen.getByRole('button', { name: '技能' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: '技能' }).disabled).toBe(true)
   })
 
   it('缺少输入服务时显示不可用，不打开菜单', () => {
     render(<PstackSkillsControl sessionId="test-session" />)
-    const trigger = screen.getByRole('button', { name: '技能' })
-    expect((trigger as HTMLButtonElement).disabled).toBe(true)
+    const trigger = screen.getByRole<HTMLButtonElement>('button', { name: '技能' })
+    expect(trigger.disabled).toBe(true)
     expect(trigger.getAttribute('title')).toBe('当前没有可用的输入框')
   })
 
@@ -297,27 +300,13 @@ describe('输入栏技能按钮与中文菜单', () => {
     openMenu()
     const rows = () => screen.getAllByRole('option')
     const rowById = (id: string) => rows().find(row => row.querySelector('.pstack-row-id')?.textContent === id)!
-    const expected: Record<string, string> = {
-      'teach': '图像生成（部分场景）',
-      'ketchup-video': '视频渲染工具',
-      'make-bot-ui': 'Grok Bot webhook 与 Tailscale',
-      'create-formal-verification-skill': '项目对应的验证器（如 TLC、Lean 4、SMT）',
-      'maintain-formal-verification-skill': '项目对应的验证器（如 TLC、Lean 4、SMT）',
-      'statechart': 'TLC 或 Lean 4',
-    }
-    for (const [id, tools] of Object.entries(expected)) {
-      expect(rowById(id).querySelector('.pstack-row-external')?.textContent, id).toBe('需外部工具：' + tools)
-    }
-    expect(rowById('make-bot-ui').querySelector('.pstack-row-note')?.textContent).toContain('update_state')
-    for (const id of ['bro', 'architect', 'setup-pstack']) {
-      expect(rowById(id).querySelector('.pstack-row-external'), id).toBeNull()
-    }
-    expect(rowById('statechart').querySelector('.pstack-row-note')).toBeNull()
-    expect(rowById('setup-pstack').querySelector('.pstack-row-note')?.textContent).toContain('提示：')
+    expect(rowById('verify-regression').querySelector('.pstack-row-external')?.textContent).toBe('需外部工具：本地浏览器')
+    expect(rowById('verify-proof').querySelector('.pstack-row-external')?.textContent).toBe('需外部工具：TLC 或 Lean 4')
+    expect(rowById('outside-service').querySelector('.pstack-row-note')?.textContent).toContain('需要单独配置')
+    for (const id of ['guide', 'architect', 'review-code', 'principle-tests']) expect(rowById(id).querySelector('.pstack-row-external'), id).toBeNull()
+    expect(rowById('verify-proof').querySelector('.pstack-row-note')).toBeNull()
     fireEvent.change(screen.getByRole('combobox', { name: '搜索技能' }), { target: { value: 'TLC' } })
-    const hits = rows()
-    expect(hits.map(row => row.querySelector('.pstack-row-id')?.textContent)).toEqual(expect.arrayContaining(['statechart', 'create-formal-verification-skill', 'maintain-formal-verification-skill']))
-    expect(hits.every(row => row.querySelector('.pstack-row-external')?.textContent?.startsWith('需外部工具：'))).toBe(true)
+    expect(rows().map(row => row.querySelector('.pstack-row-id')?.textContent)).toEqual(['verify-proof'])
   })
 
   it('输入订阅只返回草稿与阶段原始值，不把整个状态对象当选择结果', () => {
@@ -352,7 +341,7 @@ describe('输入栏技能按钮与中文菜单', () => {
   })
 
   it('鼠标移到行上只更新激活态，不强制滚动；键盘导航仍会把激活项滚入视野', () => {
-    const scrollIntoView = Element.prototype.scrollIntoView as unknown as ReturnType<typeof vi.fn>
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView)
     renderControl()
     openMenu()
     const rows = screen.getAllByRole('option')

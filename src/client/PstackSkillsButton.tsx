@@ -83,6 +83,10 @@ function IconCheck({ size = 12 }: { size?: number }) {
 }
 
 const NO_INSERTED: readonly string[] = []
+const GROUP_FILTERS: readonly { readonly id: SkillGroupFilter; readonly label: string }[] = [
+  { id: 'all', label: '全部' },
+  ...SKILL_GROUPS,
+]
 
 interface SkillRowProps {
   readonly entry: SkillCatalogEntry
@@ -283,7 +287,7 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       setPlacement(next)
     }
     const onPointerDown = (event: PointerEvent): void => {
-      const target = event.target as Node | null
+      const target = event.target instanceof Node ? event.target : null
       if (target && (menuRef.current?.contains(target) || buttonRef.current?.contains(target))) return
       closeMenuRef.current(false)
     }
@@ -459,7 +463,7 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       </div>
 
       <div className="pstack-filters" role="group" aria-label="按用途筛选">
-        {([['all', '全部'], ...SKILL_GROUPS.map(item => [item.id, item.label] as const)] as readonly (readonly [SkillGroupFilter, string])[]).map(([id, label]) => (
+        {GROUP_FILTERS.map(({ id, label }) => (
           <button
             key={id}
             type="button"

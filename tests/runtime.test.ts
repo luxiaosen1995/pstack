@@ -4,15 +4,16 @@ import path from 'node:path'
 import { SKILL_CATALOG } from '../src/shared/catalog.ts'
 import { parseMarkdown } from '../src/host/frontmatter.ts'
 import { checkRuntimeFresh, computeSourceDigest } from '../src/host/generator.ts'
+import { parseRuntimeManifest } from '../src/host/runtime-schema.ts'
 
 const root = process.cwd()
 const runtime = path.join(root, 'runtime')
-const manifest = JSON.parse(fs.readFileSync(path.join(runtime, 'manifest.json'), 'utf8'))
+const manifest = parseRuntimeManifest(fs.readFileSync(path.join(runtime, 'manifest.json'), 'utf8'))
 
 describe('生成的运行时副本', () => {
-  it('包含 60 个技能，清单与目录一致且摘要匹配当前源', () => {
-    expect(manifest.skills).toHaveLength(60)
-    expect(manifest.skills.map((skill: any) => skill.id).sort()).toEqual(SKILL_CATALOG.map(entry => entry.id).sort())
+  it('清单与当前目录、源技能和源摘要一致，允许候选文本集为空', () => {
+    expect(manifest.skills).toHaveLength(SKILL_CATALOG.length)
+    expect(manifest.skills.map(skill => skill.id).sort()).toEqual(SKILL_CATALOG.map(entry => entry.id).sort())
     expect(manifest.sourceDigest).toBe(computeSourceDigest(root))
     expect(checkRuntimeFresh(root).ok).toBe(true)
   })
@@ -42,30 +43,28 @@ describe('生成的运行时副本', () => {
         expect(adapter, entry.id + ' -> ' + dependency).toContain('](../' + dependency + '/SKILL.md)')
         expect(fs.existsSync(path.join(runtime, 'skills', dependency, 'SKILL.md'))).toBe(true)
       }
-      // 原文自己可能顺带提到别的技能；这里只校验生成的直接联动清单不铺开传递闭包。
       for (const noDependency of SKILL_CATALOG.filter(item => !entry.dependencies.includes(item.id) && item.id !== entry.id)) {
         expect(adapter, entry.id + ' 的约定不应直接列出 ' + noDependency.id).not.toContain('](../' + noDependency.id + '/SKILL.md)')
       }
     }
-    const teach = parseMarkdown(fs.readFileSync(path.join(runtime, 'skills', 'teach', 'SKILL.md'), 'utf8')).body
-    expect(teach).toContain('../how/SKILL.md')
-    expect(teach).toContain('../why/SKILL.md')
-    const how = parseMarkdown(fs.readFileSync(path.join(runtime, 'skills', 'how', 'SKILL.md'), 'utf8')).body
-    expect(how).toContain('## DSH 运行约定')
   })
 
-  it('复制了 playbook、references、docs、agents 等相对资源，且 DSH 约定也覆盖代理说明', () => {
-    for (const rel of [
-      'skills/poteto-mode/playbooks/feature.md',
-      'skills/poteto-mode/worker.md',
-      'skills/teach/agents/openai.yaml',
-      'docs/guide/01-setup.md',
-      'agents/poteto-agent.md',
-      'agents/comment-sicko.md',
-      'README.md',
-    ]) expect(fs.existsSync(path.join(runtime, rel)), rel).toBe(true)
-    expect(fs.readFileSync(path.join(runtime, 'agents', 'poteto-agent.md'), 'utf8')).toContain('DSH 运行约定（pstack 生成）')
-    expect(fs.readFileSync(path.join(runtime, 'skills', 'poteto-mode', 'worker.md'), 'utf8')).toContain('DSH 运行约定（pstack 生成）')
+  it('复制技能专属资源；存在说明与代理文档时保留相对副本和适配标记', () => {
+    for (const entry of SKILL_CATALOG) {
+      const sourceDir = path.join(root, 'skills', entry.id)
+      const targetDir = path.join(runtime, 'skills', entry.id)
+      for (const item of fs.readdirSync(sourceDir)) {
+        if (item === 'SKILL.md' || item === '.DS_Store') continue
+        expect(fs.existsSync(path.join(targetDir, item)), entry.id + '/' + item).toBe(true)
+      }
+    }
+    for (const rel of ['docs', 'agents']) {
+      if (!fs.existsSync(path.join(root, rel))) continue
+      for (const item of fs.readdirSync(path.join(root, rel))) expect(fs.existsSync(path.join(runtime, rel, item)), rel + '/' + item).toBe(true)
+    }
+    if (fs.existsSync(path.join(root, 'README.md'))) expect(fs.readFileSync(path.join(runtime, 'README.md'), 'utf8')).toBe(fs.readFileSync(path.join(root, 'README.md'), 'utf8'))
+    for (const rel of ['agents/poteto-agent.md', 'skills/poteto-mode/worker.md']) {
+      if (fs.existsSync(path.join(root, rel))) expect(fs.readFileSync(path.join(runtime, rel), 'utf8')).toContain('DSH 运行约定（pstack 生成）')
+    }
   })
 })
-

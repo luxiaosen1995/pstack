@@ -41,8 +41,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "lint": "tsx scripts/lint-code-contracts.ts",
+    "audit:text": "tsx scripts/agent-text-audit.ts",
     "check:generated": "tsx scripts/check-generated.ts",
-    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm check:generated"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:generated"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",

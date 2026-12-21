@@ -2,39 +2,20 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { SKILL_CATALOG } from '../shared/catalog.ts'
 import { dshSkillName, type SkillCatalogEntry } from '../shared/types.ts'
 import { adaptAgentText, ADAPTER_VERSION, buildSkillAdapter } from './adapter.ts'
 import { parseMarkdown, serializeSkillFrontmatter } from './frontmatter.ts'
+import { parseRuntimeManifest, parseSkillCatalog, type RuntimeManifest, type RuntimeManifestSkill } from './runtime-schema.ts'
 
 export const RUNTIME_SCHEMA_VERSION = 1
 export const RUNTIME_MANIFEST = 'manifest.json'
+export const CATALOG_SOURCE = 'skills/catalog.json'
+export const GENERATED_CATALOG = 'src/shared/catalog.ts'
+export type { RuntimeManifest, RuntimeManifestSkill } from './runtime-schema.ts'
 export const GENERATOR_SOURCE_FILES = [
   'src/host/frontmatter.ts', 'src/host/adapter.ts', 'src/host/generator.ts',
-  'src/shared/catalog.ts', 'src/shared/types.ts',
+  'src/host/runtime-schema.ts', 'src/shared/types.ts',
 ] as const
-
-export interface RuntimeManifestSkill {
-  readonly id: string
-  readonly dshName: string
-  readonly title: string
-  readonly summary: string
-  readonly group: SkillCatalogEntry['group']
-  readonly keywords: readonly string[]
-  readonly dependencies: readonly string[]
-  readonly externalTools?: string
-  readonly note?: string
-  readonly file: string
-  readonly directory: string
-}
-
-export interface RuntimeManifest {
-  readonly schemaVersion: number
-  readonly generator: 'dsh-pstack'
-  readonly adapterVersion: number
-  readonly sourceDigest: string
-  readonly skills: readonly RuntimeManifestSkill[]
-}
 
 function listFiles(dir: string, base = dir): string[] {
   if (!fs.existsSync(dir)) return []
@@ -46,6 +27,21 @@ function listFiles(dir: string, base = dir): string[] {
     else if (entry.isFile()) out.push(path.relative(base, full).split(path.sep).join('/'))
   }
   return out
+}
+
+/** Structured UI metadata lives beside the skills it describes. The generated TS module is only a typed projection. */
+export function loadSkillCatalog(root: string): readonly SkillCatalogEntry[] {
+  const file = path.join(root, CATALOG_SOURCE)
+  if (!fs.existsSync(file)) return []
+  return parseSkillCatalog(fs.readFileSync(file, 'utf8'))
+}
+
+export function syncGeneratedCatalog(root: string): readonly SkillCatalogEntry[] {
+  const catalog = loadSkillCatalog(root)
+  const header = '// 由 scripts/generate.ts 从 skills/catalog.json 生成；界面与生成器只读这个投影。\n'
+  const body = 'import type { SkillCatalogEntry } from \'./types.ts\'\n\nexport const SKILL_CATALOG: readonly SkillCatalogEntry[] = ' + JSON.stringify(catalog, null, 2) + '\n'
+  fs.writeFileSync(path.join(root, GENERATED_CATALOG), header + body, 'utf8')
+  return catalog
 }
 
 /** 计算所有会影响运行时副本的输入摘要；只用于判断生成物是否落后，不是安全边界。 */
@@ -67,12 +63,12 @@ export function computeSourceDigest(root: string): string {
   return hash.digest('hex')
 }
 
-export function renderSkillFile(entry: SkillCatalogEntry, originalText: string): string {
+export function renderSkillFile(entry: SkillCatalogEntry, originalText: string, catalog: readonly SkillCatalogEntry[]): string {
   const { meta, body } = parseMarkdown(originalText)
   if (meta.name !== entry.id) throw new Error(`技能 ${entry.id} 的源 frontmatter name 为 ${meta.name ?? '空'}，与目录不一致`)
   if (body === '') throw new Error(`技能 ${entry.id} 没有正文`)
   const description = entry.title + '：' + entry.summary
-  const adapter = buildSkillAdapter(entry, SKILL_CATALOG)
+  const adapter = buildSkillAdapter(entry, catalog)
   return serializeSkillFrontmatter(dshSkillName(entry.id), description) + adapter + '\n\n---\n\n' + body.trim() + '\n'
 }
 
@@ -98,9 +94,9 @@ function adaptAgents(root: string): void {
 
 export function generateRuntime(root: string, outDir: string): RuntimeManifest {
   const sourceSkills = path.join(root, 'skills')
-  if (!fs.existsSync(sourceSkills)) throw new Error('找不到源技能目录：' + sourceSkills)
-  const sourceIds = fs.readdirSync(sourceSkills).filter(id => fs.existsSync(path.join(sourceSkills, id, 'SKILL.md'))).sort()
-  const catalogIds = SKILL_CATALOG.map(entry => entry.id).sort()
+  const catalog = loadSkillCatalog(root)
+  const sourceIds = fs.existsSync(sourceSkills) ? fs.readdirSync(sourceSkills).filter(id => fs.existsSync(path.join(sourceSkills, id, 'SKILL.md'))).sort() : []
+  const catalogIds = catalog.map(entry => entry.id).sort()
   if (JSON.stringify(sourceIds) !== JSON.stringify(catalogIds)) {
     const missing = sourceIds.filter(id => !catalogIds.includes(id))
     const extra = catalogIds.filter(id => !sourceIds.includes(id))
@@ -110,7 +106,7 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
   fs.rmSync(outDir, { recursive: true, force: true })
   fs.mkdirSync(path.join(outDir, 'skills'), { recursive: true })
   const manifestSkills: RuntimeManifestSkill[] = []
-  for (const entry of SKILL_CATALOG) {
+  for (const entry of catalog) {
     const sourceDir = path.join(sourceSkills, entry.id)
     const targetDir = path.join(outDir, 'skills', entry.id)
     fs.mkdirSync(targetDir, { recursive: true })
@@ -119,7 +115,14 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
       fs.cpSync(path.join(sourceDir, item), path.join(targetDir, item), { recursive: true })
     }
     const original = fs.readFileSync(path.join(sourceDir, 'SKILL.md'), 'utf8')
-    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original), 'utf8')
+    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original, catalog), 'utf8')
+    if (entry.id === 'no-comments') {
+      const commentPrompt = path.join(root, 'agents', 'comment-sicko.md')
+      if (fs.existsSync(commentPrompt)) {
+        fs.mkdirSync(path.join(targetDir, 'references'), { recursive: true })
+        fs.copyFileSync(commentPrompt, path.join(targetDir, 'references', 'comment-sicko.md'))
+      }
+    }
     manifestSkills.push({
       id: entry.id, dshName: dshSkillName(entry.id), title: entry.title, summary: entry.summary, group: entry.group,
       keywords: [...entry.keywords], dependencies: [...entry.dependencies], ...(entry.externalTools ? { externalTools: entry.externalTools } : {}), ...(entry.note ? { note: entry.note } : {}),
@@ -145,7 +148,10 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
 export function checkRuntimeFresh(root: string, outDir = path.join(root, 'runtime')): { ok: boolean; message: string } {
   const manifestFile = path.join(outDir, RUNTIME_MANIFEST)
   if (!fs.existsSync(manifestFile)) return { ok: false, message: '缺少运行时清单，请先运行 pnpm generate' }
-  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')) as RuntimeManifest
+  let manifest: RuntimeManifest
+  try { manifest = parseRuntimeManifest(fs.readFileSync(manifestFile, 'utf8')) } catch (cause) {
+    return { ok: false, message: '运行时清单无效：' + (cause instanceof Error ? cause.message : String(cause)) }
+  }
   const expectedDigest = computeSourceDigest(root)
   if (manifest.sourceDigest !== expectedDigest) return { ok: false, message: '运行时副本落后于源文件，请重新运行 pnpm generate' }
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-pstack-check-'))

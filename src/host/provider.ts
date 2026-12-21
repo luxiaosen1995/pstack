@@ -2,7 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { ADAPTER_VERSION } from './adapter.ts'
 import { parseMarkdown } from './frontmatter.ts'
-import { RUNTIME_MANIFEST, RUNTIME_SCHEMA_VERSION, type RuntimeManifest, type RuntimeManifestSkill } from './generator.ts'
+import { RUNTIME_MANIFEST, RUNTIME_SCHEMA_VERSION } from './generator.ts'
+import { parseRuntimeManifest, type RuntimeManifest, type RuntimeManifestSkill } from './runtime-schema.ts'
 
 export const PROVIDER_NAME = 'pstack'
 export const PSTACK_SKILL_SOURCE = 'pstack'
@@ -61,14 +62,13 @@ function readManifest(runtimeRoot: string): RuntimeManifest {
   const file = path.join(runtimeRoot, RUNTIME_MANIFEST)
   let manifest: RuntimeManifest
   try {
-    manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as RuntimeManifest
+    manifest = parseRuntimeManifest(fs.readFileSync(file, 'utf8'))
   } catch (cause) {
     throw new Error(`pstack 运行时清单不可用：${file}（${cause instanceof Error ? cause.message : String(cause)}）`)
   }
-  if (manifest.generator !== 'dsh-pstack' || manifest.schemaVersion !== RUNTIME_SCHEMA_VERSION || manifest.adapterVersion !== ADAPTER_VERSION) {
+  if (manifest.schemaVersion !== RUNTIME_SCHEMA_VERSION || manifest.adapterVersion !== ADAPTER_VERSION) {
     throw new Error('pstack 运行时副本版本不匹配，请重新构建插件')
   }
-  if (!Array.isArray(manifest.skills) || manifest.skills.length === 0) throw new Error('pstack 运行时清单没有技能')
   const seen = new Set<string>()
   for (const skill of manifest.skills) {
     if (seen.has(skill.dshName) || seen.has(skill.id)) throw new Error('pstack 运行时清单存在重复技能：' + skill.id)
@@ -103,7 +103,7 @@ export function createPstackProvider(options: PstackProviderOptions): PstackSkil
   let disposed = false
   let listCalls = 0
   let getCalls = 0
-  let control: { invalidate?: () => void; signal?: AbortSignal } | null = null
+  let control: unknown = null
 
   const provider: PstackSkillProvider = {
     name: PROVIDER_NAME,
@@ -121,9 +121,10 @@ export function createPstackProvider(options: PstackProviderOptions): PstackSkil
     async get(input, lookup) {
       if (lookup?.signal?.aborted) throw abortError()
       if (disposed) return undefined
-      const candidate = input as Partial<PstackSkillCandidate> | undefined
-      const id = typeof candidate?.locator === 'string' ? candidate.locator : undefined
-      const name = id ? byId.get(id) : (typeof candidate?.name === 'string' ? candidate.name : undefined)
+      const locator = typeof input === 'object' && input !== null && 'locator' in input ? input.locator : undefined
+      const candidateName = typeof input === 'object' && input !== null && 'name' in input ? input.name : undefined
+      const id = typeof locator === 'string' ? locator : undefined
+      const name = id ? byId.get(id) : (typeof candidateName === 'string' ? candidateName : undefined)
       const resolved = name ? skills.get(name) : undefined
       if (!resolved) return undefined
       getCalls += 1
@@ -151,8 +152,8 @@ export function createPstackProvider(options: PstackProviderOptions): PstackSkil
       }
     },
     attachControl(value) {
-      control = value && typeof value === 'object' ? value as { invalidate?: () => void; signal?: AbortSignal } : null
-      return Boolean(control && typeof control.invalidate === 'function')
+      control = value
+      return Boolean(control && typeof control === 'object' && 'invalidate' in control && typeof control.invalidate === 'function')
     },
     dispose() { disposed = true; control = null },
   }

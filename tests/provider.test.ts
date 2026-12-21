@@ -1,15 +1,49 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { createPstackProvider, PROVIDER_NAME, PSTACK_SKILL_RANK } from '../src/host/provider.ts'
+import { ADAPTER_VERSION } from '../src/host/adapter.ts'
+import { RUNTIME_SCHEMA_VERSION } from '../src/host/generator.ts'
+import type { RuntimeManifest, RuntimeManifestSkill } from '../src/host/runtime-schema.ts'
 
-const runtimeRoot = path.join(process.cwd(), 'runtime')
+const temporary: string[] = []
+function runtimeFixture(entries: readonly Record<string, unknown>[] = [
+  { id: 'teach', title: '真正理解它', summary: '讲解机制。', group: 'understand', keywords: ['教学'], dependencies: ['how'], externalTools: '图像工具' },
+  { id: 'how', title: '代码如何工作', summary: '解释调用流程。', group: 'understand', keywords: ['原理'], dependencies: [] },
+]): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pstack-provider-'))
+  temporary.push(root)
+  const runtime = path.join(root, 'runtime')
+  fs.mkdirSync(runtime, { recursive: true })
+  const skills: RuntimeManifestSkill[] = []
+  for (const record of entries) {
+    const id = String(record.id)
+    const title = String(record.title)
+    const summary = String(record.summary)
+    const keywords = Array.isArray(record.keywords) ? record.keywords.map(String) : []
+    const dependencies = Array.isArray(record.dependencies) ? record.dependencies.map(String) : []
+    const group = record.group === 'understand' ? 'understand' : 'review'
+    const directory = 'skills/' + id
+    fs.mkdirSync(path.join(runtime, directory), { recursive: true })
+    const tools = typeof record.externalTools === 'string' ? record.externalTools : undefined
+    const frontmatter = ['---', 'name: pstack-' + id, 'description: ' + JSON.stringify(title + '：' + summary), 'user-invocable: true', 'disable-model-invocation: true', '---', ''].join('\n')
+    fs.writeFileSync(path.join(runtime, directory, 'SKILL.md'), frontmatter + title + ' 正文，只有 get 才读取。\n', 'utf8')
+    skills.push({ id, dshName: 'pstack-' + id, title, summary, group, keywords, dependencies, ...(tools === undefined ? {} : { externalTools: tools }), file: directory + '/SKILL.md', directory })
+  }
+  const manifest: RuntimeManifest = { schemaVersion: RUNTIME_SCHEMA_VERSION, generator: 'dsh-pstack', adapterVersion: ADAPTER_VERSION, sourceDigest: 'fixture-digest', skills }
+  fs.writeFileSync(path.join(runtime, 'manifest.json'), JSON.stringify(manifest))
+  return runtime
+}
+afterEach(() => { while (temporary.length > 0) fs.rmSync(temporary.pop() ?? '', { recursive: true, force: true }) })
 
 describe('pstack SkillProvider 按需加载', () => {
-  it('list 返回全部仅用户可调用条目，不读取正文', async () => {
+  it('list 返回清单条目，不读取正文', async () => {
+    const runtimeRoot = runtimeFixture()
     const provider = createPstackProvider({ runtimeRoot })
     const candidates = await provider.list()
     expect(provider.name).toBe(PROVIDER_NAME)
-    expect(candidates).toHaveLength(60)
+    expect(candidates).toHaveLength(2)
     expect(provider.stats.listCalls).toBe(1)
     expect(provider.stats.getCalls).toBe(0)
     for (const candidate of candidates) {
@@ -21,21 +55,20 @@ describe('pstack SkillProvider 按需加载', () => {
       expect(candidate.rank).toBe(PSTACK_SKILL_RANK)
       expect('content' in candidate).toBe(false)
     }
-    expect(candidates.find(candidate => candidate.name === 'pstack-statechart')?.metadata).toMatchObject({ externalTools: 'TLC 或 Lean 4' })
-    expect(candidates.find(candidate => candidate.name === 'pstack-teach')?.metadata).toMatchObject({ externalTools: '图像生成（部分场景）' })
-    expect(candidates.find(candidate => candidate.name === 'pstack-bro')?.metadata).not.toHaveProperty('externalTools')
+    expect(candidates.find(candidate => candidate.name === 'pstack-teach')?.metadata).toMatchObject({ externalTools: '图像工具' })
+    expect(candidates.find(candidate => candidate.name === 'pstack-how')?.metadata).not.toHaveProperty('externalTools')
   })
 
   it('get 才读取选中的正文，返回规范定义与资源目录', async () => {
+    const runtimeRoot = runtimeFixture()
     const provider = createPstackProvider({ runtimeRoot })
-    const candidates = await provider.list()
-    const teach = candidates.find(candidate => candidate.name === 'pstack-teach')!
+    const teach = (await provider.list()).find(candidate => candidate.name === 'pstack-teach')
+    expect(teach).toBeDefined()
     expect(provider.stats.getCalls).toBe(0)
-    const definition = await provider.get(teach)
+    const definition = teach ? await provider.get(teach) : undefined
     expect(provider.stats.getCalls).toBe(1)
     expect(definition?.name).toBe('pstack-teach')
-    expect(definition?.content).toContain('## DSH 运行约定')
-    expect(definition?.content).toContain('](../how/SKILL.md)')
+    expect(definition?.content).toContain('只有 get 才读取')
     expect(definition?.content).not.toMatch(/^---/)
     expect(definition?.resourceBase.kind).toBe('directory')
     expect(definition?.path).toBe(path.join(runtimeRoot, 'skills', 'teach', 'SKILL.md'))
@@ -45,6 +78,7 @@ describe('pstack SkillProvider 按需加载', () => {
   })
 
   it('未知条目、取消、释放和缺失运行时都不会返回半截正文', async () => {
+    const runtimeRoot = runtimeFixture()
     const provider = createPstackProvider({ runtimeRoot })
     expect(await provider.get({ locator: '不存在', name: 'pstack-nope' })).toBeUndefined()
     const controller = new AbortController(); controller.abort()
@@ -56,12 +90,13 @@ describe('pstack SkillProvider 按需加载', () => {
     expect(() => createPstackProvider({ runtimeRoot: path.join(runtimeRoot, '不存在') })).toThrow(/运行时清单不可用/)
   })
 
-  it('日志只报告读取失败，不把错误吞成空正文', async () => {
+  it('日志只报告读取失败；空清单可表示候选已全部移除', async () => {
     const logger = { warn: vi.fn() }
+    const runtimeRoot = runtimeFixture()
     const provider = createPstackProvider({ runtimeRoot, logger })
-    // 候选的名字和 locator 不匹配时仍按 locator 解析；只有存在于清单的 id 才会触发读取。
     expect(await provider.get({ name: 'pstack-nope', locator: 'teach' })).toMatchObject({ name: 'pstack-teach' })
     expect(await provider.get(null)).toBeUndefined()
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(await createPstackProvider({ runtimeRoot: runtimeFixture([]) }).list()).toEqual([])
   })
 })

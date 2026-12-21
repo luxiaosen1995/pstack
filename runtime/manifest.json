@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "dsh-pstack",
   "adapterVersion": 1,
-  "sourceDigest": "58cf7a204abe078a428c8dab6a3570983e0f422450f0fc5eb6a5f3ae563fb27c",
+  "sourceDigest": "4fbacd32f70f8ba3c9e7fad90e70cd25ad833469abff8a30f4d1a9cb61fc64f9",
   "skills": [
     {
       "id": "poteto-mode",
