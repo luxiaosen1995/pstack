@@ -18,7 +18,7 @@ describe('生成的运行时副本', () => {
     expect(checkRuntimeFresh(root).ok).toBe(true)
   })
 
-  it('每份副本都有 pstack-* 名称、仅用户调用策略、DSH 约定，并保留完整原文', () => {
+  it('每份副本保留原文与调用策略，不注入额外约定或结论文本', () => {
     for (const entry of SKILL_CATALOG) {
       const source = fs.readFileSync(path.join(root, 'skills', entry.id, 'SKILL.md'), 'utf8')
       const generated = fs.readFileSync(path.join(runtime, 'skills', entry.id, 'SKILL.md'), 'utf8')
@@ -27,29 +27,24 @@ describe('生成的运行时副本', () => {
       expect(parsed.meta['user-invocable'], entry.id).toBe('true')
       expect(parsed.meta['disable-model-invocation'], entry.id).toBe('true')
       expect(parsed.meta.description, entry.id).toContain(entry.title)
-      expect(parsed.body, entry.id).toContain('## DSH 运行约定')
-      expect(parsed.body, entry.id).toContain('### 直接联动技能')
-      const originalBody = parseMarkdown(source).body
-      expect(parsed.body.endsWith(originalBody), entry.id).toBe(true)
+      expect(parsed.body.trim(), entry.id).toBe(parseMarkdown(source).body.trim())
+      expect(parsed.body, entry.id).not.toContain('## DSH 运行约定')
     }
   })
 
-  it('直接依赖都有运行时链接，落点存在且不含全部传递闭包', () => {
+  it('声明的直接依赖都在目录与运行时中存在，运行时不自行新增联动链接', () => {
+    const ids = new Set(SKILL_CATALOG.map(entry => entry.id))
     for (const entry of SKILL_CATALOG) {
-      const body = parseMarkdown(fs.readFileSync(path.join(runtime, 'skills', entry.id, 'SKILL.md'), 'utf8')).body
-      const adapter = body.split('\n\n---\n\n')[0] ?? ''
-      expect(adapter, entry.id).toContain('### 直接联动技能')
       for (const dependency of entry.dependencies) {
-        expect(adapter, entry.id + ' -> ' + dependency).toContain('](../' + dependency + '/SKILL.md)')
+        expect(ids.has(dependency), entry.id + ' -> ' + dependency).toBe(true)
         expect(fs.existsSync(path.join(runtime, 'skills', dependency, 'SKILL.md'))).toBe(true)
       }
-      for (const noDependency of SKILL_CATALOG.filter(item => !entry.dependencies.includes(item.id) && item.id !== entry.id)) {
-        expect(adapter, entry.id + ' 的约定不应直接列出 ' + noDependency.id).not.toContain('](../' + noDependency.id + '/SKILL.md)')
-      }
+      const body = parseMarkdown(fs.readFileSync(path.join(runtime, 'skills', entry.id, 'SKILL.md'), 'utf8')).body
+      expect(body).not.toContain('### 直接联动技能')
     }
   })
 
-  it('复制技能专属资源；存在说明与代理文档时保留相对副本和适配标记', () => {
+  it('只复制技能专属资源和仍存在的结构化附带文件，不留被淘汰的说明或代理文本', () => {
     for (const entry of SKILL_CATALOG) {
       const sourceDir = path.join(root, 'skills', entry.id)
       const targetDir = path.join(runtime, 'skills', entry.id)
@@ -59,12 +54,11 @@ describe('生成的运行时副本', () => {
       }
     }
     for (const rel of ['docs', 'agents']) {
-      if (!fs.existsSync(path.join(root, rel))) continue
-      for (const item of fs.readdirSync(path.join(root, rel))) expect(fs.existsSync(path.join(runtime, rel, item)), rel + '/' + item).toBe(true)
+      if (!fs.existsSync(path.join(root, rel))) expect(fs.existsSync(path.join(runtime, rel))).toBe(false)
     }
-    if (fs.existsSync(path.join(root, 'README.md'))) expect(fs.readFileSync(path.join(runtime, 'README.md'), 'utf8')).toBe(fs.readFileSync(path.join(root, 'README.md'), 'utf8'))
+    if (!fs.existsSync(path.join(root, 'README.md'))) expect(fs.existsSync(path.join(runtime, 'README.md'))).toBe(false)
     for (const rel of ['agents/poteto-agent.md', 'skills/poteto-mode/worker.md']) {
-      if (fs.existsSync(path.join(root, rel))) expect(fs.readFileSync(path.join(runtime, rel), 'utf8')).toContain('DSH 运行约定（pstack 生成）')
+      if (!fs.existsSync(path.join(root, rel))) expect(fs.existsSync(path.join(runtime, rel))).toBe(false)
     }
   })
 })

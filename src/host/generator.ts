@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { dshSkillName, type SkillCatalogEntry } from '../shared/types.ts'
-import { adaptAgentText, ADAPTER_VERSION, buildSkillAdapter } from './adapter.ts'
+import { ADAPTER_VERSION } from './adapter.ts'
 import { parseMarkdown, serializeSkillFrontmatter } from './frontmatter.ts'
 import { parseRuntimeManifest, parseSkillCatalog, type RuntimeManifest, type RuntimeManifestSkill } from './runtime-schema.ts'
 
@@ -63,33 +63,18 @@ export function computeSourceDigest(root: string): string {
   return hash.digest('hex')
 }
 
-export function renderSkillFile(entry: SkillCatalogEntry, originalText: string, catalog: readonly SkillCatalogEntry[]): string {
+export function renderSkillFile(entry: SkillCatalogEntry, originalText: string): string {
   const { meta, body } = parseMarkdown(originalText)
   if (meta.name !== entry.id) throw new Error(`技能 ${entry.id} 的源 frontmatter name 为 ${meta.name ?? '空'}，与目录不一致`)
   if (body === '') throw new Error(`技能 ${entry.id} 没有正文`)
   const description = entry.title + '：' + entry.summary
-  const adapter = buildSkillAdapter(entry, catalog)
-  return serializeSkillFrontmatter(dshSkillName(entry.id), description) + adapter + '\n\n---\n\n' + body.trim() + '\n'
+  return serializeSkillFrontmatter(dshSkillName(entry.id), description) + '\n\n---\n\n' + body.trim() + '\n'
 }
 
 function copyIfExists(from: string, to: string): void {
   if (!fs.existsSync(from)) return
   fs.mkdirSync(path.dirname(to), { recursive: true })
   fs.cpSync(from, to, { recursive: true })
-}
-
-function adaptAgents(root: string): void {
-  const files: string[] = []
-  const rootAgents = path.join(root, 'agents')
-  if (fs.existsSync(rootAgents)) {
-    for (const entry of fs.readdirSync(rootAgents)) if (entry.endsWith('.md')) files.push(path.join(rootAgents, entry))
-  }
-  const worker = path.join(root, 'skills', 'poteto-mode', 'worker.md')
-  if (fs.existsSync(worker)) files.push(worker)
-  for (const file of files) {
-    const original = fs.readFileSync(file, 'utf8')
-    if (!original.includes('DSH 运行约定（pstack 生成）')) fs.writeFileSync(file, adaptAgentText(original), 'utf8')
-  }
 }
 
 export function generateRuntime(root: string, outDir: string): RuntimeManifest {
@@ -115,7 +100,7 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
       fs.cpSync(path.join(sourceDir, item), path.join(targetDir, item), { recursive: true })
     }
     const original = fs.readFileSync(path.join(sourceDir, 'SKILL.md'), 'utf8')
-    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original, catalog), 'utf8')
+    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original), 'utf8')
     if (entry.id === 'no-comments') {
       const commentPrompt = path.join(root, 'agents', 'comment-sicko.md')
       if (fs.existsSync(commentPrompt)) {
@@ -132,7 +117,6 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
   copyIfExists(path.join(root, 'docs'), path.join(outDir, 'docs'))
   copyIfExists(path.join(root, 'agents'), path.join(outDir, 'agents'))
   copyIfExists(path.join(root, 'README.md'), path.join(outDir, 'README.md'))
-  adaptAgents(outDir)
 
   const manifest: RuntimeManifest = {
     schemaVersion: RUNTIME_SCHEMA_VERSION,

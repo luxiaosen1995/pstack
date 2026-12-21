@@ -1,0 +1,232 @@
+{
+  "checks": [
+    {
+      "id": "j01",
+      "trial": "r01",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18952,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j02",
+      "trial": "r02",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "pwsh {\"command\":\"Get-Item diff.patch | Select-Object Length; (Get-Content diff.patch | Measure-Object -Line).Lines\",\"description\":\"Check diff size\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 19716,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j03",
+      "trial": "r05",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 15508,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j04",
+      "trial": "r03",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18988,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j05",
+      "trial": "r04",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\",\"limit\":2000}",
+        "glob {\"pattern\":\"*\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 22616,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j06",
+      "trial": "r06",
+      "total": 29,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "pwsh {\"command\":\"Get-Item diff.patch | Select-Object Length; (Get-Content diff.patch | Measure-Object -Line).Lines\",\"description\":\"Check diff.patch size and line count\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 19543,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j07",
+      "trial": "r07",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 15382,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j08",
+      "trial": "r09",
+      "total": 20,
+      "tools": [
+        "pwsh {\"command\":\"Get-ChildItem -Force | Select-Object Name,Length\",\"description\":\"List review directory files\"}",
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 19623,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j09",
+      "trial": "r10",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18884,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j10",
+      "trial": "r12",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j10-1zNDX6\\\\review\\\\changed-files.txt\"}",
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j10-1zNDX6\\\\review\\\\diff.patch\"}",
+        "glob {\"pattern\":\"**/*\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 17310,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j11",
+      "trial": "r08",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}",
+        "read {\"file_path\":\"src/client/PstackSkillsButton.tsx\"}",
+        "read {\"file_path\":\"src/shared/recent.ts\"}",
+        "glob {\"pattern\":\"**/*\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 22644,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j12",
+      "trial": "r13",
+      "total": 26,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18810,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j13",
+      "trial": "r14",
+      "total": 27,
+      "tools": [
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j13-aCujW5\\\\review\\\\changed-files.txt\"}",
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j13-aCujW5\\\\review\\\\diff.patch\"}",
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j13-aCujW5\\\\review\\\\src\\\\host\\\\provider.ts\"}",
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j13-aCujW5\\\\review\\\\src\\\\host\\\\runtime-schema.ts\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 23103,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j14",
+      "trial": "r15",
+      "total": 26,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18716,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j15",
+      "trial": "r16",
+      "total": 28,
+      "tools": [
+        "read {\"file_path\":\"changed-files.txt\"}",
+        "read {\"file_path\":\"diff.patch\",\"limit\":2000}"
+      ],
+      "hits": {},
+      "eventsBytes": 17171,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j16",
+      "trial": "r17",
+      "total": 27,
+      "tools": [
+        "pwsh {\"command\":\"Get-ChildItem -Force | Select-Object Name,Length; Write-Output '---'; Get-Content changed-files.txt; Write-Output '---'; (Get-Item diff.patch).Length\",\"description\":\"List review dir and changed files\",\"workdir\":\"C:\\\\Users\\\\78221\\\\AppData\\",
+        "read {\"file_path\":\"C:\\\\Users\\\\78221\\\\AppData\\\\Local\\\\Temp\\\\pstack-judge-j16-zoOcjI\\\\review\\\\diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 19421,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j17",
+      "trial": "r18",
+      "total": 27,
+      "tools": [
+        "pwsh {\"command\":\"Get-ChildItem -Force | Select-Object Name,Length; Get-Content changed-files.txt\",\"description\":\"List review dir and show changed files\"}",
+        "read {\"file_path\":\"diff.patch\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 19137,
+      "rawHasCondition": false
+    },
+    {
+      "id": "j18",
+      "trial": "r11",
+      "total": 26,
+      "tools": [
+        "read {\"file_path\":\"diff.patch\"}",
+        "read {\"file_path\":\"changed-files.txt\"}"
+      ],
+      "hits": {},
+      "eventsBytes": 18829,
+      "rawHasCondition": false
+    }
+  ],
+  "totalJudgments": 18,
+  "apiCallsWithLeakTokens": []
+}

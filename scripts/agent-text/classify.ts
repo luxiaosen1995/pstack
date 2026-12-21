@@ -7,6 +7,9 @@ export const MECHANISMS = {
   'lint:no-console-log': 'scripts/lint-code-contracts.ts 禁止交付的 src 中调用 console.log/debug/info；warn/error 用于诊断。',
   'generator:runtime-freshness': 'scripts/check-generated.ts 与 tests/runtime.test.ts 验证摘要、文件集合与逐字节一致性。',
   'test:implementation-contracts': 'tests/*.test.{ts,tsx} 实际测试插入、定位、搜索、焦点、提供方读取和运行时副本。',
+  'diagnostic:exact-skill-id': 'src/host/provider.ts 的读取失败、frontmatter/正文无效告警同时输出清单稳定 id 与公开技能名；tests/provider.test.ts 锁定该格式。',
+  'test:legacy-manifest-optional-defaults': 'tests/runtime-schema.test.ts 明确锁定缺少全部可选字段的旧清单仍可解析、空技能清单合法、必填字段仍被拒绝。',
+  'generator:no-adapter-prompt': '生成器只投影结构化 frontmatter 与原文，不向运行时注入适配规则；tests/runtime.test.ts 锁定无额外约定文本。',
 } as const
 
 export type MechanismId = keyof typeof MECHANISMS

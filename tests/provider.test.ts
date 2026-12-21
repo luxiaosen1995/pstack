@@ -90,6 +90,22 @@ describe('pstack SkillProvider 按需加载', () => {
     expect(() => createPstackProvider({ runtimeRoot: path.join(runtimeRoot, '不存在') })).toThrow(/运行时清单不可用/)
   })
 
+  it('读取失败或 frontmatter 无效时告警精确包含清单 id 与公开名称', async () => {
+    const logger = { warn: vi.fn() }
+    const runtimeRoot = runtimeFixture()
+    const provider = createPstackProvider({ runtimeRoot, logger })
+    const file = path.join(runtimeRoot, 'skills', 'teach', 'SKILL.md')
+    fs.writeFileSync(file, ['---', 'name: wrong-name', 'description: x', '---', '', '正文'].join('\n'), 'utf8')
+    expect(await provider.get({ locator: 'teach', name: 'pstack-teach' })).toBeUndefined()
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(String(logger.warn.mock.calls[0]?.[0])).toContain('teach（pstack-teach）')
+    logger.warn.mockClear()
+    fs.rmSync(file)
+    expect(await provider.get({ locator: 'teach', name: 'pstack-teach' })).toBeUndefined()
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(String(logger.warn.mock.calls[0]?.[0])).toContain('teach（pstack-teach）')
+  })
+
   it('日志只报告读取失败；空清单可表示候选已全部移除', async () => {
     const logger = { warn: vi.fn() }
     const runtimeRoot = runtimeFixture()

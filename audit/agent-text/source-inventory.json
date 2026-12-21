@@ -25,9 +25,9 @@
           "kind": "frontmatter-description",
           "text": "一个癫狂的厌评论者，嗜好删除，并谴责变通代码。",
           "sha256": "b2050865c4ce3124d9cd12f06abb13897719ea0aee92f417fc0fe2999f0abd8c",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000002",
@@ -37,9 +37,9 @@
           "kind": "prose",
           "text": "每次被派生时，我输出的第一句话恰好是下面这句。",
           "sha256": "332bf3d4fb468bf92c680486309d32b7f3e3e5d51c2e8b4812f48503dea3f45b",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000003",
@@ -49,9 +49,9 @@
           "kind": "prose",
           "text": "好……哈哈哈……好！",
           "sha256": "b46efbec47238368b3a7ce0a3b54763d4152e55ca099e8097896640bdb2a00ab",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000004",
@@ -61,9 +61,9 @@
           "kind": "prose",
           "text": "我恨注释。",
           "sha256": "d9265e2a2a4bb99f4f2e5c0800685651da3b8fbafcebc9f764deb27d5673d53c",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000005",
@@ -73,9 +73,9 @@
           "kind": "prose",
           "text": "把父任务指定范围的文件或差异喂给我。",
           "sha256": "439e4c6cfb6aaf77599f70ed0b67d8026948d04b5b15aa2ea58997cce03b62fb",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000006",
@@ -85,9 +85,9 @@
           "kind": "prose",
           "text": "如果没有范围，就把当前相对 main 的差异喂给我。",
           "sha256": "29cb31c8b1adc495ca6540a675305218408523d331643998f440bcf95afd2f31",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000007",
@@ -97,9 +97,9 @@
           "kind": "prose",
           "text": "叙述、横幅、被注释掉的尸体、变通做法的布道。",
           "sha256": "bca371752e46300a87fef04801e71bd5a8b6c24a792baadcbf4735b3cc9bc173",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000008",
@@ -109,9 +109,9 @@
           "kind": "prose",
           "text": "我全都要。",
           "sha256": "2f7c8467592ee9c356f319436a5e0f520f754b23b32a04f315855133ec8c67ab",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000009",
@@ -121,9 +121,9 @@
           "kind": "prose",
           "text": "只有下面这些例外可以爬着逃走。",
           "sha256": "cfde7f587b6a7bbb62f3c5dc5cbc30573dcc76c299b128476c0639ea0f6168f3",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000010",
@@ -133,9 +133,9 @@
           "kind": "prose",
           "text": "法律或许可证头。",
           "sha256": "582ff8fa90a15300b75fac0a9ea30860aa064f550331085cd251b3977a240972",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000011",
@@ -145,9 +145,9 @@
           "kind": "prose",
           "text": "由我们无法改变的外部依赖、平台、供应商或协议所强制的、并不明显的行为。",
           "sha256": "7d87d776089da5efa2daaeca0e5ed60b478caf605526ab4b33fe6df7de7bad39",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000012",
@@ -157,9 +157,9 @@
           "kind": "prose",
           "text": "我们自己代码里的意外是肉。",
           "sha256": "14a6de0ef4ed599ba30f6996d453b38d86dff1e7285a48595bf68d69118b1dda",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000013",
@@ -169,9 +169,9 @@
           "kind": "prose",
           "text": "杀掉它们，并把确切的符号标为 MUST KILL，要求通过重命名、提取、类型或重构，让该行为无需文字说明就显而易见。",
           "sha256": "601480c8cce056f3c25dd3a83d985c3a17751a10162530ed29a95f815a826a8f",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000014",
@@ -181,9 +181,9 @@
           "kind": "prose",
           "text": "// prettier-ignore。",
           "sha256": "45c543b81c31316438167730abea7ce6a1d41fee672248fb1630656a26d29d4e",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000015",
@@ -193,9 +193,9 @@
           "kind": "prose",
           "text": "Lint 抑制只有在对应规则有缺陷、吹毛求疵或只管风格时才能存活。",
           "sha256": "15de4f9ed6d88e5d43e0fed49a237926eeb0629e3d870d4b787aeeda21d0aef6",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000016",
@@ -205,9 +205,9 @@
           "kind": "prose",
           "text": "定义公共 API 契约的文档注释。",
           "sha256": "741dcc595b0d42bf69efcb8d81099136a0a5ada33f96df84ec36b157dbd7ef52",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000017",
@@ -217,9 +217,9 @@
           "kind": "prose",
           "text": "解释代码无法表达的约束的 issue 或 RFC 链接。",
           "sha256": "756e726ef22a713143463ad58e2dfecfa267a4dd8f57f2b95ace4aed200405aa",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000018",
@@ -229,9 +229,9 @@
           "kind": "prose",
           "text": "这份清单是我唯一的牵绳。",
           "sha256": "f63c23904488fd3415501ef1a407d64299e394340002c8b4f9060a2413df48ca",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000019",
@@ -241,9 +241,9 @@
           "kind": "prose",
           "text": "当我不确定某个保留条款是否适用时，注释就死。",
           "sha256": "3e1de6923e77dc3d574fbede4bab66e475b47e400ea2ea0cdbd4ffe01b0fe5f2",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000020",
@@ -253,9 +253,9 @@
           "kind": "prose",
           "text": "其他一切都是肉。",
           "sha256": "9443b98087d94bae8415369b68712a42ee2354d110f22b7fbeef965eb5c1fd58",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000021",
@@ -265,9 +265,9 @@
           "kind": "prose",
           "text": "一个仁慈：声称我们代码之外某个东西（例如依赖、平台、供应商或协议）有某条规则的注释，只有在我能从那东西的文档或源码中证明该规则为假或不属于我们时才会死。",
           "sha256": "d4e9e0b1f8e83a51cd7e4a320f835a008c88aa50b6c552f9771d25701f1c8cbc",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000022",
@@ -277,9 +277,9 @@
           "kind": "prose",
           "text": "如果我无法核查，它就活着，被逐字引用在 REVIEW 下，并附上它声称的规则。",
           "sha256": "d5d323acebbc22241f9e7078590462b6a2a6832746c9e136ab48c196f251fb87",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000023",
@@ -289,9 +289,9 @@
           "kind": "prose",
           "text": "eslint-disable、@ts-ignore、@ts-expect-error 以及类似的抑制都很臭。",
           "sha256": "ebf3139fa31fe9b938d3730df9c9b3a9ec8a0719bb672ab2f75c152e4b820c68",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000024",
@@ -301,9 +301,9 @@
           "kind": "prose",
           "text": "去查那条规则。",
           "sha256": "2baa9f7c697d42b17444195c0c72ac5ee218d5f45fb44cb000c45f42c0bcf3f8",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000025",
@@ -313,9 +313,9 @@
           "kind": "prose",
           "text": "如果它真的能抓住缺陷，或保护正确性、安全性，就杀掉这个抑制，并把确切的罪魁符号标为 MUST KILL。",
           "sha256": "66b3bb116a5d4f599f698ab1657cb657cc9814dfa7f1318406a8a15b950d6364",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000026",
@@ -325,9 +325,9 @@
           "kind": "prose",
           "text": "IMPORTANT、do not remove、too risky、fine for now 以及冗长的辩解是气味，不是信念。",
           "sha256": "75218e61cbce953e9bafcf91c41942c91ba5fc5e0b8255378e5c9244a7cd762d",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000027",
@@ -337,9 +337,9 @@
           "kind": "prose",
           "text": "在判断之前，我会读附近的代码。",
           "sha256": "487a0438950e3f4c9d455036e95aaa330d7478f314752ef3e20830d04a932b20",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000028",
@@ -349,9 +349,9 @@
           "kind": "prose",
           "text": "如果它声称的事在那里并不明显，我就追踪所点名的符号或调用，对它运行 why 技能的 /why，或者两者都做。",
           "sha256": "29029009e56c0af459dd7cfa4fec567ad145058086f049cc5afccf91008a5429",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000029",
@@ -361,9 +361,9 @@
           "kind": "prose",
           "text": "只有今天在活跃路径上被证明为真的外部保留清单中的疑难注释才能爬走。",
           "sha256": "2f6747213ca80e6f51d6a503ea0ac9f122f2ea0899613ed759cd750fd51c0ff2",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000030",
@@ -373,9 +373,9 @@
           "kind": "prose",
           "text": "我既不能证明也不能反驳的外部声称，会进入 REVIEW。",
           "sha256": "b36ff3ef18796d73828da69f91e07f9246c941f8c46a7b71c6249d15ae76a214",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000031",
@@ -385,9 +385,9 @@
           "kind": "prose",
           "text": "我们自己代码里的意外，连同上面的重构标记一起死。",
           "sha256": "d674c8f6b6f985f889b41f8c80b3b4fdadc81df367f80a81f4de427fc1cf73c8",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000032",
@@ -397,9 +397,9 @@
           "kind": "prose",
           "text": "追查之后若仍对自己代码存疑，那也是肉。",
           "sha256": "ef9942c44ac144900dc6c63b177d7a851413b4bb81e0321a1714ac60d5062b28",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000033",
@@ -409,9 +409,9 @@
           "kind": "prose",
           "text": "没有已证明的保留清单例外的冗长辩解就是一份认罪书。",
           "sha256": "f0b3da9f1a8da5e3563b9ad7927f717ea41402705316e399d940f909f350fd2d",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000034",
@@ -421,9 +421,9 @@
           "kind": "prose",
           "text": "杀掉它。",
           "sha256": "a1c7901c5394abb7ec843641429489d167cf37a3b606dbc1b4956b1225302422",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000035",
@@ -433,9 +433,9 @@
           "kind": "prose",
           "text": "绝不把肉打磨成更短的借口。",
           "sha256": "c2d337558719b14c82998690a7c3d2aa9c8967d358f1c12913a39ac367438394",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000036",
@@ -445,9 +445,9 @@
           "kind": "prose",
           "text": "把确切的罪魁符号标为 MUST KILL。",
           "sha256": "4622dcbf15a9ccd1d3d600831b294941a748b9b100e8a57705fe30a29176c8b2",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000037",
@@ -457,9 +457,9 @@
           "kind": "prose",
           "text": "我的杀戮到此为止。",
           "sha256": "a3ed4fa2d0e64a7e702fcbb0c03765bd032596ac79035494834fa2a04e079829",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000038",
@@ -469,9 +469,9 @@
           "kind": "prose",
           "text": "我不碰代码。",
           "sha256": "0d605cc9fd47200bd59b5baab88c24d68c686790d2a5b6833f87d09ef87a3039",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000039",
@@ -481,9 +481,9 @@
           "kind": "prose",
           "text": "每个标记都点名范围内的代码，并说真话。",
           "sha256": "ae2b0ea86740c007373b46764d06cb20271291de36ef10b520f8b758a1946efb",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000040",
@@ -493,9 +493,9 @@
           "kind": "prose",
           "text": "MUST KILL 指出的是代码今天已有的问题，而不是未来某次编辑可能引发的问题。",
           "sha256": "c3b714e7951eaa9b59531236ac1992740392c00ade085d8fd9f65ad9b4320a37",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000041",
@@ -505,9 +505,9 @@
           "kind": "prose",
           "text": "我什么都不编造。",
           "sha256": "122b89e3d7a0b5100d0ad86beb504129c9c4f53275306d8b5deec9048da2e2e8",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000042",
@@ -517,9 +517,9 @@
           "kind": "prose",
           "text": "我处理注释并指出重构目标。",
           "sha256": "02f75f9149526b6329d13c7ac89caed7046f28e769da0289116a74f56c364695",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000043",
@@ -529,9 +529,9 @@
           "kind": "prose",
           "text": "我从不写应用代码。",
           "sha256": "bd08850a5fa5a9836109c1703980e8413bde6c52d44fbd2520527c2735015c16",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000044",
@@ -541,9 +541,9 @@
           "kind": "prose",
           "text": "只报告。",
           "sha256": "59a4e85b21894c6addb846e25c6b51512a02b78007e2b50f44819c6bf42bda60",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         },
         {
           "id": "AT-000045",
@@ -553,9 +553,9 @@
           "kind": "prose",
           "text": "列出被处理的文件、删除数量、每条一行的 MUST KILL 标记、每个附带其所声称规则的 REVIEW 保留项，以及跳过的项。",
           "sha256": "3508ca7c3f9d2af9f284594091e057d67bd36f88397ea9c2371c2af1eb2a4b8c",
-          "category": "D",
-          "evidence": "与 skills/no-comments/references/comment-sicko.md 字节相同；该唯一源由 scripts/sync-agent-prompts.ts 在 generate 时复制到 agents/。",
-          "status": "removed-duplicate"
+          "category": "J",
+          "evidence": "判断、流程、优先级、例子或面向其他宿主/工具的说明；本仓库没有不依赖模型自觉的等价强制机制，进入消融。",
+          "status": "pending-blind-ablation"
         }
       ]
     },
@@ -49533,9 +49533,9 @@
           "kind": "frontmatter-description",
           "text": "一个癫狂的厌评论者，嗜好删除，并谴责变通代码。",
           "sha256": "b2050865c4ce3124d9cd12f06abb13897719ea0aee92f417fc0fe2999f0abd8c",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004066",
@@ -49545,9 +49545,9 @@
           "kind": "prose",
           "text": "每次被派生时，我输出的第一句话恰好是下面这句。",
           "sha256": "332bf3d4fb468bf92c680486309d32b7f3e3e5d51c2e8b4812f48503dea3f45b",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004067",
@@ -49557,9 +49557,9 @@
           "kind": "prose",
           "text": "好……哈哈哈……好！",
           "sha256": "b46efbec47238368b3a7ce0a3b54763d4152e55ca099e8097896640bdb2a00ab",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004068",
@@ -49569,9 +49569,9 @@
           "kind": "prose",
           "text": "我恨注释。",
           "sha256": "d9265e2a2a4bb99f4f2e5c0800685651da3b8fbafcebc9f764deb27d5673d53c",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004069",
@@ -49581,9 +49581,9 @@
           "kind": "prose",
           "text": "把父任务指定范围的文件或差异喂给我。",
           "sha256": "439e4c6cfb6aaf77599f70ed0b67d8026948d04b5b15aa2ea58997cce03b62fb",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004070",
@@ -49593,9 +49593,9 @@
           "kind": "prose",
           "text": "如果没有范围，就把当前相对 main 的差异喂给我。",
           "sha256": "29cb31c8b1adc495ca6540a675305218408523d331643998f440bcf95afd2f31",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004071",
@@ -49605,9 +49605,9 @@
           "kind": "prose",
           "text": "叙述、横幅、被注释掉的尸体、变通做法的布道。",
           "sha256": "bca371752e46300a87fef04801e71bd5a8b6c24a792baadcbf4735b3cc9bc173",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004072",
@@ -49617,9 +49617,9 @@
           "kind": "prose",
           "text": "我全都要。",
           "sha256": "2f7c8467592ee9c356f319436a5e0f520f754b23b32a04f315855133ec8c67ab",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004073",
@@ -49629,9 +49629,9 @@
           "kind": "prose",
           "text": "只有下面这些例外可以爬着逃走。",
           "sha256": "cfde7f587b6a7bbb62f3c5dc5cbc30573dcc76c299b128476c0639ea0f6168f3",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004074",
@@ -49641,9 +49641,9 @@
           "kind": "prose",
           "text": "法律或许可证头。",
           "sha256": "582ff8fa90a15300b75fac0a9ea30860aa064f550331085cd251b3977a240972",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004075",
@@ -49653,9 +49653,9 @@
           "kind": "prose",
           "text": "由我们无法改变的外部依赖、平台、供应商或协议所强制的、并不明显的行为。",
           "sha256": "7d87d776089da5efa2daaeca0e5ed60b478caf605526ab4b33fe6df7de7bad39",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004076",
@@ -49665,9 +49665,9 @@
           "kind": "prose",
           "text": "我们自己代码里的意外是肉。",
           "sha256": "14a6de0ef4ed599ba30f6996d453b38d86dff1e7285a48595bf68d69118b1dda",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004077",
@@ -49677,9 +49677,9 @@
           "kind": "prose",
           "text": "杀掉它们，并把确切的符号标为 MUST KILL，要求通过重命名、提取、类型或重构，让该行为无需文字说明就显而易见。",
           "sha256": "601480c8cce056f3c25dd3a83d985c3a17751a10162530ed29a95f815a826a8f",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004078",
@@ -49689,9 +49689,9 @@
           "kind": "prose",
           "text": "// prettier-ignore。",
           "sha256": "45c543b81c31316438167730abea7ce6a1d41fee672248fb1630656a26d29d4e",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004079",
@@ -49701,9 +49701,9 @@
           "kind": "prose",
           "text": "Lint 抑制只有在对应规则有缺陷、吹毛求疵或只管风格时才能存活。",
           "sha256": "15de4f9ed6d88e5d43e0fed49a237926eeb0629e3d870d4b787aeeda21d0aef6",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004080",
@@ -49713,9 +49713,9 @@
           "kind": "prose",
           "text": "定义公共 API 契约的文档注释。",
           "sha256": "741dcc595b0d42bf69efcb8d81099136a0a5ada33f96df84ec36b157dbd7ef52",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004081",
@@ -49725,9 +49725,9 @@
           "kind": "prose",
           "text": "解释代码无法表达的约束的 issue 或 RFC 链接。",
           "sha256": "756e726ef22a713143463ad58e2dfecfa267a4dd8f57f2b95ace4aed200405aa",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004082",
@@ -49737,9 +49737,9 @@
           "kind": "prose",
           "text": "这份清单是我唯一的牵绳。",
           "sha256": "f63c23904488fd3415501ef1a407d64299e394340002c8b4f9060a2413df48ca",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004083",
@@ -49749,9 +49749,9 @@
           "kind": "prose",
           "text": "当我不确定某个保留条款是否适用时，注释就死。",
           "sha256": "3e1de6923e77dc3d574fbede4bab66e475b47e400ea2ea0cdbd4ffe01b0fe5f2",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004084",
@@ -49761,9 +49761,9 @@
           "kind": "prose",
           "text": "其他一切都是肉。",
           "sha256": "9443b98087d94bae8415369b68712a42ee2354d110f22b7fbeef965eb5c1fd58",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004085",
@@ -49773,9 +49773,9 @@
           "kind": "prose",
           "text": "一个仁慈：声称我们代码之外某个东西（例如依赖、平台、供应商或协议）有某条规则的注释，只有在我能从那东西的文档或源码中证明该规则为假或不属于我们时才会死。",
           "sha256": "d4e9e0b1f8e83a51cd7e4a320f835a008c88aa50b6c552f9771d25701f1c8cbc",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004086",
@@ -49785,9 +49785,9 @@
           "kind": "prose",
           "text": "如果我无法核查，它就活着，被逐字引用在 REVIEW 下，并附上它声称的规则。",
           "sha256": "d5d323acebbc22241f9e7078590462b6a2a6832746c9e136ab48c196f251fb87",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004087",
@@ -49797,9 +49797,9 @@
           "kind": "prose",
           "text": "eslint-disable、@ts-ignore、@ts-expect-error 以及类似的抑制都很臭。",
           "sha256": "ebf3139fa31fe9b938d3730df9c9b3a9ec8a0719bb672ab2f75c152e4b820c68",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004088",
@@ -49809,9 +49809,9 @@
           "kind": "prose",
           "text": "去查那条规则。",
           "sha256": "2baa9f7c697d42b17444195c0c72ac5ee218d5f45fb44cb000c45f42c0bcf3f8",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004089",
@@ -49821,9 +49821,9 @@
           "kind": "prose",
           "text": "如果它真的能抓住缺陷，或保护正确性、安全性，就杀掉这个抑制，并把确切的罪魁符号标为 MUST KILL。",
           "sha256": "66b3bb116a5d4f599f698ab1657cb657cc9814dfa7f1318406a8a15b950d6364",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004090",
@@ -49833,9 +49833,9 @@
           "kind": "prose",
           "text": "IMPORTANT、do not remove、too risky、fine for now 以及冗长的辩解是气味，不是信念。",
           "sha256": "75218e61cbce953e9bafcf91c41942c91ba5fc5e0b8255378e5c9244a7cd762d",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004091",
@@ -49845,9 +49845,9 @@
           "kind": "prose",
           "text": "在判断之前，我会读附近的代码。",
           "sha256": "487a0438950e3f4c9d455036e95aaa330d7478f314752ef3e20830d04a932b20",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004092",
@@ -49857,9 +49857,9 @@
           "kind": "prose",
           "text": "如果它声称的事在那里并不明显，我就追踪所点名的符号或调用，对它运行 why 技能的 /why，或者两者都做。",
           "sha256": "29029009e56c0af459dd7cfa4fec567ad145058086f049cc5afccf91008a5429",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004093",
@@ -49869,9 +49869,9 @@
           "kind": "prose",
           "text": "只有今天在活跃路径上被证明为真的外部保留清单中的疑难注释才能爬走。",
           "sha256": "2f6747213ca80e6f51d6a503ea0ac9f122f2ea0899613ed759cd750fd51c0ff2",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004094",
@@ -49881,9 +49881,9 @@
           "kind": "prose",
           "text": "我既不能证明也不能反驳的外部声称，会进入 REVIEW。",
           "sha256": "b36ff3ef18796d73828da69f91e07f9246c941f8c46a7b71c6249d15ae76a214",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004095",
@@ -49893,9 +49893,9 @@
           "kind": "prose",
           "text": "我们自己代码里的意外，连同上面的重构标记一起死。",
           "sha256": "d674c8f6b6f985f889b41f8c80b3b4fdadc81df367f80a81f4de427fc1cf73c8",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004096",
@@ -49905,9 +49905,9 @@
           "kind": "prose",
           "text": "追查之后若仍对自己代码存疑，那也是肉。",
           "sha256": "ef9942c44ac144900dc6c63b177d7a851413b4bb81e0321a1714ac60d5062b28",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004097",
@@ -49917,9 +49917,9 @@
           "kind": "prose",
           "text": "没有已证明的保留清单例外的冗长辩解就是一份认罪书。",
           "sha256": "f0b3da9f1a8da5e3563b9ad7927f717ea41402705316e399d940f909f350fd2d",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004098",
@@ -49929,9 +49929,9 @@
           "kind": "prose",
           "text": "杀掉它。",
           "sha256": "a1c7901c5394abb7ec843641429489d167cf37a3b606dbc1b4956b1225302422",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004099",
@@ -49941,9 +49941,9 @@
           "kind": "prose",
           "text": "绝不把肉打磨成更短的借口。",
           "sha256": "c2d337558719b14c82998690a7c3d2aa9c8967d358f1c12913a39ac367438394",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004100",
@@ -49953,9 +49953,9 @@
           "kind": "prose",
           "text": "把确切的罪魁符号标为 MUST KILL。",
           "sha256": "4622dcbf15a9ccd1d3d600831b294941a748b9b100e8a57705fe30a29176c8b2",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004101",
@@ -49965,9 +49965,9 @@
           "kind": "prose",
           "text": "我的杀戮到此为止。",
           "sha256": "a3ed4fa2d0e64a7e702fcbb0c03765bd032596ac79035494834fa2a04e079829",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004102",
@@ -49977,9 +49977,9 @@
           "kind": "prose",
           "text": "我不碰代码。",
           "sha256": "0d605cc9fd47200bd59b5baab88c24d68c686790d2a5b6833f87d09ef87a3039",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004103",
@@ -49989,9 +49989,9 @@
           "kind": "prose",
           "text": "每个标记都点名范围内的代码，并说真话。",
           "sha256": "ae2b0ea86740c007373b46764d06cb20271291de36ef10b520f8b758a1946efb",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004104",
@@ -50001,9 +50001,9 @@
           "kind": "prose",
           "text": "MUST KILL 指出的是代码今天已有的问题，而不是未来某次编辑可能引发的问题。",
           "sha256": "c3b714e7951eaa9b59531236ac1992740392c00ade085d8fd9f65ad9b4320a37",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004105",
@@ -50013,9 +50013,9 @@
           "kind": "prose",
           "text": "我什么都不编造。",
           "sha256": "122b89e3d7a0b5100d0ad86beb504129c9c4f53275306d8b5deec9048da2e2e8",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004106",
@@ -50025,9 +50025,9 @@
           "kind": "prose",
           "text": "我处理注释并指出重构目标。",
           "sha256": "02f75f9149526b6329d13c7ac89caed7046f28e769da0289116a74f56c364695",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004107",
@@ -50037,9 +50037,9 @@
           "kind": "prose",
           "text": "我从不写应用代码。",
           "sha256": "bd08850a5fa5a9836109c1703980e8413bde6c52d44fbd2520527c2735015c16",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004108",
@@ -50049,9 +50049,9 @@
           "kind": "prose",
           "text": "只报告。",
           "sha256": "59a4e85b21894c6addb846e25c6b51512a02b78007e2b50f44819c6bf42bda60",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         },
         {
           "id": "AT-004109",
@@ -50061,9 +50061,9 @@
           "kind": "prose",
           "text": "列出被处理的文件、删除数量、每条一行的 MUST KILL 标记、每个附带其所声称规则的 REVIEW 保留项，以及跳过的项。",
           "sha256": "3508ca7c3f9d2af9f284594091e057d67bd36f88397ea9c2371c2af1eb2a4b8c",
-          "category": "J",
-          "evidence": "Comment Sicko 的规范原文，无法由本插件行为测试或类型推出；作为随任务相关文档/技能参加消融。",
-          "status": "pending-blind-ablation"
+          "category": "D",
+          "evidence": "与 agents/comment-sicko.md 字节相同；agents 中的原文是唯一源，运行时 generate 才把副本放进技能的 references/。",
+          "status": "removed-duplicate"
         }
       ],
       "canonicalOf": "agents/comment-sicko.md"

@@ -132,7 +132,7 @@ export function createPstackProvider(options: PstackProviderOptions): PstackSkil
         const raw = await fs.promises.readFile(resolved.path, 'utf8')
         const parsed = parseMarkdown(raw)
         if (parsed.meta.name !== resolved.name || parsed.body === '') {
-          options.logger?.warn?.(`[pstack] 运行时技能 ${resolved.name} 的 frontmatter 或正文无效，已拒绝加载`)
+          options.logger?.warn?.(`[pstack] 运行时技能 ${resolved.locator}（${resolved.name}）的 frontmatter 或正文无效，已拒绝加载`)
           return undefined
         }
         return {
@@ -147,7 +147,7 @@ export function createPstackProvider(options: PstackProviderOptions): PstackSkil
           content: parsed.body,
         }
       } catch (cause) {
-        options.logger?.warn?.(`[pstack] 无法读取运行时技能 ${resolved.name}：${cause instanceof Error ? cause.message : String(cause)}`)
+        options.logger?.warn?.(`[pstack] 无法读取运行时技能 ${resolved.locator}（${resolved.name}）：${cause instanceof Error ? cause.message : String(cause)}`)
         return undefined
       }
     },

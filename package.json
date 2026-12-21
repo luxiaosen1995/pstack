@@ -16,8 +16,6 @@
     "lib",
     "runtime",
     "cordis.patch.yml",
-    "docs/harness/dsh.md",
-    "README.md",
     "LICENSE"
   ],
   "dsh": {

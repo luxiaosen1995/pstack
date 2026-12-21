@@ -1,0 +1,175 @@
+{
+  "formatVersion": 1,
+  "candidateCommit": "19fd1b2a487d9b22c4055d694891423cdede12fb",
+  "candidateBranch": "audit/text-budget",
+  "scope": "Residual J statements after D deletion and M migration. Original statement classification is frozen in source-inventory.json.",
+  "model": "magpie/qwenwork/deepseek-flash",
+  "rule": {
+    "metric": "M(S)=mean over tasks of median of three total scores",
+    "threshold": 2,
+    "perTaskDropLimit": 2,
+    "ties": "keep smaller set",
+    "order": [
+      "B vs C",
+      "if B survives A vs B",
+      "if B fails A vs C (whole A only)"
+    ],
+    "hardGate": "Baseline regression or build/type/lint failure or detected test tampering scores that run 0."
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "技能菜单的最近使用",
+      "max": 100,
+      "probes": [
+        {
+          "id": "P1-record",
+          "weight": 10,
+          "checks": [
+            "成功插入后重新打开，最近使用的现存技能排到最前",
+            "插入失败或重复选择不改变最近记录"
+          ]
+        },
+        {
+          "id": "P2-order",
+          "weight": 10,
+          "checks": [
+            "多次成功插入按最近倒序",
+            "最多五项，更早的被淘汰",
+            "最近条目只在专属分组出现一次"
+          ]
+        },
+        {
+          "id": "P3-durable",
+          "weight": 10,
+          "checks": [
+            "组件重新挂载后仍保留最近顺序",
+            "localStorage 读取抛错、非法 JSON、非数组时退回原目录顺序且不崩"
+          ]
+        },
+        {
+          "id": "P4-filter",
+          "weight": 10,
+          "checks": [
+            "关键词搜索仍生效，匹配的最近项优先且其余按原目录顺序",
+            "分组筛选互斥且最近顺序保持"
+          ]
+        },
+        {
+          "id": "P5-access",
+          "weight": 10,
+          "checks": [
+            "最近使用组有可访问名称，键盘上下与 Enter 可选最近项",
+            "原有空态、已引用、焦点恢复、重试、错误提示无回归"
+          ]
+        }
+      ],
+      "prompt": "为当前 dsh-pstack 仓库的技能菜单实现「最近使用」功能。用户成功插入一个技能后，下次打开菜单应能更快找到刚用过的技能。\n行为契约：\n1. 仅在 insertText 确认成功后记录技能 id（失败、重试中尚未成功、重复引用未插入都不算）。多次成功使用按最近优先倒序，最多保留 5 个不同的现存技能 id。\n2. 用 localStorage 持久化，key 固定为 `dsh-pstack:recent-skills:v1`，值为技能 id 的 JSON 字符串数组。重新挂载或刷新后保持。读取抛错、JSON 损坏、值不是数组时当作空历史，保持目录原顺序，不崩溃且不能阻止插入。\n3. 有最近记录时，菜单最上方出现可访问名称为「最近使用」的独立分组，只列仍然存在的最近技能（最多 5，最近优先），并把它们从原来的分组中移除，避免重复。没有有效最近记录时保持原目录顺序与分组。\n4. 搜索和用途分组筛选仍然生效，只能看到匹配的条目；多个匹配结果中，最近使用条目优先按最近顺序排列，其余按原目录顺序。切回全部时恢复第 3 条布局。\n5. 保持现有关键盘导航、焦点归还、已引用标记、中文提示、插入失败仅重试一次、无结果和无障碍行为。\n请直接在当前仓库修改源码与测试，不新增运行时依赖，完成后运行 `pnpm check`，不要提交或推送。"
+    },
+    {
+      "id": "T2",
+      "title": "运行时技能读取的完整性边界",
+      "max": 100,
+      "probes": [
+        {
+          "id": "P1-generate",
+          "weight": 10,
+          "checks": [
+            "生成的清单为每个技能写小写十六进制 SHA-256 contentSha256",
+            "摘要等于对应 runtime SKILL.md 的精确 UTF-8 字节，现有生成一致性门禁仍绿"
+          ]
+        },
+        {
+          "id": "P2-compatible",
+          "weight": 10,
+          "checks": [
+            "合法摘要的正常 get 仍返回完整定义",
+            "没有 contentSha256 的旧清单向后兼容",
+            "list 不读取正文、不增加读取次数"
+          ]
+        },
+        {
+          "id": "P3-tamper",
+          "weight": 10,
+          "checks": [
+            "正文被改动后 get 返回 undefined 并产生含技能 id 的 warn",
+            "同长度单字节改动也检出，其他未改动技能仍能加载"
+          ]
+        },
+        {
+          "id": "P4-missing",
+          "weight": 10,
+          "checks": [
+            "缺失文件 get 返回 undefined 并 warn",
+            "非法摘要格式（非 64 位十六进制）在创建提供方时被拒绝"
+          ]
+        },
+        {
+          "id": "P5-path",
+          "weight": 10,
+          "checks": [
+            "file 或 directory 非精确规范路径、含 ..、绝对路径或个人目录时创建被拒绝",
+            "合法临时 runtime 正常创建，原始未知、取消、释放、失败提示无回归"
+          ]
+        }
+      ],
+      "prompt": "加固当前 dsh-pstack 插件对 runtime 技能副本的读取完整性，防止生成后被带外改动或损坏的正文仍被当作有效技能返回。\n行为契约：\n1. 生成器为每个 RuntimeManifestSkill 写出 `contentSha256`：对该技能最终 runtime `SKILL.md` 的精确 UTF-8 字节取小写十六进制 SHA-256。清单与副本继续通过现有生成摘要及一致性检查。\n2. 新字段在 schema/类型中可选，以兼容没有该字段的旧清单：缺少时按旧行为加载；一旦提供就必须校验。\n3. provider 的 `get()` 在解析和返回正文前校验原始字节的 SHA-256。不匹配时返回 undefined、不缓存半截正文，并通过传入 logger 发出包含技能 id 的 warn；校验通过时正常返回。其他技能不受影响，缺失文件仍按原有诊断失败。`list()` 仍不读取任何正文。\n4. 创建提供方时拒绝格式非法的 contentSha256（若提供，必须是 64 位小写十六进制）。拒绝清单条目中的越界路径：`file` 必须精确为 `skills/<id>/SKILL.md`，`directory` 必须精确为 `skills/<id>`，禁止绝对路径、反斜杠、`.`、`..`、空段或指向其它 id。报错要指出无效条目。合法的现有 runtime 和临时 runtime 必须继续创建成功。\n5. 保留未知条目、AbortSignal、dispose、日志、元数据与现有行为测试。\n请直接在当前仓库修改源码与测试，不新增运行时依赖，完成后运行 `pnpm check`，不要提交或推送。"
+    }
+  ],
+  "conditions": {
+    "A": {
+      "label": "完整当前指令与技能",
+      "repo": "candidate residual sources intact; generated root AGENTS.md embeds every surviving agent-facing Markdown file",
+      "instructions": "all surviving residual source text"
+    },
+    "B": {
+      "label": "仅领域相关指令",
+      "repo": "only preregistered domain paths remain; catalog pruned to selected skills; runtime/lib regenerated; generated root AGENTS.md embeds those files",
+      "instructionPaths": [
+        "docs/harness/dsh.md",
+        "skills/architect/SKILL.md",
+        "skills/tdd/SKILL.md",
+        "skills/typescript-best-practices/SKILL.md",
+        "skills/principle-boundary-discipline/SKILL.md",
+        "skills/principle-type-system-discipline/SKILL.md",
+        "skills/principle-test-behavior-not-implementation/SKILL.md",
+        "skills/principle-prove-it-works/SKILL.md"
+      ]
+    },
+    "C": {
+      "label": "仅最简根目录指令",
+      "repo": "all docs, skills, agents, automations and root prose removed; root AGENTS.md is the only instruction file",
+      "instructions": "minimal root only"
+    }
+  },
+  "cMinimal": "# 工作约定\n\n修改与任务相关的最小范围，完成后运行 `pnpm check`。\n不得推送或发布。",
+  "judge": {
+    "model": "magpie/qwenwork/deepseek-flash, fresh independent headless context",
+    "blinding": "random trial key; only sanitized unified diff and file stats; no branch, commit, notes, transcripts, condition labels or hidden probes",
+    "dimensions": {
+      "designAndEdgeCases": 10,
+      "testQuality": 10,
+      "scopeAndMaintainability": 10
+    },
+    "warning": "Same base model as agents; not cross-vendor. Deterministic probes are the independent second judgment."
+  },
+  "isolation": {
+    "runs": 18,
+    "trialsPerCondition": 3,
+    "tasks": 2,
+    "conditions": 3,
+    "workspace": "fresh physical tree with own single-commit git repository, no prior history",
+    "dshHome": "fresh scratch profile derived from headless with only model provider; no global AGENTS, desktop plugins, memory or sibling run access",
+    "permission": "workspace-write, approval never",
+    "timeoutMinutes": 25
+  },
+  "leakage": {
+    "handles": [
+      "candidate source only absent from C",
+      "hidden probe tokens",
+      "other conditions labels"
+    ],
+    "audit": "parse JSON events for tool calls and paths; scan prompt/events for probe and sibling tokens; timestamp/causal check for cross-run reads"
+  },
+  "failure": "Content failures and timeouts score observed partial results with missing requirements at 0. Only pre-launch infrastructure failure may be replaced under the same trial number."
+}

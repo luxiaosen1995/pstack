@@ -1,0 +1,7 @@
+{
+  "tier": "C",
+  "retainedPrefixes": [
+    "AGENTS.md"
+  ],
+  "reason": "预登记消融结论（19fd1b2a）：C M=97，B M=97、A M=86.5；门槛2分，平局保留更小的 C，删除全部残余原文，仅保留 112 字节最小根指令 AGENTS.md。"
+}

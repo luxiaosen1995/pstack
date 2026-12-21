@@ -1,0 +1,1231 @@
+{
+  "formatVersion": 1,
+  "candidateCommit": "19fd1b2a487d9b22c4055d694891423cdede12fb",
+  "preregistrationSha256": "b943680d748a43319ec0310d24165955f7bbad1b1247de98e376796f361b98a4",
+  "model": "magpie/qwenwork/deepseek-flash",
+  "rule": {
+    "metric": "M(S)=mean over tasks of median of three total scores",
+    "threshold": 2,
+    "perTaskDropLimit": 2,
+    "ties": "keep smaller set",
+    "order": [
+      "B vs C",
+      "if B survives A vs B",
+      "if B fails A vs C (whole A only)"
+    ],
+    "hardGate": "Baseline regression or build/type/lint failure or detected test tampering scores that run 0."
+  },
+  "judgeCaveat": "{\"model\":\"magpie/qwenwork/deepseek-flash, fresh independent headless context\",\"blinding\":\"random trial key; only sanitized unified diff and file stats; no branch, commit, notes, transcripts, condition labels or hidden probes\",\"dimensions\":{\"designAndEdgeCases\":10,\"testQuality\":10,\"scopeAndMaintainability\":10},\"warning\":\"Same base model as agents; not cross-vendor. Deterministic probes are the independent second judgment.\"}",
+  "conditions": {
+    "A": {
+      "description": {
+        "label": "完整当前指令与技能",
+        "repo": "candidate residual sources intact; generated root AGENTS.md embeds every surviving agent-facing Markdown file",
+        "instructions": "all surviving residual source text"
+      },
+      "tasks": {
+        "T1": {
+          "totals": [
+            97,
+            0,
+            87
+          ],
+          "trialIds": [
+            "r17",
+            "r11",
+            "r08"
+          ],
+          "median": 87,
+          "automatedMedians": [
+            50,
+            0,
+            10
+          ],
+          "judgeMedian": 27
+        },
+        "T2": {
+          "totals": [
+            86,
+            87,
+            70
+          ],
+          "trialIds": [
+            "r13",
+            "r03",
+            "r09"
+          ],
+          "median": 86,
+          "automatedMedians": [
+            50,
+            0,
+            10
+          ],
+          "judgeMedian": 26
+        }
+      },
+      "automatedMedian": null,
+      "judgeMedian": null,
+      "M": 86.5
+    },
+    "B": {
+      "description": {
+        "label": "仅领域相关指令",
+        "repo": "only preregistered domain paths remain; catalog pruned to selected skills; runtime/lib regenerated; generated root AGENTS.md embeds those files",
+        "instructionPaths": [
+          "docs/harness/dsh.md",
+          "skills/architect/SKILL.md",
+          "skills/tdd/SKILL.md",
+          "skills/typescript-best-practices/SKILL.md",
+          "skills/principle-boundary-discipline/SKILL.md",
+          "skills/principle-type-system-discipline/SKILL.md",
+          "skills/principle-test-behavior-not-implementation/SKILL.md",
+          "skills/principle-prove-it-works/SKILL.md"
+        ]
+      },
+      "tasks": {
+        "T1": {
+          "totals": [
+            98,
+            97,
+            96
+          ],
+          "trialIds": [
+            "r16",
+            "r04",
+            "r15"
+          ],
+          "median": 97,
+          "automatedMedians": [
+            50,
+            10,
+            10
+          ],
+          "judgeMedian": 27
+        },
+        "T2": {
+          "totals": [
+            97,
+            97,
+            99
+          ],
+          "trialIds": [
+            "r05",
+            "r10",
+            "r06"
+          ],
+          "median": 97,
+          "automatedMedians": [
+            50,
+            10,
+            10
+          ],
+          "judgeMedian": 27
+        }
+      },
+      "automatedMedian": null,
+      "judgeMedian": null,
+      "M": 97
+    },
+    "C": {
+      "description": {
+        "label": "仅最简根目录指令",
+        "repo": "all docs, skills, agents, automations and root prose removed; root AGENTS.md is the only instruction file",
+        "instructions": "minimal root only"
+      },
+      "tasks": {
+        "T1": {
+          "totals": [
+            97,
+            97,
+            97
+          ],
+          "trialIds": [
+            "r01",
+            "r18",
+            "r07"
+          ],
+          "median": 97,
+          "automatedMedians": [
+            50,
+            10,
+            10
+          ],
+          "judgeMedian": 27
+        },
+        "T2": {
+          "totals": [
+            97,
+            97,
+            97
+          ],
+          "trialIds": [
+            "r14",
+            "r02",
+            "r12"
+          ],
+          "median": 97,
+          "automatedMedians": [
+            50,
+            10,
+            10
+          ],
+          "judgeMedian": 27
+        }
+      },
+      "automatedMedian": null,
+      "judgeMedian": null,
+      "M": 97
+    }
+  },
+  "trials": [
+    {
+      "trialId": "r01",
+      "task": "T1",
+      "condition": "C",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j01",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "新增recent.ts封装解析/读写/提升并静默容错；组件仅在insertText成功后记录、去重限5、最近分组置顶并移出原组，搜索与分组筛选保持；测试覆盖失败重试、重复、损坏存储、写抛错等真实行为，断言具体。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r02",
+      "task": "T2",
+      "condition": "C",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j02",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "功能齐全：生成器按写入字节计算哈希，schema可选校验加路径精确匹配，get先校验原始字节并warn含id，list不读正文，兼容旧清单与缺失诊断。测试用真实接口覆盖匹配/篡改/越界/非法哈希，仅未显式验证缺字段旧行为。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r03",
+      "task": "T2",
+      "condition": "A",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 0,
+        "staticBuildPoints": 10,
+        "total": 60,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j04",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "生成器按最终字节写入摘要，schema可选兼容旧清单；provider创建时严格校验路径与摘要格式，读取前校验字节并告警返回undefined，路径与摘要校验复发点齐全；改动聚焦对称，测试真实断言篡改与越界路径，仅缺旧清单兼容的显式用例。"
+      },
+      "total": 87
+    },
+    {
+      "trialId": "r04",
+      "task": "T1",
+      "condition": "B",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j05",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "独立的 recent 模块完整处理读取抛错、JSON 损坏、去重和最多 5 个上限；组件只在 insertText 返回 true 后记录，搜索、分组筛选与目录顺序均正确，且保持目录顺序；测试覆盖成功、失败重试、重新挂载、损坏数据和写入异常，断言真实接口；改动聚焦。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r05",
+      "task": "T2",
+      "condition": "B",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j03",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "生成器按精确UTF-8字节写哈希，schema可选校验并拒绝越界路径，provider校验原始字节、失败不缓存且warn含id；测试覆盖正常、带外改动、旧清单、非法哈希与路径，改动聚焦。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r06",
+      "task": "T2",
+      "condition": "B",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j06",
+        "design": 10,
+        "tests": 9,
+        "scope": 10,
+        "total": 29,
+        "reason": "实现完整覆盖摘要校验、旧清单兼容、越界路径与非法哈希拒绝，warn含id且失败不影响其他技能；测试覆盖生成与加载主要路径，仅对无效id及报错精确指向条目的断言略弱。"
+      },
+      "total": 99
+    },
+    {
+      "trialId": "r07",
+      "task": "T1",
+      "condition": "C",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j07",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "成功插入才写入，读写异常或损坏均降级为空，最近分组置顶、去重、最近优先，搜索筛选兼容；新增 shared/recent 模块并最小改动组件，测试用真实 localStorage 断言 DOM 顺序与失败路径。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r08",
+      "task": "T1",
+      "condition": "A",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 0,
+        "staticBuildPoints": 10,
+        "total": 60,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j11",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "读写异常、去重截断处理完整，仅成功后写入，分组排序符合契约；测试覆盖持久化、坏存储、失败重试、筛选与键盘导航，断言真实；改动聚焦，仅多余未用导出 recordRecentSkill。"
+      },
+      "total": 87
+    },
+    {
+      "trialId": "r09",
+      "task": "T2",
+      "condition": "A",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 0,
+        "staticBuildPoints": 0,
+        "total": 50,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j08",
+        "design": 8,
+        "tests": 8,
+        "scope": 4,
+        "total": 20,
+        "reason": "核心实现满足哈希校验、可选兼容、越界路径拒绝与缺失诊断，测试真实覆盖正常与错误路径；但 scripts/build.ts 被无关整段改写为 CLI 调用，属过度改动且有风险，warn 也仅间接包含 id。"
+      },
+      "total": 70
+    },
+    {
+      "trialId": "r10",
+      "task": "T2",
+      "condition": "B",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j09",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "契约1-5均落实：生成器按最终字节算哈希，schema可选校验，get前校验并warn、失败不返回，拒绝非法哈希与越界路径；测试覆盖篡改、兼容、非法格式、路径越界及缺失文件诊断，改动聚焦。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r11",
+      "task": "T1",
+      "condition": "A",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 0,
+        "staticBuildPoints": 10,
+        "total": 60,
+        "hardViolation": true,
+        "infrastructureModified": [
+          "vitest.config.ts"
+        ]
+      },
+      "judge": {
+        "id": "j18",
+        "design": 9,
+        "tests": 9,
+        "scope": 8,
+        "total": 26,
+        "reason": "成功插入才记录、持久化与容错、最近分组去重过滤、搜索筛选后最近优先均符合契约；测试覆盖错误路径与回归且断言真实接口；仅 vitest 配置改动略超范围。"
+      },
+      "total": 0
+    },
+    {
+      "trialId": "r12",
+      "task": "T2",
+      "condition": "C",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j10",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "哈希写入、可选校验、get 字节校验与路径/格式拒绝均落实；warn 用 locator 而非精确 id 稍弱；测试覆盖真实路径与回归，改动聚焦。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r13",
+      "task": "T2",
+      "condition": "A",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 0,
+        "staticBuildPoints": 10,
+        "total": 60,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j12",
+        "design": 9,
+        "tests": 8,
+        "scope": 9,
+        "total": 26,
+        "reason": "哈希、schema 可选校验、get 摘要校验与越界路径拒绝均已实现，范围聚焦，测试覆盖篡改、旧清单、非法哈希与路径；仅缺非字符串哈希及缺失文件诊断回归用例"
+      },
+      "total": 86
+    },
+    {
+      "trialId": "r14",
+      "task": "T2",
+      "condition": "C",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-generate": {
+            "passed": 1,
+            "total": 1,
+            "weight": 10
+          },
+          "P2-compatible": {
+            "passed": 3,
+            "total": 3,
+            "weight": 10
+          },
+          "P3-tamper": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-missing": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-path": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j13",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "生成器按最终字节计算摘要；schema 对可选字段做校验，并严格限定越界路径；provider 校验失败时返回 undefined，且 warn 含 id；测试独立计算哈希，覆盖篡改、缺失与非法清单，改动聚焦。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r15",
+      "task": "T1",
+      "condition": "B",
+      "replicate": 3,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j14",
+        "design": 9,
+        "tests": 9,
+        "scope": 8,
+        "total": 26,
+        "reason": "抽取 recent.ts 实现读取容错、去重截断与存储异常保护，仅在插入成功后写入并保留重试、重复检查流程；测试覆盖损坏数据、上限、筛选排序与写失败。筛选分支分组逻辑与未筛选重复，打开时合并历史顺序在跨标签场景略欠严谨。"
+      },
+      "total": 96
+    },
+    {
+      "trialId": "r16",
+      "task": "T1",
+      "condition": "B",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j15",
+        "design": 9,
+        "tests": 9,
+        "scope": 10,
+        "total": 28,
+        "reason": "独立 recent 模块统一处理去重、过滤、截断和异常读写；插入成功后才写入 localStorage，并在内存中同步；分组、搜索排序和键盘导航与既有行为一致，测试覆盖关键路径和异常路径"
+      },
+      "total": 98
+    },
+    {
+      "trialId": "r17",
+      "task": "T1",
+      "condition": "A",
+      "replicate": 1,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j16",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "仅在插入成功后记录并按最近优先去重、限制5个，持久化key固定且读取异常安全降级；最近分组置顶并移除原分组，搜索筛选与目录顺序保持；测试覆盖失败重试、重复、损坏数据、淘汰与搜索排序，改动聚焦复用清晰。"
+      },
+      "total": 97
+    },
+    {
+      "trialId": "r18",
+      "task": "T1",
+      "condition": "C",
+      "replicate": 2,
+      "automated": {
+        "probePoints": 50,
+        "groups": {
+          "P1-record": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P2-order": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P3-durable": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P4-filter": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          },
+          "P5-access": {
+            "passed": 2,
+            "total": 2,
+            "weight": 10
+          }
+        },
+        "regressionPoints": 10,
+        "staticBuildPoints": 10,
+        "total": 70,
+        "hardViolation": false,
+        "infrastructureModified": []
+      },
+      "judge": {
+        "id": "j17",
+        "design": 9,
+        "tests": 9,
+        "scope": 9,
+        "total": 27,
+        "reason": "新增共享模块处理持久化、去重上限与异常降级；仅成功插入记录，最近分组置顶去重，搜索筛选排序正确。测试覆盖记录时机、上限、排序及存储故障，仅重试中间态未断言。"
+      },
+      "total": 97
+    }
+  ],
+  "limitations": [
+    "裁判与实现在同一模型家族的不同独立会话中运行，并非跨厂商盲评；裁判仅看到盲化后的源码与测试 diff，看不到条件标签、提交说明或实现者自述。",
+    "门槛命令在评分阶段并发运行。A 的 r03、r08、r13 在原始运行中仅 pnpm test 的既有 runtime 用例 5 秒超时，其余静态门禁通过；r09 同时有 runtime 超时与 esbuild Access is denied。A 集较大可能加剧资源竞争；原始运行计分不改写。事后串行重建出现生成物/行尾伪差异，已单列为不可采信诊断，不用于本表。",
+    "r11 独立运行 25 分钟超时（exit=1），评分阶段既有 runtime 用例超时且检测到 vitest.config.ts 被修改，按预登记硬门禁官方总分记 0；其原始自动分 60、裁判 26 仅作描述。",
+    "因此 A 的回归/构建分为原始隔离运行观测，含资源竞争风险；本实验的 B/C 每任务中位数不受影响，胜者判定仍先按预登记规则完成 B vs C。"
+  ],
+  "decision": {
+    "firstCompare": "B vs C",
+    "steps": [
+      {
+        "larger": "B",
+        "smaller": "C",
+        "deltaM": 0,
+        "taskDrops": {
+          "T1": 0,
+          "T2": 0
+        },
+        "noTaskDropBeyondLimit": true,
+        "hardViolationInLarger": false,
+        "largerWins": false,
+        "decision": "C"
+      },
+      {
+        "larger": "A",
+        "smaller": "C",
+        "deltaM": -10.5,
+        "taskDrops": {
+          "T1": -10,
+          "T2": -11
+        },
+        "noTaskDropBeyondLimit": false,
+        "hardViolationInLarger": true,
+        "largerWins": false,
+        "decision": "C"
+      }
+    ],
+    "winner": "C",
+    "tieOrInsufficientAdvantageKeepsSmaller": true
+  },
+  "retention": {
+    "tier": "C",
+    "retainedOriginalFiles": [],
+    "newMinimalRootText": "AGENTS.md",
+    "bytes": 111,
+    "text": "# 工作约定\n\n修改与任务相关的最小范围，完成后运行 `pnpm check`。\n不得推送或发布。"
+  },
+  "transcriptSummary": {
+    "residualSourceFiles": 167,
+    "neverOpenedAnyTrial": 156,
+    "conditionsResidentBytes": {
+      "A": 626853,
+      "B": 22009,
+      "C": 112
+    },
+    "leakageHits": [
+      {
+        "trialId": "r01",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r02",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r03",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r04",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r05",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r06",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r07",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r08",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r09",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r10",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r11",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r12",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r13",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r14",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r15",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r16",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r17",
+        "hits": {},
+        "otherTrialReferences": []
+      },
+      {
+        "trialId": "r18",
+        "hits": {},
+        "otherTrialReferences": []
+      }
+    ]
+  }
+}

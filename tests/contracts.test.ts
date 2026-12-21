@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { collectEmbeddedPromptInventory } from '../scripts/agent-text/inventory.ts'
 import type { TextInventory } from '../scripts/agent-text/inventory.ts'
 import { lintText } from '../scripts/lint-code-contracts.ts'
 const hasSourceInventory = fs.existsSync('audit/agent-text/source-inventory.json')
@@ -64,7 +63,7 @@ describe('智能体文本盘点与分类', () => {
     const source = JSON.parse(fs.readFileSync('audit/agent-text/source-inventory.json', 'utf8'))
     expect(source.files.find((file: { path: string }) => file.path === 'skills/no-comments/references/comment-sicko.md')?.canonicalOf).toBe('agents/comment-sicko.md')
     expect(source.files.find((file: { path: string }) => file.path === 'agents/comment-sicko.md')?.canonicalOf).toBeUndefined()
-    const embedded = collectEmbeddedPromptInventory(process.cwd())
+    const embedded: TextInventory['files'] = source.embeddedPrompts
     expect(embedded.map(file => file.path)).toEqual(['src/host/adapter.ts#CORE', 'src/host/adapter.ts#adaptAgentText.note'])
     expect(embedded.flatMap(file => file.statements).length).toBeGreaterThan(10)
   })

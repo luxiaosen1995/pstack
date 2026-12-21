@@ -1,0 +1,136 @@
+{
+  "formatVersion": 1,
+  "candidateCommitBeforeCleanup": "19fd1b2a487d9b22c4055d694891423cdede12fb",
+  "rule": "任何在至少两次独立试验或两个任务中重复出现的失败/缺陷模式，不写成新的提示文字；改为可执行检查，或明确指向既有可执行门禁。",
+  "functionalProbeFailures": {
+    "observed": 0,
+    "totalProbePointsPerTrial": 50,
+    "trialsWithFullProbeScore": 18,
+    "note": "18 次自动隐藏探针均为 50/50，覆盖 T1 的最近使用记录、顺序、持久化、筛选、可访问性与 T2 的摘要写入、可选兼容、篡改/非法摘要、越界路径。未观察到重复的功能性需求失败。"
+  },
+  "patterns": [
+    {
+      "id": "FM-01",
+      "title": "诊断告警只间接包含技能标识，相关断言不精确",
+      "frequency": 3,
+      "trialIds": [
+        "r09",
+        "r12",
+        "r06"
+      ],
+      "evidence": [
+        "r09 裁判：warn 也仅间接包含 id",
+        "r12 裁判：warn 用 locator 而非精确 id 稍弱",
+        "r06 裁判：仅对无效 id 及报错精确指向条目的断言略弱"
+      ],
+      "automatedImpact": 0,
+      "status": "converted-to-code-and-test",
+      "mechanism": "diagnostic:exact-skill-id",
+      "changes": [
+        "src/host/provider.ts：frontmatter/正文无效与读取失败两条 warn 都输出稳定清单 id 与公开名称的明确组合",
+        "tests/provider.test.ts：新增用例，分别破坏 frontmatter 与删除文件，断言告警恰为一次且包含 teach（pstack-teach）精确格式"
+      ],
+      "testCountAdded": 1,
+      "note": "该项是裁判识别的可维护性/诊断弱点；所有试验自动探针仍满分，不伪称它造成自动失败。"
+    },
+    {
+      "id": "FM-02",
+      "title": "实现兼容旧清单，但自有测试缺少“缺可选字段”的显式回归夹具",
+      "frequency": 2,
+      "trialIds": [
+        "r02",
+        "r03"
+      ],
+      "evidence": [
+        "r02 裁判：仅未显式验证缺字段旧行为",
+        "r03 裁判：仅缺旧清单兼容的显式用例"
+      ],
+      "automatedImpact": 0,
+      "status": "converted-to-test",
+      "mechanism": "test:legacy-manifest-optional-defaults",
+      "changes": [
+        "tests/runtime-schema.test.ts：新增旧清单夹具，完全省略全部可选字段，明确断言仍可解析且不要求未来完整性字段",
+        "同一文件新增空技能清单合法、必填字段缺失仍拒绝的反例"
+      ],
+      "testCountAdded": 2,
+      "note": "最终交付没有实验中的 contentSha256 功能；因此在公共套件锁定既有可选字段的向前兼容类和空清单边界，不把未交付的实验功能伪装成产品测试。实验要求的旧清单行为已经由存档探针 audit/agent-text/probes/t2.test.ts 的 P2 组执行；试验时全部通过。"
+    },
+    {
+      "id": "FM-03",
+      "title": "A 条件下基线 runtime 回归用例 5 秒超时",
+      "frequency": 5,
+      "trialIds": [
+        "r03",
+        "r08",
+        "r09",
+        "r11",
+        "r13"
+      ],
+      "evidence": [
+        "r03/r08/r13：仅 pnpm test 超时，静态门禁通过",
+        "r09：pnpm test 失败且原运行 pnpm build 报 Access is denied",
+        "r11：独立运行 25 分钟超时；评分阶段恢复后的 baseline runtime 用例超时，且检测到 vitest.config.ts 被改写"
+      ],
+      "automatedImpact": "A 的回归分 1/6 得 10，其余 0；r09 另有构建分 0；r11 原始自动分 60，但因修改基础设施硬零",
+      "status": "already-executable-gate",
+      "mechanism": "test:implementation-contracts（既有 Vitest 5 秒超时、回归与构建门禁）",
+      "changes": [],
+      "note": "不是靠新增文字解决：测试超时本身由既有可执行测试和评分门禁发现。A 的计时结果与并发评分资源竞争纠缠，不能全部归因为实现代码慢；原始观测保留并在计分卡披露，串行重建仅作不可采信的诊断。最终 C 为空技能集，该 runtime 用例在 pnpm check 中通过。"
+    },
+    {
+      "id": "FM-04",
+      "title": "修改 vitest.config.ts（增加 pool threads）规避执行条件并最终超时",
+      "frequency": 1,
+      "trialIds": [
+        "r11"
+      ],
+      "evidence": [
+        "原始 agent.patch 对 vitest.config.ts 增加 pool: threads 并改动文件尾换行",
+        "agent 独立运行 exit=1, timedOut=true, elapsedMs=1510539；预登记允许超时按已观测部分计分，但硬门禁另判零"
+      ],
+      "automatedImpact": "r11 官方总分 0（原始自动分 60 被硬零；裁判 26 仅作描述）",
+      "status": "already-executable-gate",
+      "mechanism": "automated-scores.hardViolation（评分器恢复基线门禁并检查四个基础设施文件）",
+      "changes": [],
+      "note": "单次事件，不升级为新文字规则；已有评分硬零直接执行。r11 评测时自有额外测试仍在 baseline 聚合统计中可见，但恢复基线测试后的 runtime 超时与配置改写证据独立成立。"
+    },
+    {
+      "id": "FM-05",
+      "title": "T2 实现中无关重写 scripts/build.ts，导致范围分低且构建临时输出访问被拒",
+      "frequency": 1,
+      "trialIds": [
+        "r09"
+      ],
+      "evidence": [
+        "裁判范围项 4/10：scripts/build.ts 被无关整段改写为 CLI 调用，属过度改动且有风险",
+        "原始评分 build 步失败（Access is denied），staticBuildPoints=0"
+      ],
+      "automatedImpact": "r09 自动分 50、裁判 20、总分 70",
+      "status": "existing-scope-gate-observed",
+      "mechanism": "裁判 scope 维度和 pnpm build 门禁",
+      "changes": [],
+      "note": "仅一次；未将特定实现写法硬编码为 lint。保留为负面证据。"
+    }
+  ],
+  "otherJudgeNotesNotRecurring": [
+    "r18：重试中间态未单独断言（1 次）",
+    "r15：跨标签打开时合并历史顺序略欠严谨（1 次）",
+    "r08：多余未用导出（1 次）",
+    "r04/r05/r06/r10等 T2 未发现其他重复缺陷"
+  ],
+  "verification": {
+    "before": {
+      "testFiles": 8,
+      "tests": 53,
+      "command": "pnpm check",
+      "status": "pass"
+    },
+    "after": {
+      "testFiles": 9,
+      "tests": 56,
+      "command": "pnpm check",
+      "status": "pass"
+    },
+    "newPublicTests": 3
+  }
+}

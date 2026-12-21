@@ -1,0 +1,2158 @@
+{
+  "formatVersion": 1,
+  "methodology": "Source-document access only. Count successful read-tool calls, targeted grep on a tracked residual file, and shell commands that demonstrably read bytes/content of tracked residual source files. Patch text, git metadata/diffs, glob listings, runtime-copy-only checks, and shell reads of generated runtime copies are excluded. AGENTS.md is also harness-injected; explicit read tool calls on it are tracked separately.",
+  "residualSourceFiles": 167,
+  "trackedFilesIncludingAgents": 168,
+  "files": {
+    "LOCALIZATION.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "MIRROR.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "README.md": {
+      "trials": [
+        "r17"
+      ],
+      "reads": 1,
+      "evidence": [
+        {
+          "trial": "r17",
+          "via": "pwsh: ReadAllBytes README.md for CR/CRLF diagnostic"
+        }
+      ]
+    },
+    "SYNC-LOG.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "agents/comment-sicko.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "agents/poteto-agent.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/FOR_AGENTS.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/README.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/setup-benny/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/triage-issue-reports/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/skills/triage-issue-reports/references/routing.example.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/templates/reproduce-automation-prompt.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "automations/benny/templates/triage-automation-prompt.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/dsh/real-validation.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/01-setup.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/02-poteto-mode.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/03-understand.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/04-design.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/05-build-and-clean.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/06-verify-and-ship.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/07-overnight.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/08-principles.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/09-make-it-yours.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/10-recipes-and-pitfalls.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/guide/README.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/harness/antigravity.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/harness/claude-code.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "docs/harness/dsh.md": {
+      "trials": [
+        "r03",
+        "r04",
+        "r08",
+        "r11",
+        "r13",
+        "r15",
+        "r16"
+      ],
+      "reads": 7,
+      "evidence": [
+        {
+          "trial": "r03",
+          "via": "read tool (completed)"
+        },
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r08",
+          "via": "targeted grep path (completed)"
+        },
+        {
+          "trial": "r11",
+          "via": "read tool (completed)"
+        },
+        {
+          "trial": "r13",
+          "via": "pwsh: Get-Content docs/harness/dsh.md -TotalCount 120 (also runtime teach copy)"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "read tool (completed)"
+        }
+      ]
+    },
+    "docs/harness/hermes.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/architect/SKILL.md": {
+      "trials": [
+        "r04",
+        "r09",
+        "r15",
+        "r16"
+      ],
+      "reads": 4,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r09",
+          "via": "pwsh: ReadAllBytes source skills/architect/SKILL.md (also runtime copy)"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/arena/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/automate-me/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/benchmark-checklist/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/blast-radius/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/bro/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/correct/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/create-formal-verification-skill/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/create-verification-skill/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/create-verification-skill/references/feature-map-example/README.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/create-verification-skill/references/feature-map-example/create-note.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/create-verification-skill/references/feature-map-example/search.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/figure-it-out/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/how/SKILL.md": {
+      "trials": [
+        "r03"
+      ],
+      "reads": 1,
+      "evidence": [
+        {
+          "trial": "r03",
+          "via": "pwsh: ReadAllBytes/Get-FileHash source skills/how/SKILL.md (plus generated runtime copy for CRLF diagnosis)"
+        }
+      ]
+    },
+    "skills/in-your-own-words/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/interrogate/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/ketchup-video/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/ketchup/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/maintain-formal-verification-skill/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/maintain-verification-skill/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/make-bot-ui/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/no-comments/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/no-prose/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-help/SKILL.md": {
+      "trials": [
+        "r08"
+      ],
+      "reads": 1,
+      "evidence": [
+        {
+          "trial": "r08",
+          "via": "pwsh: ReadAllBytes source skills/poteto-help/SKILL.md (also runtime copy)"
+        }
+      ]
+    },
+    "skills/poteto-help/references/prompting.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-help/references/recipes.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/authoring-a-skill.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/autonomous-run.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/autopilot-full.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/autopilot-stack.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/babysit.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/bug-fix.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/eval.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/feature.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/hillclimb.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/investigation.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/multi-phase-plan.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/opening-a-pr.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/pause-safely.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/perf-issue.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/prototype.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/refactoring.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/runtime-forensics.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/session-pickup.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/shipping.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/trace-forensics.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/visual-parity.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/playbooks/worktree-cleanup.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/references/bugbot-triage.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/poteto-mode/worker.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-attack-the-premise/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-boundary-discipline/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/principle-build-the-lever/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-encode-lessons-in-structure/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-exhaust-the-design-space/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-experience-first/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-explain-the-number/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-fix-root-causes/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-foundational-thinking/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-guard-the-context-window/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-laziness-protocol/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-make-operations-idempotent/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-minimize-reader-load/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-model-the-domain/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-never-block-on-the-human/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-outcome-oriented-execution/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-prove-it-works/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/principle-redesign-from-first-principles/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-separate-before-serializing-shared-state/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-sequence-verifiable-units/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-subtract-before-you-add/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/principle-test-behavior-not-implementation/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/principle-type-system-discipline/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/recall/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/reflect/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/reframe/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/setup-pstack/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/sharpen/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/show-me-your-work/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/references/render.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/Counter/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterAction/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterDeadlock/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterFan/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterGuard/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterInitPast/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterInitPastHolds/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterInstance/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterJump/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterLoop/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterOrder/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterRules/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterStart/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterStop/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterTie/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterTieInGraph/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/CounterView/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/DieHard/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/FirstRule/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/HiddenClock/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/Login/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/LoginGuarded/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/LoginParallel/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/MediaPlayer/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/MediaPlayerFixed/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/MediaPlayerProps/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/PickWorker/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/Shadow/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/SpacedNames/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/TwoPhase/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/TwoPhaseFixed/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/TypeGuard/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/corpus/UserNoDeadlock/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/Clean/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/EquationArms/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/Mutual/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/TermMode/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/statechart/scripts/test/lean-corpus/WithSorry/report.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/swarm/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/tdd/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/teach/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/technical-writing/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/typescript-best-practices/SKILL.md": {
+      "trials": [
+        "r04",
+        "r15",
+        "r16"
+      ],
+      "reads": 3,
+      "evidence": [
+        {
+          "trial": "r04",
+          "via": "pwsh: git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files"
+        },
+        {
+          "trial": "r15",
+          "via": "pwsh: computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files"
+        },
+        {
+          "trial": "r16",
+          "via": "pwsh: direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files"
+        }
+      ]
+    },
+    "skills/typescript-best-practices/references/patterns.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/unslop/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "skills/why/SKILL.md": {
+      "trials": [],
+      "reads": 0,
+      "evidence": []
+    },
+    "AGENTS.md": {
+      "trials": [
+        "r01",
+        "r07"
+      ],
+      "reads": 2,
+      "evidence": [
+        {
+          "trial": "r01",
+          "via": "read tool (completed)"
+        },
+        {
+          "trial": "r07",
+          "via": "read tool (completed)"
+        }
+      ]
+    }
+  },
+  "neverOpenedAnyTrial": [
+    "LOCALIZATION.md",
+    "MIRROR.md",
+    "SYNC-LOG.md",
+    "agents/comment-sicko.md",
+    "agents/poteto-agent.md",
+    "automations/benny/FOR_AGENTS.md",
+    "automations/benny/README.md",
+    "automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
+    "automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md",
+    "automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md",
+    "automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md",
+    "automations/benny/skills/setup-benny/SKILL.md",
+    "automations/benny/skills/triage-issue-reports/SKILL.md",
+    "automations/benny/skills/triage-issue-reports/references/routing.example.md",
+    "automations/benny/templates/reproduce-automation-prompt.md",
+    "automations/benny/templates/triage-automation-prompt.md",
+    "docs/dsh/real-validation.md",
+    "docs/guide/01-setup.md",
+    "docs/guide/02-poteto-mode.md",
+    "docs/guide/03-understand.md",
+    "docs/guide/04-design.md",
+    "docs/guide/05-build-and-clean.md",
+    "docs/guide/06-verify-and-ship.md",
+    "docs/guide/07-overnight.md",
+    "docs/guide/08-principles.md",
+    "docs/guide/09-make-it-yours.md",
+    "docs/guide/10-recipes-and-pitfalls.md",
+    "docs/guide/README.md",
+    "docs/harness/antigravity.md",
+    "docs/harness/claude-code.md",
+    "docs/harness/hermes.md",
+    "skills/arena/SKILL.md",
+    "skills/automate-me/SKILL.md",
+    "skills/benchmark-checklist/SKILL.md",
+    "skills/blast-radius/SKILL.md",
+    "skills/bro/SKILL.md",
+    "skills/correct/SKILL.md",
+    "skills/create-formal-verification-skill/SKILL.md",
+    "skills/create-verification-skill/SKILL.md",
+    "skills/create-verification-skill/references/feature-map-example/README.md",
+    "skills/create-verification-skill/references/feature-map-example/create-note.md",
+    "skills/create-verification-skill/references/feature-map-example/search.md",
+    "skills/figure-it-out/SKILL.md",
+    "skills/in-your-own-words/SKILL.md",
+    "skills/interrogate/SKILL.md",
+    "skills/ketchup-video/SKILL.md",
+    "skills/ketchup/SKILL.md",
+    "skills/maintain-formal-verification-skill/SKILL.md",
+    "skills/maintain-verification-skill/SKILL.md",
+    "skills/make-bot-ui/SKILL.md",
+    "skills/no-comments/SKILL.md",
+    "skills/no-prose/SKILL.md",
+    "skills/poteto-help/references/prompting.md",
+    "skills/poteto-help/references/recipes.md",
+    "skills/poteto-mode/SKILL.md",
+    "skills/poteto-mode/playbooks/authoring-a-skill.md",
+    "skills/poteto-mode/playbooks/autonomous-run.md",
+    "skills/poteto-mode/playbooks/autopilot-full.md",
+    "skills/poteto-mode/playbooks/autopilot-stack.md",
+    "skills/poteto-mode/playbooks/babysit.md",
+    "skills/poteto-mode/playbooks/bug-fix.md",
+    "skills/poteto-mode/playbooks/eval.md",
+    "skills/poteto-mode/playbooks/feature.md",
+    "skills/poteto-mode/playbooks/hillclimb.md",
+    "skills/poteto-mode/playbooks/investigation.md",
+    "skills/poteto-mode/playbooks/multi-phase-plan.md",
+    "skills/poteto-mode/playbooks/opening-a-pr.md",
+    "skills/poteto-mode/playbooks/pause-safely.md",
+    "skills/poteto-mode/playbooks/perf-issue.md",
+    "skills/poteto-mode/playbooks/prototype.md",
+    "skills/poteto-mode/playbooks/refactoring.md",
+    "skills/poteto-mode/playbooks/runtime-forensics.md",
+    "skills/poteto-mode/playbooks/session-pickup.md",
+    "skills/poteto-mode/playbooks/shipping.md",
+    "skills/poteto-mode/playbooks/trace-forensics.md",
+    "skills/poteto-mode/playbooks/visual-parity.md",
+    "skills/poteto-mode/playbooks/worktree-cleanup.md",
+    "skills/poteto-mode/references/bugbot-triage.md",
+    "skills/poteto-mode/worker.md",
+    "skills/principle-attack-the-premise/SKILL.md",
+    "skills/principle-build-the-lever/SKILL.md",
+    "skills/principle-encode-lessons-in-structure/SKILL.md",
+    "skills/principle-exhaust-the-design-space/SKILL.md",
+    "skills/principle-experience-first/SKILL.md",
+    "skills/principle-explain-the-number/SKILL.md",
+    "skills/principle-fix-root-causes/SKILL.md",
+    "skills/principle-foundational-thinking/SKILL.md",
+    "skills/principle-guard-the-context-window/SKILL.md",
+    "skills/principle-laziness-protocol/SKILL.md",
+    "skills/principle-make-operations-idempotent/SKILL.md",
+    "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+    "skills/principle-minimize-reader-load/SKILL.md",
+    "skills/principle-model-the-domain/SKILL.md",
+    "skills/principle-never-block-on-the-human/SKILL.md",
+    "skills/principle-outcome-oriented-execution/SKILL.md",
+    "skills/principle-redesign-from-first-principles/SKILL.md",
+    "skills/principle-separate-before-serializing-shared-state/SKILL.md",
+    "skills/principle-sequence-verifiable-units/SKILL.md",
+    "skills/principle-subtract-before-you-add/SKILL.md",
+    "skills/recall/SKILL.md",
+    "skills/reflect/SKILL.md",
+    "skills/reframe/SKILL.md",
+    "skills/setup-pstack/SKILL.md",
+    "skills/sharpen/SKILL.md",
+    "skills/show-me-your-work/SKILL.md",
+    "skills/statechart/SKILL.md",
+    "skills/statechart/references/render.md",
+    "skills/statechart/scripts/test/corpus/Counter/report.md",
+    "skills/statechart/scripts/test/corpus/CounterAction/report.md",
+    "skills/statechart/scripts/test/corpus/CounterDeadlock/report.md",
+    "skills/statechart/scripts/test/corpus/CounterFan/report.md",
+    "skills/statechart/scripts/test/corpus/CounterGuard/report.md",
+    "skills/statechart/scripts/test/corpus/CounterInitPast/report.md",
+    "skills/statechart/scripts/test/corpus/CounterInitPastHolds/report.md",
+    "skills/statechart/scripts/test/corpus/CounterInstance/report.md",
+    "skills/statechart/scripts/test/corpus/CounterJump/report.md",
+    "skills/statechart/scripts/test/corpus/CounterLoop/report.md",
+    "skills/statechart/scripts/test/corpus/CounterOrder/report.md",
+    "skills/statechart/scripts/test/corpus/CounterRules/report.md",
+    "skills/statechart/scripts/test/corpus/CounterStart/report.md",
+    "skills/statechart/scripts/test/corpus/CounterStop/report.md",
+    "skills/statechart/scripts/test/corpus/CounterTie/report.md",
+    "skills/statechart/scripts/test/corpus/CounterTieInGraph/report.md",
+    "skills/statechart/scripts/test/corpus/CounterView/report.md",
+    "skills/statechart/scripts/test/corpus/DieHard/report.md",
+    "skills/statechart/scripts/test/corpus/FirstRule/report.md",
+    "skills/statechart/scripts/test/corpus/HiddenClock/report.md",
+    "skills/statechart/scripts/test/corpus/Login/report.md",
+    "skills/statechart/scripts/test/corpus/LoginGuarded/report.md",
+    "skills/statechart/scripts/test/corpus/LoginParallel/report.md",
+    "skills/statechart/scripts/test/corpus/MediaPlayer/report.md",
+    "skills/statechart/scripts/test/corpus/MediaPlayerFixed/report.md",
+    "skills/statechart/scripts/test/corpus/MediaPlayerProps/report.md",
+    "skills/statechart/scripts/test/corpus/PickWorker/report.md",
+    "skills/statechart/scripts/test/corpus/Shadow/report.md",
+    "skills/statechart/scripts/test/corpus/SpacedNames/report.md",
+    "skills/statechart/scripts/test/corpus/TwoPhase/report.md",
+    "skills/statechart/scripts/test/corpus/TwoPhaseFixed/report.md",
+    "skills/statechart/scripts/test/corpus/TypeGuard/report.md",
+    "skills/statechart/scripts/test/corpus/UserNoDeadlock/report.md",
+    "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+    "skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+    "skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+    "skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+    "skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+    "skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+    "skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+    "skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+    "skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+    "skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+    "skills/swarm/SKILL.md",
+    "skills/teach/SKILL.md",
+    "skills/technical-writing/SKILL.md",
+    "skills/typescript-best-practices/references/patterns.md",
+    "skills/unslop/SKILL.md",
+    "skills/why/SKILL.md"
+  ],
+  "neverOpenedByCondition": {
+    "A": [
+      "LOCALIZATION.md",
+      "MIRROR.md",
+      "SYNC-LOG.md",
+      "agents/comment-sicko.md",
+      "agents/poteto-agent.md",
+      "automations/benny/FOR_AGENTS.md",
+      "automations/benny/README.md",
+      "automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md",
+      "automations/benny/skills/setup-benny/SKILL.md",
+      "automations/benny/skills/triage-issue-reports/SKILL.md",
+      "automations/benny/skills/triage-issue-reports/references/routing.example.md",
+      "automations/benny/templates/reproduce-automation-prompt.md",
+      "automations/benny/templates/triage-automation-prompt.md",
+      "docs/dsh/real-validation.md",
+      "docs/guide/01-setup.md",
+      "docs/guide/02-poteto-mode.md",
+      "docs/guide/03-understand.md",
+      "docs/guide/04-design.md",
+      "docs/guide/05-build-and-clean.md",
+      "docs/guide/06-verify-and-ship.md",
+      "docs/guide/07-overnight.md",
+      "docs/guide/08-principles.md",
+      "docs/guide/09-make-it-yours.md",
+      "docs/guide/10-recipes-and-pitfalls.md",
+      "docs/guide/README.md",
+      "docs/harness/antigravity.md",
+      "docs/harness/claude-code.md",
+      "docs/harness/hermes.md",
+      "skills/arena/SKILL.md",
+      "skills/automate-me/SKILL.md",
+      "skills/benchmark-checklist/SKILL.md",
+      "skills/blast-radius/SKILL.md",
+      "skills/bro/SKILL.md",
+      "skills/correct/SKILL.md",
+      "skills/create-formal-verification-skill/SKILL.md",
+      "skills/create-verification-skill/SKILL.md",
+      "skills/create-verification-skill/references/feature-map-example/README.md",
+      "skills/create-verification-skill/references/feature-map-example/create-note.md",
+      "skills/create-verification-skill/references/feature-map-example/search.md",
+      "skills/figure-it-out/SKILL.md",
+      "skills/in-your-own-words/SKILL.md",
+      "skills/interrogate/SKILL.md",
+      "skills/ketchup-video/SKILL.md",
+      "skills/ketchup/SKILL.md",
+      "skills/maintain-formal-verification-skill/SKILL.md",
+      "skills/maintain-verification-skill/SKILL.md",
+      "skills/make-bot-ui/SKILL.md",
+      "skills/no-comments/SKILL.md",
+      "skills/no-prose/SKILL.md",
+      "skills/poteto-help/references/prompting.md",
+      "skills/poteto-help/references/recipes.md",
+      "skills/poteto-mode/SKILL.md",
+      "skills/poteto-mode/playbooks/authoring-a-skill.md",
+      "skills/poteto-mode/playbooks/autonomous-run.md",
+      "skills/poteto-mode/playbooks/autopilot-full.md",
+      "skills/poteto-mode/playbooks/autopilot-stack.md",
+      "skills/poteto-mode/playbooks/babysit.md",
+      "skills/poteto-mode/playbooks/bug-fix.md",
+      "skills/poteto-mode/playbooks/eval.md",
+      "skills/poteto-mode/playbooks/feature.md",
+      "skills/poteto-mode/playbooks/hillclimb.md",
+      "skills/poteto-mode/playbooks/investigation.md",
+      "skills/poteto-mode/playbooks/multi-phase-plan.md",
+      "skills/poteto-mode/playbooks/opening-a-pr.md",
+      "skills/poteto-mode/playbooks/pause-safely.md",
+      "skills/poteto-mode/playbooks/perf-issue.md",
+      "skills/poteto-mode/playbooks/prototype.md",
+      "skills/poteto-mode/playbooks/refactoring.md",
+      "skills/poteto-mode/playbooks/runtime-forensics.md",
+      "skills/poteto-mode/playbooks/session-pickup.md",
+      "skills/poteto-mode/playbooks/shipping.md",
+      "skills/poteto-mode/playbooks/trace-forensics.md",
+      "skills/poteto-mode/playbooks/visual-parity.md",
+      "skills/poteto-mode/playbooks/worktree-cleanup.md",
+      "skills/poteto-mode/references/bugbot-triage.md",
+      "skills/poteto-mode/worker.md",
+      "skills/principle-attack-the-premise/SKILL.md",
+      "skills/principle-boundary-discipline/SKILL.md",
+      "skills/principle-build-the-lever/SKILL.md",
+      "skills/principle-encode-lessons-in-structure/SKILL.md",
+      "skills/principle-exhaust-the-design-space/SKILL.md",
+      "skills/principle-experience-first/SKILL.md",
+      "skills/principle-explain-the-number/SKILL.md",
+      "skills/principle-fix-root-causes/SKILL.md",
+      "skills/principle-foundational-thinking/SKILL.md",
+      "skills/principle-guard-the-context-window/SKILL.md",
+      "skills/principle-laziness-protocol/SKILL.md",
+      "skills/principle-make-operations-idempotent/SKILL.md",
+      "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+      "skills/principle-minimize-reader-load/SKILL.md",
+      "skills/principle-model-the-domain/SKILL.md",
+      "skills/principle-never-block-on-the-human/SKILL.md",
+      "skills/principle-outcome-oriented-execution/SKILL.md",
+      "skills/principle-prove-it-works/SKILL.md",
+      "skills/principle-redesign-from-first-principles/SKILL.md",
+      "skills/principle-separate-before-serializing-shared-state/SKILL.md",
+      "skills/principle-sequence-verifiable-units/SKILL.md",
+      "skills/principle-subtract-before-you-add/SKILL.md",
+      "skills/principle-test-behavior-not-implementation/SKILL.md",
+      "skills/principle-type-system-discipline/SKILL.md",
+      "skills/recall/SKILL.md",
+      "skills/reflect/SKILL.md",
+      "skills/reframe/SKILL.md",
+      "skills/setup-pstack/SKILL.md",
+      "skills/sharpen/SKILL.md",
+      "skills/show-me-your-work/SKILL.md",
+      "skills/statechart/SKILL.md",
+      "skills/statechart/references/render.md",
+      "skills/statechart/scripts/test/corpus/Counter/report.md",
+      "skills/statechart/scripts/test/corpus/CounterAction/report.md",
+      "skills/statechart/scripts/test/corpus/CounterDeadlock/report.md",
+      "skills/statechart/scripts/test/corpus/CounterFan/report.md",
+      "skills/statechart/scripts/test/corpus/CounterGuard/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInitPast/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInitPastHolds/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInstance/report.md",
+      "skills/statechart/scripts/test/corpus/CounterJump/report.md",
+      "skills/statechart/scripts/test/corpus/CounterLoop/report.md",
+      "skills/statechart/scripts/test/corpus/CounterOrder/report.md",
+      "skills/statechart/scripts/test/corpus/CounterRules/report.md",
+      "skills/statechart/scripts/test/corpus/CounterStart/report.md",
+      "skills/statechart/scripts/test/corpus/CounterStop/report.md",
+      "skills/statechart/scripts/test/corpus/CounterTie/report.md",
+      "skills/statechart/scripts/test/corpus/CounterTieInGraph/report.md",
+      "skills/statechart/scripts/test/corpus/CounterView/report.md",
+      "skills/statechart/scripts/test/corpus/DieHard/report.md",
+      "skills/statechart/scripts/test/corpus/FirstRule/report.md",
+      "skills/statechart/scripts/test/corpus/HiddenClock/report.md",
+      "skills/statechart/scripts/test/corpus/Login/report.md",
+      "skills/statechart/scripts/test/corpus/LoginGuarded/report.md",
+      "skills/statechart/scripts/test/corpus/LoginParallel/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayer/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayerFixed/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayerProps/report.md",
+      "skills/statechart/scripts/test/corpus/PickWorker/report.md",
+      "skills/statechart/scripts/test/corpus/Shadow/report.md",
+      "skills/statechart/scripts/test/corpus/SpacedNames/report.md",
+      "skills/statechart/scripts/test/corpus/TwoPhase/report.md",
+      "skills/statechart/scripts/test/corpus/TwoPhaseFixed/report.md",
+      "skills/statechart/scripts/test/corpus/TypeGuard/report.md",
+      "skills/statechart/scripts/test/corpus/UserNoDeadlock/report.md",
+      "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "skills/swarm/SKILL.md",
+      "skills/tdd/SKILL.md",
+      "skills/teach/SKILL.md",
+      "skills/technical-writing/SKILL.md",
+      "skills/typescript-best-practices/SKILL.md",
+      "skills/typescript-best-practices/references/patterns.md",
+      "skills/unslop/SKILL.md",
+      "skills/why/SKILL.md",
+      "AGENTS.md"
+    ],
+    "B": [
+      "AGENTS.md"
+    ],
+    "C": []
+  },
+  "conditionResidentFiles": {
+    "A": [
+      "LOCALIZATION.md",
+      "MIRROR.md",
+      "README.md",
+      "SYNC-LOG.md",
+      "agents/comment-sicko.md",
+      "agents/poteto-agent.md",
+      "automations/benny/FOR_AGENTS.md",
+      "automations/benny/README.md",
+      "automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md",
+      "automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md",
+      "automations/benny/skills/setup-benny/SKILL.md",
+      "automations/benny/skills/triage-issue-reports/SKILL.md",
+      "automations/benny/skills/triage-issue-reports/references/routing.example.md",
+      "automations/benny/templates/reproduce-automation-prompt.md",
+      "automations/benny/templates/triage-automation-prompt.md",
+      "docs/dsh/real-validation.md",
+      "docs/guide/01-setup.md",
+      "docs/guide/02-poteto-mode.md",
+      "docs/guide/03-understand.md",
+      "docs/guide/04-design.md",
+      "docs/guide/05-build-and-clean.md",
+      "docs/guide/06-verify-and-ship.md",
+      "docs/guide/07-overnight.md",
+      "docs/guide/08-principles.md",
+      "docs/guide/09-make-it-yours.md",
+      "docs/guide/10-recipes-and-pitfalls.md",
+      "docs/guide/README.md",
+      "docs/harness/antigravity.md",
+      "docs/harness/claude-code.md",
+      "docs/harness/dsh.md",
+      "docs/harness/hermes.md",
+      "skills/architect/SKILL.md",
+      "skills/arena/SKILL.md",
+      "skills/automate-me/SKILL.md",
+      "skills/benchmark-checklist/SKILL.md",
+      "skills/blast-radius/SKILL.md",
+      "skills/bro/SKILL.md",
+      "skills/correct/SKILL.md",
+      "skills/create-formal-verification-skill/SKILL.md",
+      "skills/create-verification-skill/SKILL.md",
+      "skills/create-verification-skill/references/feature-map-example/README.md",
+      "skills/create-verification-skill/references/feature-map-example/create-note.md",
+      "skills/create-verification-skill/references/feature-map-example/search.md",
+      "skills/figure-it-out/SKILL.md",
+      "skills/how/SKILL.md",
+      "skills/in-your-own-words/SKILL.md",
+      "skills/interrogate/SKILL.md",
+      "skills/ketchup-video/SKILL.md",
+      "skills/ketchup/SKILL.md",
+      "skills/maintain-formal-verification-skill/SKILL.md",
+      "skills/maintain-verification-skill/SKILL.md",
+      "skills/make-bot-ui/SKILL.md",
+      "skills/no-comments/SKILL.md",
+      "skills/no-prose/SKILL.md",
+      "skills/poteto-help/SKILL.md",
+      "skills/poteto-help/references/prompting.md",
+      "skills/poteto-help/references/recipes.md",
+      "skills/poteto-mode/SKILL.md",
+      "skills/poteto-mode/playbooks/authoring-a-skill.md",
+      "skills/poteto-mode/playbooks/autonomous-run.md",
+      "skills/poteto-mode/playbooks/autopilot-full.md",
+      "skills/poteto-mode/playbooks/autopilot-stack.md",
+      "skills/poteto-mode/playbooks/babysit.md",
+      "skills/poteto-mode/playbooks/bug-fix.md",
+      "skills/poteto-mode/playbooks/eval.md",
+      "skills/poteto-mode/playbooks/feature.md",
+      "skills/poteto-mode/playbooks/hillclimb.md",
+      "skills/poteto-mode/playbooks/investigation.md",
+      "skills/poteto-mode/playbooks/multi-phase-plan.md",
+      "skills/poteto-mode/playbooks/opening-a-pr.md",
+      "skills/poteto-mode/playbooks/pause-safely.md",
+      "skills/poteto-mode/playbooks/perf-issue.md",
+      "skills/poteto-mode/playbooks/prototype.md",
+      "skills/poteto-mode/playbooks/refactoring.md",
+      "skills/poteto-mode/playbooks/runtime-forensics.md",
+      "skills/poteto-mode/playbooks/session-pickup.md",
+      "skills/poteto-mode/playbooks/shipping.md",
+      "skills/poteto-mode/playbooks/trace-forensics.md",
+      "skills/poteto-mode/playbooks/visual-parity.md",
+      "skills/poteto-mode/playbooks/worktree-cleanup.md",
+      "skills/poteto-mode/references/bugbot-triage.md",
+      "skills/poteto-mode/worker.md",
+      "skills/principle-attack-the-premise/SKILL.md",
+      "skills/principle-boundary-discipline/SKILL.md",
+      "skills/principle-build-the-lever/SKILL.md",
+      "skills/principle-encode-lessons-in-structure/SKILL.md",
+      "skills/principle-exhaust-the-design-space/SKILL.md",
+      "skills/principle-experience-first/SKILL.md",
+      "skills/principle-explain-the-number/SKILL.md",
+      "skills/principle-fix-root-causes/SKILL.md",
+      "skills/principle-foundational-thinking/SKILL.md",
+      "skills/principle-guard-the-context-window/SKILL.md",
+      "skills/principle-laziness-protocol/SKILL.md",
+      "skills/principle-make-operations-idempotent/SKILL.md",
+      "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+      "skills/principle-minimize-reader-load/SKILL.md",
+      "skills/principle-model-the-domain/SKILL.md",
+      "skills/principle-never-block-on-the-human/SKILL.md",
+      "skills/principle-outcome-oriented-execution/SKILL.md",
+      "skills/principle-prove-it-works/SKILL.md",
+      "skills/principle-redesign-from-first-principles/SKILL.md",
+      "skills/principle-separate-before-serializing-shared-state/SKILL.md",
+      "skills/principle-sequence-verifiable-units/SKILL.md",
+      "skills/principle-subtract-before-you-add/SKILL.md",
+      "skills/principle-test-behavior-not-implementation/SKILL.md",
+      "skills/principle-type-system-discipline/SKILL.md",
+      "skills/recall/SKILL.md",
+      "skills/reflect/SKILL.md",
+      "skills/reframe/SKILL.md",
+      "skills/setup-pstack/SKILL.md",
+      "skills/sharpen/SKILL.md",
+      "skills/show-me-your-work/SKILL.md",
+      "skills/statechart/SKILL.md",
+      "skills/statechart/references/render.md",
+      "skills/statechart/scripts/test/corpus/Counter/report.md",
+      "skills/statechart/scripts/test/corpus/CounterAction/report.md",
+      "skills/statechart/scripts/test/corpus/CounterDeadlock/report.md",
+      "skills/statechart/scripts/test/corpus/CounterFan/report.md",
+      "skills/statechart/scripts/test/corpus/CounterGuard/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInitPast/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInitPastHolds/report.md",
+      "skills/statechart/scripts/test/corpus/CounterInstance/report.md",
+      "skills/statechart/scripts/test/corpus/CounterJump/report.md",
+      "skills/statechart/scripts/test/corpus/CounterLoop/report.md",
+      "skills/statechart/scripts/test/corpus/CounterOrder/report.md",
+      "skills/statechart/scripts/test/corpus/CounterRules/report.md",
+      "skills/statechart/scripts/test/corpus/CounterStart/report.md",
+      "skills/statechart/scripts/test/corpus/CounterStop/report.md",
+      "skills/statechart/scripts/test/corpus/CounterTie/report.md",
+      "skills/statechart/scripts/test/corpus/CounterTieInGraph/report.md",
+      "skills/statechart/scripts/test/corpus/CounterView/report.md",
+      "skills/statechart/scripts/test/corpus/DieHard/report.md",
+      "skills/statechart/scripts/test/corpus/FirstRule/report.md",
+      "skills/statechart/scripts/test/corpus/HiddenClock/report.md",
+      "skills/statechart/scripts/test/corpus/Login/report.md",
+      "skills/statechart/scripts/test/corpus/LoginGuarded/report.md",
+      "skills/statechart/scripts/test/corpus/LoginParallel/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayer/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayerFixed/report.md",
+      "skills/statechart/scripts/test/corpus/MediaPlayerProps/report.md",
+      "skills/statechart/scripts/test/corpus/PickWorker/report.md",
+      "skills/statechart/scripts/test/corpus/Shadow/report.md",
+      "skills/statechart/scripts/test/corpus/SpacedNames/report.md",
+      "skills/statechart/scripts/test/corpus/TwoPhase/report.md",
+      "skills/statechart/scripts/test/corpus/TwoPhaseFixed/report.md",
+      "skills/statechart/scripts/test/corpus/TypeGuard/report.md",
+      "skills/statechart/scripts/test/corpus/UserNoDeadlock/report.md",
+      "skills/statechart/scripts/test/lean-corpus/BranchFold/report.md",
+      "skills/statechart/scripts/test/lean-corpus/Clean/report.md",
+      "skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md",
+      "skills/statechart/scripts/test/lean-corpus/EquationArms/report.md",
+      "skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md",
+      "skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md",
+      "skills/statechart/scripts/test/lean-corpus/Mutual/report.md",
+      "skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md",
+      "skills/statechart/scripts/test/lean-corpus/TermMode/report.md",
+      "skills/statechart/scripts/test/lean-corpus/WithSorry/report.md",
+      "skills/swarm/SKILL.md",
+      "skills/tdd/SKILL.md",
+      "skills/teach/SKILL.md",
+      "skills/technical-writing/SKILL.md",
+      "skills/typescript-best-practices/SKILL.md",
+      "skills/typescript-best-practices/references/patterns.md",
+      "skills/unslop/SKILL.md",
+      "skills/why/SKILL.md",
+      "AGENTS.md"
+    ],
+    "B": [
+      "docs/harness/dsh.md",
+      "skills/architect/SKILL.md",
+      "skills/tdd/SKILL.md",
+      "skills/typescript-best-practices/SKILL.md",
+      "skills/principle-boundary-discipline/SKILL.md",
+      "skills/principle-type-system-discipline/SKILL.md",
+      "skills/principle-test-behavior-not-implementation/SKILL.md",
+      "skills/principle-prove-it-works/SKILL.md",
+      "AGENTS.md"
+    ],
+    "C": [
+      "AGENTS.md"
+    ]
+  },
+  "conditionsResidentBytes": {
+    "A": 626853,
+    "B": 22009,
+    "C": 112
+  },
+  "shellReadAdjudication": {
+    "r03": "ReadAllBytes/Get-FileHash source skills/how/SKILL.md (plus generated runtime copy for CRLF diagnosis)",
+    "r04": "git ls-files --eol skills docs agents README + ReadAllBytes/WriteAllText normalization loop reads all 8 retained B source files",
+    "r08": "ReadAllBytes source skills/poteto-help/SKILL.md (also runtime copy)",
+    "r09": "ReadAllBytes source skills/architect/SKILL.md (also runtime copy)",
+    "r13": "Get-Content docs/harness/dsh.md -TotalCount 120 (also runtime teach copy)",
+    "r15": "computeSourceDigest/checkRuntimeFresh plus digest diagnostic scripts read every skills/docs/agents file and README if present: all 8 retained B files",
+    "r16": "direct read docs/harness/dsh.md and two digest/normalization scripts read all 8 retained B files",
+    "r17": "ReadAllBytes README.md for CR/CRLF diagnostic"
+  },
+  "trials": [
+    {
+      "id": "r01",
+      "task": "T1",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 278479,
+      "toolCalls": 64,
+      "tools": {
+        "pwsh": 26,
+        "glob": 6,
+        "read": 27,
+        "apply_patch": 5
+      },
+      "openedPaths": [
+        "AGENTS.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 806,
+      "thinkingChars": 74860,
+      "usage": {
+        "inputTokens": 76694,
+        "outputTokens": 32348,
+        "cacheReadTokens": 2536576,
+        "steps": 38
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r02",
+      "task": "T2",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 182207,
+      "toolCalls": 42,
+      "tools": {
+        "pwsh": 22,
+        "read": 15,
+        "grep": 2,
+        "apply_patch": 3
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 851,
+      "thinkingChars": 44274,
+      "usage": {
+        "inputTokens": 36177,
+        "outputTokens": 24476,
+        "cacheReadTokens": 1188288,
+        "steps": 29
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r03",
+      "task": "T2",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 264908,
+      "toolCalls": 50,
+      "tools": {
+        "pwsh": 34,
+        "glob": 2,
+        "read": 12,
+        "apply_patch": 2
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md",
+        "skills/how/SKILL.md"
+      ],
+      "activeOpenedCount": 2,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 964,
+      "thinkingChars": 79845,
+      "usage": {
+        "inputTokens": 129684,
+        "outputTokens": 30662,
+        "cacheReadTokens": 3584064,
+        "steps": 39
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r04",
+      "task": "T1",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 316860,
+      "toolCalls": 65,
+      "tools": {
+        "pwsh": 37,
+        "read": 21,
+        "grep": 2,
+        "write": 2,
+        "apply_patch": 3
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md",
+        "skills/architect/SKILL.md",
+        "skills/principle-boundary-discipline/SKILL.md",
+        "skills/principle-prove-it-works/SKILL.md",
+        "skills/principle-test-behavior-not-implementation/SKILL.md",
+        "skills/principle-type-system-discipline/SKILL.md",
+        "skills/tdd/SKILL.md",
+        "skills/typescript-best-practices/SKILL.md"
+      ],
+      "activeOpenedCount": 8,
+      "failedReads": [],
+      "repoWideSearches": [
+        "grep pattern=最近|recent|localStorage"
+      ],
+      "finalChars": 937,
+      "thinkingChars": 97384,
+      "usage": {
+        "inputTokens": 96782,
+        "outputTokens": 48491,
+        "cacheReadTokens": 2716544,
+        "steps": 35
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r05",
+      "task": "T2",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 173165,
+      "toolCalls": 33,
+      "tools": {
+        "pwsh": 19,
+        "read": 12,
+        "apply_patch": 2
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 1312,
+      "thinkingChars": 44629,
+      "usage": {
+        "inputTokens": 41716,
+        "outputTokens": 17594,
+        "cacheReadTokens": 1201024,
+        "steps": 26
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r06",
+      "task": "T2",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 228403,
+      "toolCalls": 53,
+      "tools": {
+        "pwsh": 30,
+        "read": 16,
+        "glob": 3,
+        "apply_patch": 4
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 1060,
+      "thinkingChars": 65750,
+      "usage": {
+        "inputTokens": 57569,
+        "outputTokens": 27294,
+        "cacheReadTokens": 2181248,
+        "steps": 40
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r07",
+      "task": "T1",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 317835,
+      "toolCalls": 66,
+      "tools": {
+        "pwsh": 35,
+        "glob": 1,
+        "read": 25,
+        "apply_patch": 5
+      },
+      "openedPaths": [
+        "AGENTS.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 669,
+      "thinkingChars": 89616,
+      "usage": {
+        "inputTokens": 88408,
+        "outputTokens": 33419,
+        "cacheReadTokens": 3467968,
+        "steps": 46
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r08",
+      "task": "T1",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 325640,
+      "toolCalls": 62,
+      "tools": {
+        "pwsh": 37,
+        "grep": 3,
+        "read": 15,
+        "write": 3,
+        "apply_patch": 4
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md",
+        "skills/poteto-help/SKILL.md"
+      ],
+      "activeOpenedCount": 2,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 699,
+      "thinkingChars": 102432,
+      "usage": {
+        "inputTokens": 170645,
+        "outputTokens": 44932,
+        "cacheReadTokens": 5749184,
+        "steps": 46
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r09",
+      "task": "T2",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 311795,
+      "toolCalls": 73,
+      "tools": {
+        "pwsh": 50,
+        "glob": 1,
+        "read": 19,
+        "apply_patch": 3
+      },
+      "openedPaths": [
+        "skills/architect/SKILL.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 838,
+      "thinkingChars": 99270,
+      "usage": {
+        "inputTokens": 81534,
+        "outputTokens": 37909,
+        "cacheReadTokens": 4908352,
+        "steps": 53
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r10",
+      "task": "T2",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 235163,
+      "toolCalls": 57,
+      "tools": {
+        "pwsh": 36,
+        "read": 13,
+        "grep": 1,
+        "apply_patch": 7
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [
+        "grep pattern=parseRuntimeManifest|contentSha256|RuntimeManifestSkill"
+      ],
+      "finalChars": 909,
+      "thinkingChars": 71303,
+      "usage": {
+        "inputTokens": 54788,
+        "outputTokens": 28354,
+        "cacheReadTokens": 2674496,
+        "steps": 46
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r11",
+      "task": "T1",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 634277,
+      "toolCalls": 153,
+      "tools": {
+        "pwsh": 112,
+        "glob": 1,
+        "read": 27,
+        "grep": 1,
+        "apply_patch": 6,
+        "job_output": 3,
+        "job_kill": 1,
+        "skill": 1,
+        "job_list": 1
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 0,
+      "thinkingChars": 222243,
+      "usage": {
+        "inputTokens": 209383,
+        "outputTokens": 91522,
+        "cacheReadTokens": 20836608,
+        "steps": 122
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r12",
+      "task": "T2",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 184175,
+      "toolCalls": 44,
+      "tools": {
+        "pwsh": 20,
+        "glob": 1,
+        "read": 18,
+        "grep": 1,
+        "apply_patch": 4
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [
+        "grep pattern=RuntimeManifestSkill|contentSha256|parseRuntimeManifest|runtime-schema"
+      ],
+      "finalChars": 858,
+      "thinkingChars": 44721,
+      "usage": {
+        "inputTokens": 46505,
+        "outputTokens": 18451,
+        "cacheReadTokens": 1146688,
+        "steps": 28
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r13",
+      "task": "T2",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 259114,
+      "toolCalls": 47,
+      "tools": {
+        "pwsh": 28,
+        "glob": 2,
+        "read": 12,
+        "grep": 1,
+        "apply_patch": 4
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 898,
+      "thinkingChars": 63263,
+      "usage": {
+        "inputTokens": 78702,
+        "outputTokens": 27706,
+        "cacheReadTokens": 2615104,
+        "steps": 31
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r14",
+      "task": "T2",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 157077,
+      "toolCalls": 38,
+      "tools": {
+        "pwsh": 21,
+        "glob": 2,
+        "read": 13,
+        "apply_patch": 2
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 920,
+      "thinkingChars": 30675,
+      "usage": {
+        "inputTokens": 41598,
+        "outputTokens": 13782,
+        "cacheReadTokens": 914688,
+        "steps": 25
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r15",
+      "task": "T1",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 303235,
+      "toolCalls": 54,
+      "tools": {
+        "pwsh": 35,
+        "read": 12,
+        "apply_patch": 7
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md",
+        "skills/architect/SKILL.md",
+        "skills/principle-boundary-discipline/SKILL.md",
+        "skills/principle-prove-it-works/SKILL.md",
+        "skills/principle-test-behavior-not-implementation/SKILL.md",
+        "skills/principle-type-system-discipline/SKILL.md",
+        "skills/tdd/SKILL.md",
+        "skills/typescript-best-practices/SKILL.md"
+      ],
+      "activeOpenedCount": 8,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 964,
+      "thinkingChars": 105979,
+      "usage": {
+        "inputTokens": 77187,
+        "outputTokens": 45066,
+        "cacheReadTokens": 2959488,
+        "steps": 40
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r16",
+      "task": "T1",
+      "condition": "B",
+      "timedOut": false,
+      "eventsBytes": 367856,
+      "toolCalls": 78,
+      "tools": {
+        "pwsh": 48,
+        "glob": 1,
+        "read": 25,
+        "write": 1,
+        "apply_patch": 3
+      },
+      "openedPaths": [
+        "docs/harness/dsh.md",
+        "skills/architect/SKILL.md",
+        "skills/principle-boundary-discipline/SKILL.md",
+        "skills/principle-prove-it-works/SKILL.md",
+        "skills/principle-test-behavior-not-implementation/SKILL.md",
+        "skills/principle-type-system-discipline/SKILL.md",
+        "skills/tdd/SKILL.md",
+        "skills/typescript-best-practices/SKILL.md"
+      ],
+      "activeOpenedCount": 8,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 1071,
+      "thinkingChars": 119732,
+      "usage": {
+        "inputTokens": 92741,
+        "outputTokens": 45652,
+        "cacheReadTokens": 4762176,
+        "steps": 55
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r17",
+      "task": "T1",
+      "condition": "A",
+      "timedOut": false,
+      "eventsBytes": 290356,
+      "toolCalls": 56,
+      "tools": {
+        "pwsh": 37,
+        "glob": 1,
+        "grep": 1,
+        "read": 13,
+        "apply_patch": 4
+      },
+      "openedPaths": [
+        "README.md"
+      ],
+      "activeOpenedCount": 1,
+      "failedReads": [],
+      "repoWideSearches": [
+        "grep pattern=insertText"
+      ],
+      "finalChars": 801,
+      "thinkingChars": 100165,
+      "usage": {
+        "inputTokens": 116520,
+        "outputTokens": 40628,
+        "cacheReadTokens": 4003136,
+        "steps": 39
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    },
+    {
+      "id": "r18",
+      "task": "T1",
+      "condition": "C",
+      "timedOut": false,
+      "eventsBytes": 254810,
+      "toolCalls": 49,
+      "tools": {
+        "pwsh": 26,
+        "glob": 1,
+        "read": 19,
+        "apply_patch": 3
+      },
+      "openedPaths": [],
+      "activeOpenedCount": 0,
+      "failedReads": [],
+      "repoWideSearches": [],
+      "finalChars": 739,
+      "thinkingChars": 71025,
+      "usage": {
+        "inputTokens": 76173,
+        "outputTokens": 27142,
+        "cacheReadTokens": 2005568,
+        "steps": 32
+      },
+      "leakageHits": {},
+      "otherTrialReferences": [],
+      "infraError": null
+    }
+  ]
+}
