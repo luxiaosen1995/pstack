@@ -1,0 +1,17 @@
+---
+title: "main - 证明"
+---
+flowchart TD
+  b0("score c = 1")
+  b1("×3 (red, green, blue)<br/>────────<br/>#24050;#35777;#26126;")
+  b0 -->|"red, green, blue"| b1
+  subgraph lg ["图例"]
+    lg0["#23450;#29702;"]
+    lg1["#25240;#21472;#30340;#20998;#25903;#65288;#30456;#21516;#27493;#39588;#65289;"]
+  end
+  classDef goalRoot fill:#e8f2ff,stroke:#1680f3,stroke-width:2px,color:#0d4ea6
+  classDef folded fill:#f3ecff,stroke:#8b5cf6,stroke-width:1.5px,color:#5b21b6
+  class b0 goalRoot
+  class b1 folded
+  class lg0 goalRoot
+  class lg1 folded
