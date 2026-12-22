@@ -64,6 +64,7 @@ describe('恢复的旧语料与审计边界', () => {
       '.cursor-plugin/plugin.json', 'LOCALIZATION.md', 'MIRROR.md', 'SYNC-LOG.md', 'README.md',
       'agents/comment-sicko.md', 'agents/poteto-agent.md',
       'assets/logo.png', 'assets/readme/banner.png', 'assets/readme/flow.png',
+      'assets/readme/ui-preview.png', 'assets/readme/ui-confirm.png', 'assets/readme/ui-combos.png', 'assets/readme/ui-demo.gif',
       'automations/benny/FOR_AGENTS.md', 'automations/benny/templates/triage-automation-prompt.md',
       'docs/guide/01-setup.md', 'docs/guide/10-recipes-and-pitfalls.md', 'docs/harness/antigravity.md', 'docs/harness/claude-code.md', 'docs/harness/hermes.md',
       'mirror-assets/codex-policy.py', 'mirror-assets/header-light.svg', 'scripts/agent-text/sync-agent-prompts.ts',
@@ -74,10 +75,16 @@ describe('恢复的旧语料与审计边界', () => {
     const readme = fs.readFileSync('README.md', 'utf8')
     expect(readme).toContain('assets/readme/banner.png')
     expect(readme).toContain('assets/readme/flow.png')
+    for (const asset of ['ui-preview.png', 'ui-confirm.png', 'ui-combos.png', 'ui-demo.gif']) {
+      expect(readme).toContain('assets/readme/' + asset)
+    }
     for (const phrase of [
       '@luxiaosen1995/dsh-pstack', 'Poteto（Lauren Tan，社区常称“土豆姐”）',
       'cursor/plugins/tree/main/pstack', 'backnotprop/pstack', '复刻与简体中文汉化',
       'DSH 原生适配', '非官方', '0.15.51', '0.1.0', 'npm 渠道尚未上架',
+      '不把 60 份技能全量注入', '普通对话注入 0 项', '按需加载',
+      '中文搜索与分组', '勾选与确认', '组合复用', '先看摘录', '原生工具桥',
+      '从 GitHub Release 安装', "add 'file:C:/path/to/luxiaosen1995-dsh-pstack-0.1.0.tgz'",
     ]) expect(readme, phrase).toContain(phrase)
     for (const rel of ['./docs/harness/dsh.md', './docs/dsh/ui-followup-validation.md', './LOCALIZATION.md', './LICENSE']) {
       expect(readme, rel).toContain(rel)
