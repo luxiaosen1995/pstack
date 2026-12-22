@@ -1,5 +1,5 @@
 import {
-  memo, useCallback, useEffect, useId, useMemo, useRef, useState,
+  memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
@@ -12,7 +12,7 @@ import {
   createCombo, deleteCombo, loadComboStore, renameCombo, saveComboStore, setComboMembers, comboErrorMessage,
   type ComboLoadResult, type ComboStore, type SkillCombo, type StorageLike,
 } from '../shared/combos.ts'
-import { computeMenuPlacement, type MenuPlacement } from '../shared/placement.ts'
+import { computeMenuPlacement, computePreviewPlacement, type MenuPlacement, type PreviewPlacement } from '../shared/placement.ts'
 
 export interface PstackDraftSpan {
   readonly start: number
@@ -237,6 +237,17 @@ function samePlacement(a: MenuPlacement, b: MenuPlacement): boolean {
     && a.maxHeight === b.maxHeight && a.top === b.top && a.bottom === b.bottom
 }
 
+function samePreviewPlacement(a: PreviewPlacement | null, b: PreviewPlacement): boolean {
+  return a !== null && a.side === b.side && a.left === b.left && a.top === b.top
+    && a.width === b.width && a.minHeight === b.minHeight && a.maxHeight === b.maxHeight
+}
+
+interface BatchInsertOutcome {
+  readonly status: 'ignored' | 'none' | 'inserted' | 'failed'
+  readonly insertedIds: readonly string[]
+  readonly skippedIds: readonly string[]
+}
+
 function comboMemberSummary(combo: SkillCombo): string {
   if (combo.skillIds.length === 0) return '暂无可用成员 · 请编辑成员或删除'
   const names = combo.skillIds.map(id => CATALOG_BY_ID.get(id)?.title ?? id)
@@ -269,8 +280,10 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
+  const [previewPlacement, setPreviewPlacement] = useState<PreviewPlacement | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const previewRef = useRef<HTMLElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
   const editorNameRef = useRef<HTMLInputElement | null>(null)
   const renameRef = useRef<HTMLInputElement | null>(null)
@@ -321,6 +334,15 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       previewTimerRef.current = null
     }
     setPreviewId(null)
+    setPreviewPlacement(null)
+  }, [])
+
+  /** 指针进入预览后取消尚未触发的换行计时，避免滑动途中残留的行把正文切走。 */
+  const holdPreview = useCallback((): void => {
+    if (previewTimerRef.current !== null) {
+      clearTimeout(previewTimerRef.current)
+      previewTimerRef.current = null
+    }
   }, [])
 
   const showPreviewNow = useCallback((id: string): void => {
@@ -410,7 +432,7 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     }
     const onPointerDown = (event: PointerEvent): void => {
       const target = event.target instanceof Node ? event.target : null
-      if (target && (menuRef.current?.contains(target) || buttonRef.current?.contains(target))) return
+      if (target && (menuRef.current?.contains(target) || buttonRef.current?.contains(target) || previewRef.current?.contains(target))) return
       closeMenuRef.current(false)
     }
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -441,6 +463,49 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       try { element.scrollIntoView({ block: 'nearest' }) } catch { /* 不可滚动时保持原位置 */ }
     }
   }, [menuOpen, activeDomId])
+
+  useLayoutEffect(() => {
+    if (!menuOpen || previewId === null) {
+      setPreviewPlacement(null)
+      return
+    }
+    const update = (): void => {
+      const menuElement = menuRef.current
+      const option = document.getElementById(optionId(previewId))
+      const anchor = option?.closest<HTMLElement>('.pstack-row-wrap') ?? null
+      if (!menuElement || !anchor) {
+        setPreviewPlacement(null)
+        return
+      }
+      const listRect = anchor.closest<HTMLElement>('.pstack-list')?.getBoundingClientRect()
+      const anchorRect = anchor.getBoundingClientRect()
+      if (listRect && listRect.height > 0 && (anchorRect.bottom <= listRect.top || anchorRect.top >= listRect.bottom)) {
+        setPreviewPlacement(null)
+        return
+      }
+      const next = computePreviewPlacement(
+        anchorRect,
+        menuElement.getBoundingClientRect(),
+        { width: window.innerWidth, height: window.innerHeight },
+      )
+      setPreviewPlacement(current => (current !== null && samePreviewPlacement(current, next) ? current : next))
+    }
+    update()
+    let frame: number | null = null
+    const schedule = (): void => {
+      if (frame !== null) return
+      if (typeof requestAnimationFrame === 'function') {
+        frame = requestAnimationFrame(() => { frame = null; update() })
+      } else update()
+    }
+    window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, true)
+    return () => {
+      if (frame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule, true)
+    }
+  }, [menuOpen, previewId, placement, optionId])
 
   useEffect(() => {
     if (!menuOpen || !focusCheckboxRef.current || activeEntry === undefined) return
@@ -537,42 +602,78 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     } finally { busyRef.current = false }
   }, [inputActions, locked])
 
+  /** 组合与“确认所选”共用：按有序 id 一次规划、只提交一次 insertText，失败最多重试一次。 */
+  const runBatchInsertion = useCallback(async (ids: readonly string[]): Promise<BatchInsertOutcome> => {
+    if (!inputActions || locked) return { status: 'ignored', insertedIds: [], skippedIds: [] }
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const selection = inputActions.captureInsertion()
+        const plan = planBatchTokenInsertion(latestDraftRef.current, selection, ids)
+        if (plan.kind === 'none') return { status: 'none', insertedIds: plan.insertedIds, skippedIds: plan.skippedIds }
+        if (inputActions.insertText(plan.text, plan.span)) {
+          return { status: 'inserted', insertedIds: plan.insertedIds, skippedIds: plan.skippedIds }
+        }
+      } catch {
+        /* 草稿并发变化或动作暂不可用：只重试一次，不制造半截插入。 */
+      }
+      if (attempt === 0) await new Promise<void>(resolve => setTimeout(resolve, 0))
+    }
+    return { status: 'failed', insertedIds: [], skippedIds: [] }
+  }, [inputActions, locked])
+
   const handleComboApply = useCallback(async (combo: SkillCombo): Promise<void> => {
     if (!inputActions || busyRef.current || locked) return
     busyRef.current = true
     try {
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          const currentDraft = latestDraftRef.current
-          const selection = inputActions.captureInsertion()
-          const plan = planBatchTokenInsertion(currentDraft, selection, combo.skillIds)
-          if (plan.kind === 'none') {
-            if (mountedRef.current) {
-              let text: string
-              if (plan.insertedIds.length === 0 && plan.skippedIds.length === 0) text = '组合「' + combo.name + '」里还没有可用的技能，请先编辑成员或删除它。'
-              else text = '组合「' + combo.name + '」里的技能都已经在输入框里了，不用重复选择。'
-              setNotice({ tone: 'info', text })
-              setLiveMessage(text)
-            }
-            return
-          }
-          if (inputActions.insertText(plan.text, plan.span)) {
-            if (mountedRef.current) {
-              closeMenuRef.current(false)
-              const skipped = plan.skippedIds.length > 0 ? '，已跳过 ' + plan.skippedIds.length + ' 个已引用技能' : ''
-              setLiveMessage('已插入组合「' + combo.name + '」：' + plan.insertedIds.length + ' 个技能' + skipped)
-              focusComposer(buttonRef.current, buttonRef.current)
-            }
-            return
-          }
-        } catch {
-          /* 与单条插入相同：只重试一次，不制造半截插入。 */
-        }
-        if (attempt === 0) await new Promise<void>(resolve => setTimeout(resolve, 0))
+      const outcome = await runBatchInsertion(combo.skillIds)
+      if (!mountedRef.current || outcome.status === 'ignored') return
+      if (outcome.status === 'none') {
+        let text: string
+        if (outcome.insertedIds.length === 0 && outcome.skippedIds.length === 0) text = '组合「' + combo.name + '」里还没有可用的技能，请先编辑成员或删除它。'
+        else text = '组合「' + combo.name + '」里的技能都已经在输入框里了，不用重复选择。'
+        setNotice({ tone: 'info', text })
+        setLiveMessage(text)
+        return
       }
-      if (mountedRef.current) setNotice({ tone: 'error', text: '没能插入这个组合，草稿可能刚被改动。请再选一次。' })
+      if (outcome.status === 'inserted') {
+        closeMenuRef.current(false)
+        const skipped = outcome.skippedIds.length > 0 ? '，已跳过 ' + outcome.skippedIds.length + ' 个已引用技能' : ''
+        setLiveMessage('已插入组合「' + combo.name + '」：' + outcome.insertedIds.length + ' 个技能' + skipped)
+        focusComposer(buttonRef.current, buttonRef.current)
+        return
+      }
+      setNotice({ tone: 'error', text: '没能插入这个组合，草稿可能刚被改动。请再选一次。' })
     } finally { busyRef.current = false }
-  }, [inputActions, locked])
+  }, [inputActions, locked, runBatchInsertion])
+
+  const handleCheckedConfirm = useCallback(async (): Promise<void> => {
+    const selected = [...checkedIds]
+    if (selected.length === 0 || !inputActions || busyRef.current || locked) return
+    busyRef.current = true
+    try {
+      const outcome = await runBatchInsertion(selected)
+      if (!mountedRef.current || outcome.status === 'ignored') return
+      if (outcome.status === 'inserted') {
+        closeMenuRef.current(false)
+        setCheckedIds([])
+        const skipped = outcome.skippedIds.length > 0 ? '，已跳过 ' + outcome.skippedIds.length + ' 个已引用技能' : ''
+        setLiveMessage('已插入所选技能：' + outcome.insertedIds.length + ' 个' + skipped)
+        focusComposer(buttonRef.current, buttonRef.current)
+        return
+      }
+      if (outcome.status === 'none') {
+        const text = outcome.insertedIds.length === 0 && outcome.skippedIds.length === 0
+          ? '没有可插入的所选技能，请重新勾选后再试。'
+          : '勾选的技能都已经在输入框里了，不用重复选择。'
+        setNotice({ tone: 'info', text })
+        setLiveMessage(text)
+        return
+      }
+      const text = '没能插入所选技能，草稿可能刚被改动。请再选一次。'
+      setNotice({ tone: 'error', text })
+      setLiveMessage(text)
+    } finally { busyRef.current = false }
+  }, [checkedIds, inputActions, locked, runBatchInsertion])
 
   const handleCheckedToggle = useCallback((id: string): void => {
     setCheckedIds(current => toggleId(current, id))
@@ -1048,29 +1149,18 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
         </div>
       )}
 
-      {!comboMode && previewEntry !== undefined && previewText !== undefined && previewText !== '' ? (
-        <aside className="pstack-preview" aria-label="技能正文预览" data-preview-id={previewEntry.id}>
-          <div className="pstack-preview-head">
-            <span className="pstack-preview-kicker">正文预览 · 节选</span>
-            <strong className="pstack-preview-title">{previewEntry.title}</strong>
-            <span className="pstack-preview-id">{previewEntry.id}</span>
-          </div>
-          {previewEntry.externalTools ? <p className="pstack-preview-external">需外部工具：{previewEntry.externalTools}</p> : null}
-          <p className="pstack-preview-body">{previewText}</p>
-        </aside>
-      ) : null}
-
-      {!editing && checkedIds.length > 0 ? (
+      {!comboMode && !editing && checkedIds.length > 0 ? (
         <div className="pstack-selection-bar" role="group" aria-label="已勾选的技能">
           <span className="pstack-selection-count">已勾选 {checkedIds.length} 个技能</span>
           <span className="pstack-selection-actions">
-            <button type="button" className="pstack-primary-button" aria-expanded={pickerOpen} onClick={handleAddClick}>加入组合</button>
+            <button type="button" className="pstack-secondary-button" aria-expanded={pickerOpen} onClick={handleAddClick}>加入组合</button>
+            <button type="button" className="pstack-primary-button" onClick={() => { void handleCheckedConfirm() }}>确认所选</button>
             <button type="button" className="pstack-text-button" onClick={() => { setCheckedIds([]); setPickerOpen(false); setNotice(null); clearPreview() }}>清空勾选</button>
           </span>
         </div>
       ) : null}
 
-      {!editing && pickerOpen && checkedIds.length > 0 ? (
+      {!comboMode && !editing && pickerOpen && checkedIds.length > 0 ? (
         <div className="pstack-picker" role="group" aria-label="选择要加入的自定义组合">
           <div className="pstack-picker-head">
             <span>把 {checkedIds.length} 个技能加入…</span>
@@ -1101,6 +1191,36 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     document.body,
   ) : null
 
+  const preview = !comboMode && previewEntry !== undefined && previewText !== undefined && previewText !== '' && previewPlacement !== null
+    ? createPortal(
+      <aside
+        ref={previewRef}
+        className="pstack-preview"
+        aria-label="技能正文预览"
+        data-preview-id={previewEntry.id}
+        data-placement={previewPlacement.side}
+        style={{
+          left: previewPlacement.left,
+          top: previewPlacement.top,
+          width: previewPlacement.width,
+          minHeight: previewPlacement.minHeight,
+          maxHeight: previewPlacement.maxHeight,
+        }}
+        onPointerEnter={holdPreview}
+        onMouseEnter={holdPreview}
+      >
+        <div className="pstack-preview-head">
+          <span className="pstack-preview-kicker">正文预览 · 节选</span>
+          <strong className="pstack-preview-title">{previewEntry.title}</strong>
+          <span className="pstack-preview-id">{previewEntry.id}</span>
+        </div>
+        {previewEntry.externalTools ? <p className="pstack-preview-external">需外部工具：{previewEntry.externalTools}</p> : null}
+        <p className="pstack-preview-body">{previewText}</p>
+      </aside>,
+      document.body,
+    )
+    : null
+
   return (
     <span className="pstack-root" data-pstack-control>
       <button
@@ -1121,6 +1241,7 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       </button>
       <span className="pstack-sr" role="status" aria-live="polite" aria-atomic="true">{liveMessage}</span>
       {menu}
+      {preview}
     </span>
   )
 }

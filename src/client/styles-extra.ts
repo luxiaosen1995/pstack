@@ -1,5 +1,10 @@
 export const PSTACK_EXTRA_STYLES = `
 /* 自定义组合、技能勾选与正文预览：沿用菜单现有表面、文字、圆角和强调色变量。 */
+.pstack-menu {
+  --pstack-strong-border: color-mix(in srgb, var(--dsw-alias-label-primary, #1f2328) 50%, transparent);
+  border: 1px solid var(--pstack-strong-border);
+}
+
 .pstack-filter-combos {
   gap: 5px;
   margin-left: auto;
@@ -117,6 +122,7 @@ export const PSTACK_EXTRA_STYLES = `
 }
 
 .pstack-primary-button,
+.pstack-secondary-button,
 .pstack-text-button,
 .pstack-mini-button,
 .pstack-danger-button {
@@ -138,6 +144,13 @@ export const PSTACK_EXTRA_STYLES = `
   padding: 0 10px;
   background: var(--dsw-alias-brand-primary, #4d6bfe);
   color: var(--dsw-alias-label-on-brand, var(--dsw-alias-bg-base, #ffffff));
+}
+
+.pstack-secondary-button {
+  padding: 0 10px;
+  border: 1px solid var(--pstack-strong-border, rgba(31, 35, 40, 0.46));
+  background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base, #ffffff));
+  color: var(--dsw-alias-label-primary, #1f2328);
 }
 
 .pstack-text-button {
@@ -165,12 +178,14 @@ export const PSTACK_EXTRA_STYLES = `
 
 @media (hover: hover) {
   .pstack-primary-button:hover { filter: brightness(1.08); }
+  .pstack-secondary-button:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.1)); }
   .pstack-text-button:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.1)); }
   .pstack-mini-button:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.1)); color: var(--dsw-alias-label-primary, #1f2328); }
   .pstack-danger-button:hover { background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #d14343) 20%, transparent); }
 }
 
 .pstack-primary-button:focus-visible,
+.pstack-secondary-button:focus-visible,
 .pstack-text-button:focus-visible,
 .pstack-mini-button:focus-visible,
 .pstack-danger-button:focus-visible {
@@ -312,19 +327,30 @@ export const PSTACK_EXTRA_STYLES = `
 .pstack-combo-confirm-actions { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; flex: none; }
 
 .pstack-preview {
+  --pstack-strong-border: color-mix(in srgb, var(--dsw-alias-label-primary, #1f2328) 50%, transparent);
+  position: fixed;
+  z-index: 1201;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  flex: none;
-  max-height: 154px;
-  margin: 0 8px 6px;
-  padding: 8px 10px 9px;
-  border: 1px solid var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.08));
-  border-radius: var(--dsw-radius-md, 10px);
-  background: var(--dsw-alias-bg-base, #ffffff);
+  gap: 4px;
+  overflow: hidden;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--pstack-strong-border);
+  border-radius: var(--dsw-radius-lg, 14px);
+  background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base, #ffffff));
+  color: var(--dsw-alias-label-primary, #1f2328);
+  --dsw-elevation-stroke-color: var(--pstack-strong-border);
+  box-shadow: var(--dsw-elevation-prominent, 0 12px 32px rgba(0, 0, 0, 0.2));
+  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
 }
 
-.pstack-preview-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.pstack-preview * { box-sizing: border-box; }
+
+.pstack-preview-head { display: flex; flex: none; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; padding-bottom: 2px; }
 
 .pstack-preview-kicker {
   color: var(--dsw-alias-brand-text, var(--dsw-alias-brand-primary, #3558e6));
@@ -346,10 +372,12 @@ export const PSTACK_EXTRA_STYLES = `
   white-space: nowrap;
 }
 
-.pstack-preview-external { margin: 0; color: #b42318; font-size: 11px; line-height: 16px; font-weight: 500; }
+.pstack-preview-external { flex: none; margin: 0; color: #b42318; font-size: 11px; line-height: 16px; font-weight: 500; }
 [data-ds-dark-theme] .pstack-preview-external { color: #ff9b94; }
 
 .pstack-preview-body {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -358,9 +386,16 @@ export const PSTACK_EXTRA_STYLES = `
   line-height: 18px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-height: 82px;
   scrollbar-width: thin;
   scrollbar-color: var(--dsw-alias-scrollbar-bg-l2, rgba(127, 127, 127, 0.28)) transparent;
+}
+
+.pstack-preview-body::-webkit-scrollbar { width: 9px; }
+.pstack-preview-body::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--dsw-alias-scrollbar-bg-l2, rgba(127, 127, 127, 0.32));
+  background-clip: content-box;
 }
 
 .pstack-selection-bar {
@@ -376,7 +411,7 @@ export const PSTACK_EXTRA_STYLES = `
 }
 
 .pstack-selection-count { color: var(--dsw-alias-label-primary, #1f2328); font-size: 12px; line-height: 18px; font-weight: 500; }
-.pstack-selection-actions { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+.pstack-selection-actions { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 
 .pstack-picker {
   flex: none;
@@ -441,6 +476,6 @@ export const PSTACK_EXTRA_STYLES = `
 
 @media (pointer: coarse) {
   .pstack-row-check { width: 40px; height: 40px; }
-  .pstack-mini-button, .pstack-text-button, .pstack-primary-button, .pstack-danger-button { min-height: 32px; }
+  .pstack-mini-button, .pstack-text-button, .pstack-primary-button, .pstack-secondary-button, .pstack-danger-button { min-height: 32px; }
 }
 `

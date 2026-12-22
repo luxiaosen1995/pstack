@@ -2,6 +2,8 @@
 
 本文只记录本次在 `c006544` 基线上完成原生工具桥、自定义组合、正文预览与恢复语料后的实际检查。旧版纯技能入口的交付记录仍保存在[旧交付存档](./real-validation.md)；使用说明见 [DSH 适配器手册](../harness/dsh.md)，上游接口对照见[移植调研](../research/dsh-compatibility.md)。
 
+> 后续交付：提交 `b398ca1` 中的功能与测量保留为历史存档。其后新增的「确认所选」、外侧预览浮层与更明显描边见[交互优化验收](./ui-followup-validation.md)；下文条数、旧预览位置与截图不再代表最新界面。
+
 ## 1. 环境与边界
 
 - Windows；隔离真实 DSH CLI/Web 进程版本 `0.3.0-rc.4`，真实 profile `pstack-e2e`，仓库以 `link:` 安装；模型调用由该 profile 的真实 provider 完成。
