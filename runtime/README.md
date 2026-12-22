@@ -56,7 +56,7 @@ npx skills add luxiaosen1995/pstack
 | 独立技能，装到当前 Agent | `npx skills add luxiaosen1995/pstack` | 中文版入口；支持的外壳见 [官方 skills CLI](https://skills.sh) |
 | Antigravity 插件 | `agy plugin install https://github.com/luxiaosen1995/pstack` | 安装后以 `/pstack:<name>` 调用技能；映射见 [Antigravity 适配器](./docs/harness/antigravity.md) |
 | Hermes Agent 单个技能 | `hermes skills install luxiaosen1995/pstack/<name>` | `<name>` 换成实际技能名；映射见 [Hermes 适配器](./docs/harness/hermes.md) |
-| DeepSeek Harness 图形化插件 | `dsh plugin --profile <配置> add 'link:<本仓库路径>'` | 当前仓库本地链接安装；输入栏「技能」按钮或手写 `/pstack-<name>` 才按需加载，见 [DSH 适配器](./docs/harness/dsh.md) |
+| DeepSeek Harness 图形化插件 | `dsh plugin --profile <配置> add 'link:<本仓库路径>'` | 当前仓库本地链接安装；输入栏「技能」按钮或手写 `/pstack-<name>` 才按需加载，支持自定义组合、正文摘录预览与原生工具桥，见 [DSH 适配器](./docs/harness/dsh.md) |
 | Cursor 官方插件市场 | `/add-plugin pstack` | 安装的是上游英文版，不是本中文 fork |
 | Claude Code 官方市场 | `/plugin marketplace add cursor/plugins`，再 `/plugin install pstack@cursor-plugins` | 安装的是上游英文版；中文版请用 `npx skills add luxiaosen1995/pstack` |
 
@@ -239,7 +239,7 @@ pstack 的技能原文使用 Cursor 的工具名和设置路径，再通过适�
 | Claude Code | [适配器](./docs/harness/claude-code.md)映射工具、模型和路径；插件名称加 `pstack:` 前缀。设置写入 `~/.claude/rules/pstack-models.md`。 |
 | Antigravity | [适配器](./docs/harness/antigravity.md)映射 Cursor 名称；插件安装后用 `/pstack:<name>`；独立安装的技能用 `/<name>`，注意内置 `/swarm` 会与同名独立技能冲突。 |
 | Hermes Agent | [适配器](./docs/harness/hermes.md)映射工具名、模型和路径；Hermes 没有逐调用模型，角色在父模型上运行。 |
-| DeepSeek Harness（DSH） | [DSH 插件适配器](./docs/harness/dsh.md)：在 DSH 安装 `dsh-pstack` 后，输入栏出现中文「技能」按钮，也可手写原生 `/pstack-<name>`。默认不进入模型技能目录，所选技能按需注入，正文要求的联动由模型读取运行时副本逐层完成。 |
+| DeepSeek Harness（DSH） | [DSH 插件适配器](./docs/harness/dsh.md)：在 DSH 安装 `dsh-pstack` 后，输入栏出现中文「技能」按钮，也可手写原生 `/pstack-<name>`。默认不进入模型技能目录，所选技能按需注入，正文要求的联动由模型读取运行时副本逐层完成；自定义组合批量插入，悬停预览只读摘录，并在宿主提供对应服务时注册原生子代理、中断、模型目录与角色工具。 |
 
 更完整的安装步骤和逐步教程见 [pstack 指南](./docs/guide/README.md)，以及 [Claude Code](./docs/harness/claude-code.md)、[Antigravity](./docs/harness/antigravity.md)、[Hermes Agent](./docs/harness/hermes.md)、[DeepSeek Harness（DSH）](./docs/harness/dsh.md) 四份适配器手册。
 

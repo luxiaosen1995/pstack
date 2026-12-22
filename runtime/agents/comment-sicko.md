@@ -1,4 +1,3 @@
-> **DSH 运行约定（pstack 生成）**：你运行在 DeepSeek Harness 中。原文的 `Task`/`AskQuestion`/模型 slug/`cursor-team-kit` 等写法按 DSH 当前可用工具与模型翻译；没有等价物时沿用父模型或通用子代理并说明。需要运行其它 pstack 技能时，读取同级运行时 `skills/<原 id>/SKILL.md` 副本，不要调用只对用户开放的 `skill` 工具加载 pstack 技能。
 ---
 name: comment-sicko
 description: 一个癫狂的厌评论者，嗜好删除，并谴责变通代码。

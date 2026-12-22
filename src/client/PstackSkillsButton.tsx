@@ -4,9 +4,14 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { SKILL_CATALOG } from '../shared/catalog.ts'
+import { SKILL_PREVIEWS } from '../shared/previews.ts'
 import { SKILL_GROUPS, type SkillCatalogEntry, type SkillGroupFilter } from '../shared/types.ts'
 import { searchSkills } from '../shared/search.ts'
-import { insertedSkillIds, planTokenInsertion } from '../shared/insertion.ts'
+import { insertedSkillIds, planBatchTokenInsertion, planTokenInsertion } from '../shared/insertion.ts'
+import {
+  createCombo, deleteCombo, loadComboStore, renameCombo, saveComboStore, setComboMembers, comboErrorMessage,
+  type ComboLoadResult, type ComboStore, type SkillCombo, type StorageLike,
+} from '../shared/combos.ts'
 import { computeMenuPlacement, type MenuPlacement } from '../shared/placement.ts'
 
 export interface PstackDraftSpan {
@@ -38,6 +43,45 @@ export interface PstackSkillsProps {
 interface Notice {
   readonly tone: 'info' | 'error'
   readonly text: string
+}
+
+interface ComboEditorState {
+  readonly mode: 'new' | 'edit'
+  readonly comboId?: string
+  readonly name: string
+  readonly members: readonly string[]
+}
+
+interface RenameState {
+  readonly id: string
+  readonly name: string
+}
+
+const PREVIEW_DELAY_MS = 180
+const CATALOG_IDS = SKILL_CATALOG.map(entry => entry.id)
+const CATALOG_BY_ID = new Map(SKILL_CATALOG.map(entry => [entry.id, entry]))
+
+function browserStorage(): StorageLike | null {
+  try { return typeof window === 'undefined' ? null : window.localStorage } catch { return null }
+}
+
+function comboMatches(combo: SkillCombo, query: string): boolean {
+  const normalized = query.normalize('NFKC').trim().toLocaleLowerCase()
+  if (normalized === '') return true
+  const fields = [
+    combo.name,
+    ...combo.skillIds.flatMap(id => {
+      const entry = CATALOG_BY_ID.get(id)
+      return entry === undefined ? [id] : [id, entry.title, entry.summary]
+    }),
+  ].map(value => value.toLocaleLowerCase())
+  const compact = fields.map(value => value.replace(/\s+/gu, ''))
+  const haystack = [...fields, ...compact, compact.join('')]
+  return normalized.split(/\s+/u).every(token => haystack.some(field => field.includes(token)))
+}
+
+function toggleId(ids: readonly string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]
 }
 
 function IconLayers({ size = 16 }: { size?: number }) {
@@ -93,36 +137,57 @@ interface SkillRowProps {
   readonly index: number
   readonly active: boolean
   readonly inserted: boolean
+  readonly checked: boolean
+  readonly checkTabIndex: number
+  readonly checkboxId: string
   readonly optionId: string
-  readonly onHover: (index: number) => void
+  readonly checkLabel: string
+  readonly onHover: (index: number, id: string) => void
   readonly onSelect: (entry: SkillCatalogEntry) => void
+  readonly onToggle: (id: string) => void
+  readonly onCheckKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>, index: number) => void
 }
 
-const SkillRow = memo(function SkillRow({ entry, index, active, inserted, optionId, onHover, onSelect }: SkillRowProps) {
+const SkillRow = memo(function SkillRow({
+  entry, index, active, inserted, checked, checkTabIndex, checkboxId, optionId, checkLabel, onHover, onSelect, onToggle, onCheckKeyDown,
+}: SkillRowProps) {
   return (
-    <button
-      id={optionId}
-      className="pstack-row"
-      type="button"
-      role="option"
-      tabIndex={-1}
-      aria-selected={active}
-      data-active={active ? 'true' : 'false'}
-      onMouseDown={event => event.preventDefault()}
-      onMouseMove={() => { if (!active) onHover(index) }}
-      onClick={() => onSelect(entry)}
-    >
-      <div className="pstack-row-main">
-        <div className="pstack-row-top">
-          <span className="pstack-row-title">{entry.title}</span>
-          <span className="pstack-row-id">{entry.id}</span>
+    <div className="pstack-row-wrap" data-active={active ? 'true' : 'false'} data-checked={checked ? 'true' : 'false'}>
+      <button
+        id={optionId}
+        className="pstack-row"
+        type="button"
+        role="option"
+        tabIndex={-1}
+        aria-selected={active}
+        data-active={active ? 'true' : 'false'}
+        onMouseDown={event => event.preventDefault()}
+        onMouseMove={() => onHover(index, entry.id)}
+        onClick={() => onSelect(entry)}
+      >
+        <div className="pstack-row-main">
+          <div className="pstack-row-top">
+            <span className="pstack-row-title">{entry.title}</span>
+            <span className="pstack-row-id">{entry.id}</span>
+          </div>
+          <p className="pstack-row-summary">{entry.summary}</p>
+          {entry.externalTools ? <p className="pstack-row-external">需外部工具：{entry.externalTools}</p> : null}
+          {entry.note ? <p className="pstack-row-note">提示：{entry.note}</p> : null}
         </div>
-        <p className="pstack-row-summary">{entry.summary}</p>
-        {entry.externalTools ? <p className="pstack-row-external">需外部工具：{entry.externalTools}</p> : null}
-        {entry.note ? <p className="pstack-row-note">提示：{entry.note}</p> : null}
-      </div>
-      {inserted ? <span className="pstack-badge"><IconCheck size={11} />已引用</span> : null}
-    </button>
+        {inserted ? <span className="pstack-badge"><IconCheck size={11} />已引用</span> : null}
+      </button>
+      <label className="pstack-row-check" title={checkLabel}>
+        <input
+          id={checkboxId}
+          type="checkbox"
+          checked={checked}
+          tabIndex={checkTabIndex}
+          aria-label={checkLabel}
+          onChange={() => onToggle(entry.id)}
+          onKeyDown={event => onCheckKeyDown(event, index)}
+        />
+      </label>
+    </div>
   )
 })
 
@@ -146,8 +211,6 @@ function focusComposer(anchor: HTMLElement | null, fallback: HTMLElement | null)
       const editor = node.querySelector<HTMLElement>('[contenteditable="true"]')
       if (editor !== null && editor !== anchor) {
         editor.focus({ preventScroll: true })
-        // 原生 focus 会把浏览器选区放回旧位置；把光标折到编辑器末尾（刚插入的引用与尾随空格之后），
-        // 这样选完技能可以直接继续键入任务文本，slash 引用仍位于草稿开头。
         try {
           const view = editor.ownerDocument.defaultView
           const selection = view?.getSelection()
@@ -157,7 +220,6 @@ function focusComposer(anchor: HTMLElement | null, fallback: HTMLElement | null)
             range.collapse(false)
             selection.removeAllRanges()
             selection.addRange(range)
-            // 通知编辑器框架（如 Lexical）读取新的 DOM 选区。
             editor.dispatchEvent(new Event('selectionchange', { bubbles: true }))
           }
         } catch { /* 选区不可用时至少已归还焦点 */ }
@@ -175,6 +237,12 @@ function samePlacement(a: MenuPlacement, b: MenuPlacement): boolean {
     && a.maxHeight === b.maxHeight && a.top === b.top && a.bottom === b.bottom
 }
 
+function comboMemberSummary(combo: SkillCombo): string {
+  if (combo.skillIds.length === 0) return '暂无可用成员 · 请编辑成员或删除'
+  const names = combo.skillIds.map(id => CATALOG_BY_ID.get(id)?.title ?? id)
+  return combo.skillIds.length + ' 个技能：' + names.join('、')
+}
+
 export function PstackSkillsButton({ input, inputActions, sessionId }: {
   input?: PstackInputState
   inputActions?: PstackInputActions
@@ -184,32 +252,48 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
   const titleId = 'pstack-title-' + baseId
   const searchId = 'pstack-search-' + baseId
   const listboxId = 'pstack-listbox-' + baseId
+  const editorNameId = 'pstack-combo-name-' + baseId
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<SkillGroupFilter>('all')
+  const [view, setView] = useState<'skills' | 'combos'>('skills')
   const [activeIndex, setActiveIndex] = useState(0)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [placement, setPlacement] = useState<MenuPlacement | null>(null)
   const placementRef = useRef<MenuPlacement | null>(null)
   const [liveMessage, setLiveMessage] = useState('')
+  const [comboState, setComboState] = useState<ComboLoadResult>(() => loadComboStore(browserStorage(), CATALOG_IDS))
+  const [checkedIds, setCheckedIds] = useState<readonly string[]>([])
+  const [editor, setEditor] = useState<ComboEditorState | null>(null)
+  const [renaming, setRenaming] = useState<RenameState | null>(null)
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [previewId, setPreviewId] = useState<string | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
+  const editorNameRef = useRef<HTMLInputElement | null>(null)
+  const renameRef = useRef<HTMLInputElement | null>(null)
+  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const focusCheckboxRef = useRef(false)
+  const focusComboIdRef = useRef<string | null>(null)
   const latestDraftRef = useRef(input?.draft ?? '')
   const busyRef = useRef(false)
   const mountedRef = useRef(true)
   const sessionRef = useRef(sessionId)
   const keyboardNavRef = useRef(false)
   latestDraftRef.current = input?.draft ?? ''
+  const store = comboState.store
 
   const phase = input?.phase ?? 'plain'
   const live = Boolean(input && inputActions)
   const locked = !live || phase !== 'plain'
   const draft = input?.draft ?? ''
-  // 菜单关闭时草稿仍会随键入更新，但不做引用扫描、搜索或列表分组。
   const inserted = useMemo(() => (menuOpen ? insertedSkillIds(draft) : NO_INSERTED), [draft, menuOpen])
   const insertedSet = useMemo(() => new Set(inserted), [inserted])
 
+  const editing = editor !== null
+  const comboMode = view === 'combos' && !editing
   const filtered = useMemo(() => (menuOpen ? searchSkills(SKILL_CATALOG, query, group) : []), [menuOpen, query, group])
   const sections = useMemo(() => {
     let index = 0
@@ -219,19 +303,55 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     })).filter(section => section.items.length > 0)
   }, [filtered])
   const flat = useMemo(() => sections.flatMap(section => section.items.map(item => item.entry)), [sections])
-  const safeActive = flat.length === 0 ? -1 : Math.min(Math.max(activeIndex, 0), flat.length - 1)
-  const activeEntry = safeActive >= 0 ? flat[safeActive] : undefined
+  const visibleCombos = useMemo(() => (menuOpen ? store.combos.filter(combo => comboMatches(combo, query)) : []), [menuOpen, store.combos, query])
+  const visibleCount = comboMode ? visibleCombos.length : flat.length
+  const safeActive = visibleCount === 0 ? -1 : Math.min(Math.max(activeIndex, 0), visibleCount - 1)
+  const activeEntry = !comboMode && safeActive >= 0 ? flat[safeActive] : undefined
+  const activeCombo = comboMode && safeActive >= 0 ? visibleCombos[safeActive] : undefined
   const optionId = useCallback((id: string) => 'pstack-opt-' + baseId + '-' + id, [baseId])
+  const checkboxId = useCallback((id: string) => 'pstack-check-' + baseId + '-' + id, [baseId])
+  const comboOptionId = useCallback((id: string) => 'pstack-combo-' + baseId + '-' + id, [baseId])
+  const activeDomId = comboMode ? (activeCombo === undefined ? undefined : comboOptionId(activeCombo.id)) : (activeEntry === undefined ? undefined : optionId(activeEntry.id))
+  const previewEntry = previewId === null ? undefined : CATALOG_BY_ID.get(previewId)
+  const previewText = previewId === null ? undefined : SKILL_PREVIEWS[previewId]
 
-  useEffect(() => {
-    mountedRef.current = true
-    return () => { mountedRef.current = false }
+  const clearPreview = useCallback((): void => {
+    if (previewTimerRef.current !== null) {
+      clearTimeout(previewTimerRef.current)
+      previewTimerRef.current = null
+    }
+    setPreviewId(null)
+  }, [])
+
+  const showPreviewNow = useCallback((id: string): void => {
+    if (previewTimerRef.current !== null) {
+      clearTimeout(previewTimerRef.current)
+      previewTimerRef.current = null
+    }
+    setPreviewId(id)
+  }, [])
+
+  const schedulePreview = useCallback((id: string): void => {
+    if (previewTimerRef.current !== null) clearTimeout(previewTimerRef.current)
+    previewTimerRef.current = setTimeout(() => {
+      previewTimerRef.current = null
+      if (mountedRef.current) setPreviewId(id)
+    }, PREVIEW_DELAY_MS)
   }, [])
 
   useEffect(() => {
-    // 查询或分组变化才需要回到首项；已经是 0 时返回同一状态，避免无意义的第二次提交。
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (previewTimerRef.current !== null) { clearTimeout(previewTimerRef.current); previewTimerRef.current = null }
+    }
+  }, [])
+
+  useEffect(() => {
     setActiveIndex(current => (current === 0 ? current : 0))
-  }, [query, group])
+    keyboardNavRef.current = false
+    clearPreview()
+  }, [query, group, view, editing, clearPreview])
 
   useEffect(() => {
     if (menuOpen && phase !== 'plain') closeMenu(false)
@@ -241,42 +361,44 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     if (sessionRef.current !== sessionId) {
       sessionRef.current = sessionId
       closeMenu(false)
+      setCheckedIds([])
       setLiveMessage('')
     }
   }, [sessionId])
 
-  const measure = useCallback((): MenuPlacement | null => {
-    const anchor = buttonRef.current
-    if (!anchor) return null
-    const rect = anchor.getBoundingClientRect()
-    return computeMenuPlacement(
-      { left: rect.left, top: rect.top, bottom: rect.bottom, right: rect.right },
-      { width: window.innerWidth, height: window.innerHeight },
-    )
-  }, [])
-
-  function closeMenu(restoreFocus: boolean): void {
-    placementRef.current = null
-    setMenuOpen(false)
-    setPlacement(null)
-    setNotice(null)
-    if (restoreFocus) {
-      try { buttonRef.current?.focus({ preventScroll: true }) } catch { /* 忽略失焦恢复失败 */ }
-    }
-  }
-
-  const closeMenuRef = useRef(closeMenu)
-  closeMenuRef.current = closeMenu
-
   const menuVisible = menuOpen && placement !== null
 
-  // 浮层在定位完成后才真正挂到 body；这时再把焦点送进搜索框。
   useEffect(() => {
     if (!menuVisible) return
-    try { searchRef.current?.focus({ preventScroll: true }) } catch { /* 焦点仍在菜单内 */ }
-  }, [menuVisible])
+    if (editor !== null) {
+      try { editorNameRef.current?.focus({ preventScroll: true }) } catch { /* 焦点留在菜单内 */ }
+    } else {
+      try { searchRef.current?.focus({ preventScroll: true }) } catch { /* 焦点仍在菜单内 */ }
+    }
+  }, [menuVisible, editor?.mode, editor?.comboId])
 
   useEffect(() => {
+    if (!menuVisible || renaming === null) return
+    try { renameRef.current?.focus({ preventScroll: true }); renameRef.current?.select() } catch { /* 焦点留在菜单内 */ }
+  }, [menuVisible, renaming?.id])
+
+  useEffect(() => {
+    if (!menuVisible || view !== 'combos' || editor !== null || focusComboIdRef.current === null) return
+    const id = focusComboIdRef.current
+    focusComboIdRef.current = null
+    try { document.getElementById(comboOptionId(id))?.focus({ preventScroll: true }) } catch { /* 焦点留在菜单内 */ }
+  }, [menuVisible, view, editor, renaming, store.combos, comboOptionId])
+
+  useEffect(() => {
+    const measure = (): MenuPlacement | null => {
+      const anchor = buttonRef.current
+      if (!anchor) return null
+      const rect = anchor.getBoundingClientRect()
+      return computeMenuPlacement(
+        { left: rect.left, top: rect.top, bottom: rect.bottom, right: rect.right },
+        { width: window.innerWidth, height: window.innerHeight },
+      )
+    }
     if (!menuOpen) return
     const onResizeOrScroll = (): void => {
       const next = measure()
@@ -293,6 +415,8 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('[data-pstack-local-escape]')) return
       event.preventDefault()
       event.stopPropagation()
       closeMenuRef.current(true)
@@ -307,36 +431,73 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onKeyDown, true)
     }
-  }, [menuOpen, measure])
+  }, [menuOpen])
 
   useEffect(() => {
-    if (!menuOpen || !activeEntry || !keyboardNavRef.current) return
+    if (!menuOpen || activeDomId === undefined || !keyboardNavRef.current) return
     keyboardNavRef.current = false
-    const element = document.getElementById(optionId(activeEntry.id))
+    const element = document.getElementById(activeDomId)
     if (element && typeof element.scrollIntoView === 'function') {
       try { element.scrollIntoView({ block: 'nearest' }) } catch { /* 不可滚动时保持原位置 */ }
     }
-  }, [menuOpen, activeEntry?.id, optionId])
+  }, [menuOpen, activeDomId])
+
+  useEffect(() => {
+    if (!menuOpen || !focusCheckboxRef.current || activeEntry === undefined) return
+    focusCheckboxRef.current = false
+    try { document.getElementById(checkboxId(activeEntry.id))?.focus({ preventScroll: true }) } catch { /* 不改活动项 */ }
+  }, [menuOpen, safeActive, activeEntry?.id, checkboxId])
+
+  function clearTransient(): void {
+    setNotice(null)
+    setEditor(null)
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    clearPreview()
+  }
+
+  function closeMenu(restoreFocus: boolean): void {
+    placementRef.current = null
+    setMenuOpen(false)
+    setPlacement(null)
+    setView('skills')
+    setActiveIndex(0)
+    clearTransient()
+    if (restoreFocus) {
+      try { buttonRef.current?.focus({ preventScroll: true }) } catch { /* 忽略失焦恢复失败 */ }
+    }
+  }
+
+  const closeMenuRef = useRef(closeMenu)
+  closeMenuRef.current = closeMenu
 
   function toggleMenu(): void {
     if (locked) return
     if (menuOpen) { closeMenu(false); return }
-    const nextPlacement = measure()
-    if (nextPlacement === null) return
-    // 跳过没有变化的字段，首次打开只需提交定位与打开状态。
+    if (phase !== 'plain') return
+    const anchor = buttonRef.current
+    if (anchor === null) return
+    const rect = anchor.getBoundingClientRect()
+    const nextPlacement = computeMenuPlacement(
+      { left: rect.left, top: rect.top, bottom: rect.bottom, right: rect.right },
+      { width: window.innerWidth, height: window.innerHeight },
+    )
     if (query !== '') setQuery('')
     if (group !== 'all') setGroup('all')
+    if (view !== 'skills') setView('skills')
     if (activeIndex !== 0) setActiveIndex(0)
-    if (notice !== null) setNotice(null)
+    clearTransient()
     placementRef.current = nextPlacement
     setPlacement(nextPlacement)
     setMenuOpen(true)
   }
 
-  const handleHover = useCallback((index: number): void => {
+  const handleHover = useCallback((index: number, id: string): void => {
     keyboardNavRef.current = false
     setActiveIndex(current => (current === index ? current : index))
-  }, [])
+    schedulePreview(id)
+  }, [schedulePreview])
 
   const handleSelect = useCallback(async (entry: SkillCatalogEntry): Promise<void> => {
     if (!inputActions || busyRef.current || locked) return
@@ -356,10 +517,7 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
             return
           }
           if (plan.kind === 'invalid') {
-            if (mountedRef.current) {
-              const text = '没有找到这个技能条目，请关闭后重新打开菜单再选。'
-              setNotice({ tone: 'error', text })
-            }
+            if (mountedRef.current) setNotice({ tone: 'error', text: '没有找到这个技能条目，请关闭后重新打开菜单再选。' })
             return
           }
           if (inputActions.insertText(plan.text, plan.span)) {
@@ -375,40 +533,278 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
         }
         if (attempt === 0) await new Promise<void>(resolve => setTimeout(resolve, 0))
       }
-      if (mountedRef.current) {
-        const text = '没能插入技能引用，草稿可能刚被改动。请再选一次。'
-        setNotice({ tone: 'error', text })
-      }
-    } finally {
-      busyRef.current = false
-    }
+      if (mountedRef.current) setNotice({ tone: 'error', text: '没能插入技能引用，草稿可能刚被改动。请再选一次。' })
+    } finally { busyRef.current = false }
   }, [inputActions, locked])
+
+  const handleComboApply = useCallback(async (combo: SkillCombo): Promise<void> => {
+    if (!inputActions || busyRef.current || locked) return
+    busyRef.current = true
+    try {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const currentDraft = latestDraftRef.current
+          const selection = inputActions.captureInsertion()
+          const plan = planBatchTokenInsertion(currentDraft, selection, combo.skillIds)
+          if (plan.kind === 'none') {
+            if (mountedRef.current) {
+              let text: string
+              if (plan.insertedIds.length === 0 && plan.skippedIds.length === 0) text = '组合「' + combo.name + '」里还没有可用的技能，请先编辑成员或删除它。'
+              else text = '组合「' + combo.name + '」里的技能都已经在输入框里了，不用重复选择。'
+              setNotice({ tone: 'info', text })
+              setLiveMessage(text)
+            }
+            return
+          }
+          if (inputActions.insertText(plan.text, plan.span)) {
+            if (mountedRef.current) {
+              closeMenuRef.current(false)
+              const skipped = plan.skippedIds.length > 0 ? '，已跳过 ' + plan.skippedIds.length + ' 个已引用技能' : ''
+              setLiveMessage('已插入组合「' + combo.name + '」：' + plan.insertedIds.length + ' 个技能' + skipped)
+              focusComposer(buttonRef.current, buttonRef.current)
+            }
+            return
+          }
+        } catch {
+          /* 与单条插入相同：只重试一次，不制造半截插入。 */
+        }
+        if (attempt === 0) await new Promise<void>(resolve => setTimeout(resolve, 0))
+      }
+      if (mountedRef.current) setNotice({ tone: 'error', text: '没能插入这个组合，草稿可能刚被改动。请再选一次。' })
+    } finally { busyRef.current = false }
+  }, [inputActions, locked])
+
+  const handleCheckedToggle = useCallback((id: string): void => {
+    setCheckedIds(current => toggleId(current, id))
+    setNotice(null)
+  }, [])
+
+  const handleEditorToggle = useCallback((id: string): void => {
+    setEditor(current => current === null ? current : { ...current, members: toggleId(current.members, id) })
+    setNotice(null)
+  }, [])
+
+  function activateEntry(entry: SkillCatalogEntry): void {
+    if (editor !== null) handleEditorToggle(entry.id)
+    else void handleSelect(entry)
+  }
+
+  function onCheckKeyDown(event: ReactKeyboardEvent<HTMLInputElement>, index: number): void {
+    if (event.nativeEvent.isComposing) return
+    if (flat.length === 0) return
+    let next = index
+    if (event.key === 'ArrowDown') next = (index + 1) % flat.length
+    else if (event.key === 'ArrowUp') next = index <= 0 ? flat.length - 1 : index - 1
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = flat.length - 1
+    else return
+    event.preventDefault()
+    keyboardNavRef.current = true
+    focusCheckboxRef.current = true
+    setActiveIndex(next)
+    const entry = flat[next]
+    if (entry !== undefined) showPreviewNow(entry.id)
+  }
+
+  function shiftActive(delta: number): void {
+    if (comboMode) {
+      if (visibleCombos.length === 0) return
+      keyboardNavRef.current = true
+      setActiveIndex(safeActive < 0 ? 0 : (safeActive + delta + visibleCombos.length) % visibleCombos.length)
+      clearPreview()
+      return
+    }
+    if (flat.length > 0) {
+      keyboardNavRef.current = true
+      const next = safeActive < 0 ? 0 : (safeActive + delta + flat.length) % flat.length
+      setActiveIndex(next)
+      const entry = flat[next]
+      if (entry !== undefined) showPreviewNow(entry.id)
+    }
+  }
 
   function onSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>): void {
     if (event.nativeEvent.isComposing) return
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      if (flat.length > 0) { keyboardNavRef.current = true; setActiveIndex(safeActive < 0 ? 0 : (safeActive + 1) % flat.length) }
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (flat.length > 0) { keyboardNavRef.current = true; setActiveIndex(safeActive <= 0 ? flat.length - 1 : safeActive - 1) }
-    } else if (event.key === 'Home') {
-      if (flat.length > 0) { event.preventDefault(); keyboardNavRef.current = true; setActiveIndex(0) }
+    if (event.key === 'ArrowDown') { event.preventDefault(); shiftActive(1) }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); shiftActive(-1) }
+    else if (event.key === 'Home') {
+      if (visibleCount > 0) { event.preventDefault(); keyboardNavRef.current = true; setActiveIndex(0); if (activeEntry !== undefined && !comboMode) showPreviewNow(flat[0]?.id ?? ''); clearComboPreviewForMode() }
     } else if (event.key === 'End') {
-      if (flat.length > 0) { event.preventDefault(); keyboardNavRef.current = true; setActiveIndex(flat.length - 1) }
-    } else if (event.key === 'Enter') {
-      if (activeEntry) {
-        event.preventDefault()
-        void handleSelect(activeEntry)
+      if (visibleCount > 0) {
+        event.preventDefault(); keyboardNavRef.current = true; setActiveIndex(visibleCount - 1)
+        if (comboMode) clearPreview(); else { const entry = flat[flat.length - 1]; if (entry !== undefined) showPreviewNow(entry.id) }
       }
+    } else if (event.key === 'Enter') {
+      if (comboMode && activeCombo !== undefined) { event.preventDefault(); void handleComboApply(activeCombo) }
+      else if (!comboMode && activeEntry !== undefined) { event.preventDefault(); activateEntry(activeEntry) }
     }
+  }
+
+  function clearComboPreviewForMode(): void {
+    if (comboMode) clearPreview()
   }
 
   function resetSearch(): void {
     setQuery('')
     setGroup('all')
     setNotice(null)
+    setPickerOpen(false)
+    clearPreview()
     try { searchRef.current?.focus({ preventScroll: true }) } catch { /* 忽略 */ }
+  }
+
+  function switchToGroup(id: SkillGroupFilter): void {
+    setGroup(id)
+    if (view === 'combos' && editor === null) { setView('skills'); setQuery('') }
+    setNotice(null)
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    clearPreview()
+  }
+
+  function openCombosView(): void {
+    setView('combos')
+    setQuery('')
+    setGroup('all')
+    setEditor(null)
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    setNotice(null)
+    clearPreview()
+  }
+
+  function persistStore(next: ComboStore): boolean {
+    const saved = saveComboStore(browserStorage(), next)
+    if (!saved.ok) {
+      setNotice({ tone: 'error', text: saved.message })
+      setLiveMessage(saved.message)
+      return false
+    }
+    setComboState({ store: next, issues: [], writable: true })
+    return true
+  }
+
+  function openNewCombo(): void {
+    setView('combos')
+    setQuery('')
+    setGroup('all')
+    setEditor({ mode: 'new', name: '', members: [...checkedIds] })
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    setNotice(null)
+    clearPreview()
+  }
+
+  function startEditCombo(combo: SkillCombo): void {
+    setView('combos')
+    setQuery('')
+    setGroup('all')
+    setEditor({ mode: 'edit', comboId: combo.id, name: combo.name, members: [...combo.skillIds] })
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    setNotice(null)
+    clearPreview()
+  }
+
+  function cancelEditor(): void {
+    setEditor(null)
+    setQuery('')
+    setGroup('all')
+    setNotice(null)
+    clearPreview()
+  }
+
+  function saveEditor(): void {
+    if (editor === null) return
+    const result = editor.mode === 'new'
+      ? createCombo(store, editor.name, editor.members, CATALOG_IDS)
+      : editor.comboId === undefined
+        ? { ok: false as const, code: 'combo-not-found' as const, message: comboErrorMessage('combo-not-found') }
+        : setComboMembers(store, editor.comboId, editor.members, CATALOG_IDS)
+    if (!result.ok) {
+      setNotice({ tone: 'error', text: result.message })
+      setLiveMessage(result.message)
+      return
+    }
+    if (!persistStore(result.value.store)) return
+    const combo = result.value.combo
+    const text = editor.mode === 'new' ? '已创建组合「' + combo.name + '」。' : '已保存组合「' + combo.name + '」的成员。'
+    setCheckedIds([])
+    setEditor(null)
+    setView('combos')
+    setQuery('')
+    setGroup('all')
+    setRenaming(null)
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    focusComboIdRef.current = combo.id
+    setNotice({ tone: 'info', text })
+    setLiveMessage(text)
+  }
+
+  function startRename(combo: SkillCombo): void {
+    setRenaming({ id: combo.id, name: combo.name })
+    setDeleteConfirmId(null)
+    setPickerOpen(false)
+    setNotice(null)
+  }
+
+  function submitRename(): void {
+    if (renaming === null) return
+    const result = renameCombo(store, renaming.id, renaming.name)
+    if (!result.ok) { setNotice({ tone: 'error', text: result.message }); return }
+    if (!persistStore(result.value.store)) return
+    const text = '已将组合改名为「' + result.value.combo.name + '」。'
+    setRenaming(null)
+    focusComboIdRef.current = result.value.combo.id
+    setNotice({ tone: 'info', text })
+    setLiveMessage(text)
+  }
+
+  function cancelRename(): void {
+    const id = renaming?.id ?? null
+    setRenaming(null)
+    setNotice(null)
+    if (id !== null) focusComboIdRef.current = id
+  }
+
+  function confirmDelete(combo: SkillCombo): void {
+    const result = deleteCombo(store, combo.id)
+    if (!result.ok) { setNotice({ tone: 'error', text: result.message }); return }
+    if (!persistStore(result.value.store)) return
+    setDeleteConfirmId(null)
+    setNotice({ tone: 'info', text: '已删除组合「' + combo.name + '」，输入框里已有的引用不会被改动。' })
+    setLiveMessage('已删除组合「' + combo.name + '」。')
+    setActiveIndex(0)
+  }
+
+  function addCheckedToCombo(combo: SkillCombo): void {
+    const extra = checkedIds.filter(id => !combo.skillIds.includes(id))
+    if (extra.length === 0) {
+      const text = '勾选的技能已经都在「' + combo.name + '」里了。'
+      setNotice({ tone: 'info', text }); setLiveMessage(text)
+      setPickerOpen(false)
+      return
+    }
+    const result = setComboMembers(store, combo.id, [...combo.skillIds, ...extra], CATALOG_IDS)
+    if (!result.ok) { setNotice({ tone: 'error', text: result.message }); return }
+    if (!persistStore(result.value.store)) return
+    const text = '已将 ' + extra.length + ' 个技能加入「' + combo.name + '」。'
+    setCheckedIds([])
+    setPickerOpen(false)
+    setNotice({ tone: 'info', text })
+    setLiveMessage(text)
+  }
+
+  function handleAddClick(): void {
+    if (checkedIds.length === 0) return
+    setNotice(null)
+    if (store.combos.length === 0) openNewCombo()
+    else setPickerOpen(true)
   }
 
   const menuStyle: CSSProperties | undefined = placement === null ? undefined : placement.side === 'above'
@@ -417,7 +813,16 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
   const triggerTitle = locked
     ? (!live ? '当前没有可用的输入框' : '正在处理，完成后可选择技能')
     : '选择 pstack 技能'
-  const filtering = query.trim() !== '' || group !== 'all'
+  const filteringSkills = query.trim() !== '' || group !== 'all'
+  const countLabel = comboMode
+    ? (query.trim() !== '' ? '找到 ' + visibleCombos.length + ' 个组合' : store.combos.length + ' 个自定义组合')
+    : editing && editor !== null
+      ? '已选 ' + editor.members.length + ' 个成员'
+      : filteringSkills ? '找到 ' + filtered.length + ' 个技能' : SKILL_CATALOG.length + ' 个可用技能'
+  const searchLabel = comboMode ? '搜索组合' : '搜索技能'
+  const searchPlaceholder = comboMode ? '搜索组合名称或成员…' : '搜索名称、用途或关键词…'
+  const checkLabel = (entry: SkillCatalogEntry): string => '选择「' + entry.title + '」加入组合'
+  const selectedMembers = editor === null ? checkedIds : editor.members
 
   const menu = menuOpen && placement !== null ? createPortal(
     <div
@@ -426,13 +831,12 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
       role="dialog"
       aria-labelledby={titleId}
       data-side={placement.side}
+      data-view={comboMode ? 'combos' : editing ? 'editor' : 'skills'}
       style={menuStyle}
     >
       <div className="pstack-head">
         <h2 id={titleId} className="pstack-title">选择 pstack 技能</h2>
-        <span className="pstack-count" aria-live="polite">
-          {filtering ? '找到 ' + filtered.length + ' 个技能' : SKILL_CATALOG.length + ' 个可用技能'}
-        </span>
+        <span className="pstack-count" aria-live="polite">{countLabel}</span>
       </div>
 
       <div className="pstack-search">
@@ -442,21 +846,21 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
           id={searchId}
           type="text"
           value={query}
-          onChange={event => setQuery(event.target.value)}
+          onChange={event => { setQuery(event.target.value); setNotice(null) }}
           onKeyDown={onSearchKeyDown}
-          placeholder="搜索名称、用途或关键词…"
-          aria-label="搜索技能"
+          placeholder={searchPlaceholder}
+          aria-label={searchLabel}
           role="combobox"
           aria-expanded="true"
           aria-autocomplete="list"
           aria-controls={listboxId}
-          aria-activedescendant={activeEntry ? optionId(activeEntry.id) : undefined}
+          aria-activedescendant={activeDomId}
           autoComplete="off"
           spellCheck={false}
         />
         {query !== '' ? (
           <button type="button" className="pstack-clear" aria-label="清除搜索" title="清除搜索"
-            onClick={() => { setQuery(''); try { searchRef.current?.focus() } catch { /* 忽略 */ } }}>
+            onClick={() => { setQuery(''); setNotice(null); try { searchRef.current?.focus() } catch { /* 忽略 */ } }}>
             <IconClose />
           </button>
         ) : null}
@@ -468,13 +872,54 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
             key={id}
             type="button"
             className="pstack-filter"
-            aria-pressed={group === id}
-            onClick={() => { setGroup(id); setNotice(null) }}
+            aria-pressed={(view === 'skills' || editing) && group === id}
+            onClick={() => switchToGroup(id)}
           >
             {label}
           </button>
         ))}
+        <button
+          type="button"
+          className="pstack-filter pstack-filter-combos"
+          aria-pressed={comboMode}
+          onClick={openCombosView}
+        >
+          自定义组合<span className="pstack-filter-count" aria-hidden="true">{store.combos.length}</span>
+        </button>
       </div>
+
+      {editing && editor !== null ? (
+        <div className="pstack-editor" role="group" aria-label={editor.mode === 'new' ? '新建自定义组合' : '编辑组合成员'}>
+          <div className="pstack-editor-head">
+            <button type="button" className="pstack-text-button" onClick={cancelEditor}>← 返回组合</button>
+            <span className="pstack-editor-mode">{editor.mode === 'new' ? '新建组合' : '编辑成员'}</span>
+          </div>
+          <label className="pstack-editor-label" htmlFor={editorNameId}>组合名称</label>
+          <input
+            ref={editorNameRef}
+            id={editorNameId}
+            className="pstack-input"
+            type="text"
+            value={editor.name}
+            placeholder="例如：发布前检查"
+            readOnly={editor.mode === 'edit'}
+            autoComplete="off"
+            spellCheck={false}
+            data-pstack-local-escape
+            onChange={event => { setEditor({ ...editor, name: event.target.value }); setNotice(null) }}
+            onKeyDown={event => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); saveEditor() }
+              else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelEditor() }
+            }}
+          />
+          <div className="pstack-editor-row">
+            <span className="pstack-editor-hint">在下方勾选成员，可搜索或切分组。</span>
+            <button type="button" className="pstack-primary-button" onClick={saveEditor}>{editor.mode === 'new' ? '保存组合' : '保存成员'}</button>
+            <button type="button" className="pstack-text-button" onClick={cancelEditor}>取消</button>
+          </div>
+        </div>
+      ) : null}
 
       {notice ? (
         <div className="pstack-notice" data-tone={notice.tone} role={notice.tone === 'error' ? 'alert' : undefined}>
@@ -482,41 +927,172 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
           <span>{notice.text}</span>
         </div>
       ) : null}
+      {!notice && comboState.issues.length > 0 && !comboMode ? (
+        <div className="pstack-notice" data-tone="info" role="status">{comboState.issues[0]}</div>
+      ) : null}
 
-      <div className="pstack-list" id={listboxId} role="listbox" aria-label="pstack 技能">
-        {flat.length === 0 ? (
-          <div className="pstack-empty">
-            <span className="pstack-empty-icon"><IconSearch size={17} /></span>
-            <p className="pstack-empty-title">没有找到匹配的技能</p>
-            <p className="pstack-empty-hint">换个更短的关键词，或者选择「全部」分组。</p>
-            <button type="button" className="pstack-reset" onClick={resetSearch}>清除搜索条件</button>
-          </div>
-        ) : sections.map(section => (
-          <div key={section.group.id} className="pstack-group" role="group" aria-label={section.group.label}>
-            <div className="pstack-group-label" role="presentation">{section.group.label}</div>
-            {section.items.map(({ entry, index }) => {
+      {comboMode ? (
+        <div className="pstack-list pstack-combo-list" id={listboxId} role="listbox" aria-label="自定义组合">
+          {visibleCombos.length === 0 ? (
+            <div className="pstack-empty">
+              <span className="pstack-empty-icon"><IconLayers size={17} /></span>
+              <p className="pstack-empty-title">{store.combos.length === 0 ? '还没有自定义组合' : '没有找到匹配的组合'}</p>
+              <p className="pstack-empty-hint">{store.combos.length === 0 ? '在技能列表右侧勾选几个技能，就能保存成常用组合。' : '换个更短的关键词，或清除搜索查看全部组合。'}</p>
+              {store.combos.length === 0
+                ? <button type="button" className="pstack-reset" onClick={openNewCombo}>新建组合</button>
+                : <button type="button" className="pstack-reset" onClick={resetSearch}>清除搜索条件</button>}
+            </div>
+          ) : visibleCombos.map((combo, index) => {
+            const active = index === safeActive
+            if (renaming !== null && renaming.id === combo.id) {
               return (
-                <SkillRow
-                  key={entry.id}
-                  entry={entry}
-                  index={index}
-                  active={index === safeActive}
-                  inserted={insertedSet.has(entry.id)}
-                  optionId={optionId(entry.id)}
-                  onHover={handleHover}
-                  onSelect={handleSelect}
-                />
+                <div key={combo.id} className="pstack-combo-row" data-editing="true">
+                  <label className="pstack-combo-rename-label" htmlFor={'rename-' + combo.id}>组合名称</label>
+                  <input
+                    ref={renameRef}
+                    id={'rename-' + combo.id}
+                    className="pstack-input"
+                    type="text"
+                    value={renaming.name}
+                    data-pstack-local-escape
+                    aria-label="新的组合名称"
+                    onChange={event => { setRenaming({ id: combo.id, name: event.target.value }); setNotice(null) }}
+                    onKeyDown={event => {
+                      if (event.nativeEvent.isComposing) return
+                      if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); submitRename() }
+                      else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelRename() }
+                    }}
+                  />
+                  <div className="pstack-combo-actions">
+                    <button type="button" className="pstack-primary-button" onClick={submitRename}>保存名称</button>
+                    <button type="button" className="pstack-text-button" onClick={cancelRename}>取消</button>
+                  </div>
+                </div>
               )
-            })}
+            }
+            return (
+              <div key={combo.id} className="pstack-combo-row" data-active={active ? 'true' : 'false'} data-confirming={deleteConfirmId === combo.id ? 'true' : 'false'}>
+                <div className="pstack-combo-line">
+                  <button
+                    id={comboOptionId(combo.id)}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={active}
+                    data-active={active ? 'true' : 'false'}
+                    className="pstack-combo-main"
+                    onMouseDown={event => event.preventDefault()}
+                    onMouseMove={() => { keyboardNavRef.current = false; setActiveIndex(current => current === index ? current : index); clearPreview() }}
+                    onClick={() => { void handleComboApply(combo) }}
+                  >
+                    <span className="pstack-combo-icon"><IconLayers size={15} /></span>
+                    <span className="pstack-combo-copy">
+                      <span className="pstack-combo-name">{combo.name}</span>
+                      <span className="pstack-combo-members">{comboMemberSummary(combo)}</span>
+                    </span>
+                  </button>
+                  <div className="pstack-combo-actions">
+                    <button type="button" className="pstack-mini-button" aria-label={'改名「' + combo.name + '」'} title="改名" onClick={() => startRename(combo)}>改名</button>
+                    <button type="button" className="pstack-mini-button" aria-label={'编辑成员「' + combo.name + '」'} title="编辑成员" onClick={() => startEditCombo(combo)}>成员</button>
+                    <button type="button" className="pstack-mini-button" aria-label={'删除「' + combo.name + '」'} title="删除组合" onClick={() => { setDeleteConfirmId(combo.id); setRenaming(null); setNotice(null) }}>删除</button>
+                  </div>
+                </div>
+                {deleteConfirmId === combo.id ? (
+                  <div className="pstack-combo-confirm" role="group" aria-label={'确认删除「' + combo.name + '」'}>
+                    <span>删除「{combo.name}」？输入框已插入的引用不会改。</span>
+                    <span className="pstack-combo-confirm-actions">
+                      <button type="button" className="pstack-danger-button" onClick={() => confirmDelete(combo)}>确认删除</button>
+                      <button type="button" className="pstack-text-button" onClick={() => { setDeleteConfirmId(null); focusComboIdRef.current = combo.id }}>取消</button>
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="pstack-list" id={listboxId} role="listbox" aria-label={editing ? '选择组合成员' : 'pstack 技能'}>
+          {flat.length === 0 ? (
+            <div className="pstack-empty">
+              <span className="pstack-empty-icon"><IconSearch size={17} /></span>
+              <p className="pstack-empty-title">没有找到匹配的技能</p>
+              <p className="pstack-empty-hint">换个更短的关键词，或者选择「全部」分组。</p>
+              <button type="button" className="pstack-reset" onClick={resetSearch}>清除搜索条件</button>
+            </div>
+          ) : sections.map(section => (
+            <div key={section.group.id} className="pstack-group" role="group" aria-label={section.group.label}>
+              <div className="pstack-group-label" role="presentation">{section.group.label}</div>
+              {section.items.map(({ entry, index }) => {
+                const inSelection = selectedMembers.includes(entry.id)
+                return (
+                  <SkillRow
+                    key={entry.id}
+                    entry={entry}
+                    index={index}
+                    active={index === safeActive}
+                    inserted={insertedSet.has(entry.id)}
+                    checked={inSelection}
+                    checkTabIndex={index === safeActive ? 0 : -1}
+                    checkboxId={checkboxId(entry.id)}
+                    optionId={optionId(entry.id)}
+                    checkLabel={checkLabel(entry)}
+                    onHover={handleHover}
+                    onSelect={activateEntry}
+                    onToggle={editing ? handleEditorToggle : handleCheckedToggle}
+                    onCheckKeyDown={onCheckKeyDown}
+                  />
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!comboMode && previewEntry !== undefined && previewText !== undefined && previewText !== '' ? (
+        <aside className="pstack-preview" aria-label="技能正文预览" data-preview-id={previewEntry.id}>
+          <div className="pstack-preview-head">
+            <span className="pstack-preview-kicker">正文预览 · 节选</span>
+            <strong className="pstack-preview-title">{previewEntry.title}</strong>
+            <span className="pstack-preview-id">{previewEntry.id}</span>
           </div>
-        ))}
-      </div>
+          {previewEntry.externalTools ? <p className="pstack-preview-external">需外部工具：{previewEntry.externalTools}</p> : null}
+          <p className="pstack-preview-body">{previewText}</p>
+        </aside>
+      ) : null}
+
+      {!editing && checkedIds.length > 0 ? (
+        <div className="pstack-selection-bar" role="group" aria-label="已勾选的技能">
+          <span className="pstack-selection-count">已勾选 {checkedIds.length} 个技能</span>
+          <span className="pstack-selection-actions">
+            <button type="button" className="pstack-primary-button" aria-expanded={pickerOpen} onClick={handleAddClick}>加入组合</button>
+            <button type="button" className="pstack-text-button" onClick={() => { setCheckedIds([]); setPickerOpen(false); setNotice(null); clearPreview() }}>清空勾选</button>
+          </span>
+        </div>
+      ) : null}
+
+      {!editing && pickerOpen && checkedIds.length > 0 ? (
+        <div className="pstack-picker" role="group" aria-label="选择要加入的自定义组合">
+          <div className="pstack-picker-head">
+            <span>把 {checkedIds.length} 个技能加入…</span>
+            <button type="button" className="pstack-clear" aria-label="收起组合选择" onClick={() => setPickerOpen(false)}><IconClose /></button>
+          </div>
+          <div className="pstack-picker-list">
+            {store.combos.map(combo => (
+              <button key={combo.id} type="button" className="pstack-picker-target" aria-label={'加入「' + combo.name + '」'} onClick={() => addCheckedToCombo(combo)}>
+                <span>{combo.name}</span><span className="pstack-picker-target-count">{combo.skillIds.length} 个</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="pstack-text-button pstack-picker-new" onClick={openNewCombo}>新建组合…</button>
+        </div>
+      ) : null}
 
       <div className="pstack-foot">
-        <span className="pstack-touch-hint">点按一行即可插入</span>
+        <span className="pstack-touch-hint">{comboMode ? '点按组合即可批量插入' : editing ? '勾选成员，再保存组合' : '点按一行即可插入'}</span>
         <span className="pstack-keys">
           <kbd>↑</kbd><kbd>↓</kbd><span className="pstack-key-text">选择</span>
-          <kbd>Enter</kbd><span className="pstack-key-text">插入</span>
+          <kbd>Enter</kbd><span className="pstack-key-text">{editing ? '勾选' : '插入'}</span>
+          {!comboMode ? <><kbd>Space</kbd><span className="pstack-key-text">勾选</span></> : null}
           <kbd>Esc</kbd><span>关闭</span>
         </span>
         {inserted.length > 0 ? <span className="pstack-foot-count">草稿已引用 {inserted.length} 个技能</span> : null}
@@ -551,7 +1127,6 @@ export function PstackSkillsButton({ input, inputActions, sessionId }: {
 
 /** 槽位组件：useInput 是 DSH 注入的标准 prop，这里只订阅草稿与阶段。 */
 export function PstackSkillsControl({ sessionId, useInput, inputActions }: PstackSkillsProps): React.ReactElement {
-  // 分别订阅原始值：宿主其它输入状态变化时，不因返回整个对象而让按钮跟着重渲染。
   const draft = useInput ? useInput(state => state.draft) : undefined
   const phase = useInput ? useInput(state => state.phase) : undefined
   const input = useInput ? { draft: draft ?? '', phase } : undefined

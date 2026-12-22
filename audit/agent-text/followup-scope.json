@@ -1,0 +1,67 @@
+{
+  "formatVersion": 1,
+  "intent": "恢复旧语料并为 DSH 实现原生工具桥接，而不是继续执行历史盲法消融的文本删除。",
+  "approval": {
+    "userInstruction": "批准恢复全部旧文档并实现原生 DSH 工具桥接",
+    "note": "此前询问审批多次超时；用户在明确批准后授权完整恢复与桥接方案。"
+  },
+  "historicalState": {
+    "commit": "f017d7585893051407a4ccc53ea07f6642a6cb1f",
+    "summary": "历史盲法消融胜者 C：仅保留 AGENTS.md；技能与说明已从前工作区删除。"
+  },
+  "restoredSource": {
+    "commit": "19fd1b2a487d9b22c4055d694891423cdede12fb",
+    "summary": "恢复该提交中相对于历史状态被删除的全部 1407 条路径。"
+  },
+  "restorationCommit": {
+    "commit": "c00654447c911d0c46f0ae71589c2bf075b0ef9f",
+    "message": "chore: restore full candidate corpus for DSH compatibility follow-up",
+    "summary": "只恢复被删除的旧语料；当前代码、测试与本地修改未回退到候选版本。"
+  },
+  "restored": {
+    "pathCount": 1407,
+    "pathCountsByPrefix": {
+      "runtime": 690,
+      "skills": 665,
+      "docs": 22,
+      "automations": 12,
+      "mirror-assets": 7,
+      "assets": 3,
+      "agents": 2,
+      "scripts": 1,
+      ".cursor-plugin": 1,
+      "SYNC-LOG.md": 1,
+      "README.md": 1,
+      "MIRROR.md": 1,
+      "LOCALIZATION.md": 1
+    },
+    "note": "计数是按首个路径段划分的恢复路径数；runtime/ 随后由当前生成器重新生成并适配，不是历史副本的最终内容。"
+  },
+  "currentFollowUp": {
+    "adapterVersion": 2,
+    "summary": "保留每份技能原文并添加准确的 DSH 运行约定；新增 native 工具桥、自定义组合、正文摘录预览。"
+  },
+  "historicalAudit": {
+    "directory": "audit/agent-text",
+    "artifacts": [
+      "preregistration.json",
+      "scorecard.json",
+      "failure-modes.json",
+      "judge-audit.json",
+      "transcript-audit.json",
+      "source-inventory.json"
+    ],
+    "interpretation": "这些文件记录先前预登记、测量与 C 选择，是历史证据，不是当前工作区的保留清单，也不证明 DSH 兼容性。恢复决定覆盖其删除建议；没有伪造新的评分或重跑模型测量。"
+  },
+  "tests": "pnpm test 仅检查当前代码与当前生成的投影；历史 audit 文件保持为冻结记录。",
+  "historicalInventoryOmissions": [
+    {
+      "path": "docs/dsh/test-plan.md",
+      "reason": "候选提交 19fd1b2 在 C 删除前已明确移除，称被可执行测试取代；不属于 f017d75 相对候选的删除，不在 1407 条恢复路径内。历史 inventory 仍保留旧记录，不伪造其存在。"
+    },
+    {
+      "path": "skills/no-comments/references/comment-sicko.md",
+      "reason": "候选源码中已去重，唯一源是 agents/comment-sicko.md；不属于 C 删除范围。当前生成器仍将 canonical 原文复制为 runtime/skills/no-comments/references/comment-sicko.md，供原技能引用，历史 inventory 的 canonicalOf 关系仍成立。"
+    }
+  ]
+}

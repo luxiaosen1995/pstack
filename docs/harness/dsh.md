@@ -1,112 +1,131 @@
 # DeepSeek Harness（DSH）适配器
 
-`dsh-pstack` 把本仓库的 60 个简体中文 pstack 技能接成 DSH 的图形化插件。它只接管「用户选技能、宿主加载根技能」这一段；技能正文怎么调研、怎么分工、怎么写答案，仍由原技能决定。
+`dsh-pstack` 把仓库里的 60 个简体中文 pstack 技能接成 DSH 图形化插件，并提供原生工具桥：
 
-- 默认不向模型暴露任何 `pstack-*` 技能，也不把技能正文塞进系统提示词。
-- 只有用户在输入栏点「技能」选择一行，或手写 DSH 原生 `/pstack-<id>`，才加载所选技能。
-- 联动不由插件预先批量注入：模型读到技能正文里的联动要求后，用 `read` 打开对应的运行时副本。副本继续带同样的约定和下一层链接，所以可以逐层多跳。
-- 适配要求：DSH `>=0.3.0-rc.4 <0.4.0`。本项目在 Windows 的 DSH 桌面版和隔离的真实 Web profile 上实测；其它平台与版本未声明支持。
+- 输入栏「技能」按钮让用户按需插入 `/pstack-<id>`，可勾选技能保存为自定义组合并批量插入。
+- 鼠标停留或键盘移动可预览技能正文摘录，不插入也不执行。
+- 用户显式触发后，宿主才注入所选运行时副本。每份副本保留完整原文，开头有版本化的「DSH 运行约定」与直接联动链接。
+- 当宿主提供相应服务时，插件注册 `pstack_subagent`、`pstack_interrupt`、`pstack_models`、`pstack_roles`，把 Cursor 的委派、模型与角色映射到真实的 DSH 能力。
+- 不修改 DSH 核心或 `app.asar`，不读取或写入模型凭据；角色配置只保存非秘密的路由标识。
 
-## 1. 安装
+该仓库是本地源码交付，未推送 npm 或 GitHub。适配目标为 DSH `>=0.3.0-rc.4 <0.4.0`；未声明其它版本与平台的支持。本次实际检查见[兼容改造验收](../dsh/compatibility-validation.md)，接口调研来源见[DSH 原生工具桥与移植调研](../research/dsh-compatibility.md)；[旧交付存档](../dsh/real-validation.md)仅保留历史。
 
-### 从本仓库本地安装（当前可用）
+## 1. 安装与重新构建
 
-需要 DSH 已安装并能在终端运行 `dsh`，以及 Node.js 22+ 与 pnpm。仓库已带生成好的 `runtime/` 与 `lib/`；修改过源码后先重新生成并验证：
+需要 DSH、Node.js 22+ 与 pnpm。仓库带有生成好的 `runtime/` 与 `lib/`；修改源码后重新生成并验证：
 
-```bash
+```powershell
 cd <本仓库路径>
 pnpm install
 pnpm check
 ```
 
-用 DSH 的插件命令把本地目录链接进目标 profile。桌面版 profile 名是 `desktop`：
+把本地目录链接进 desktop profile（其它 profile 换名称）：
 
 ```powershell
 dsh plugin --profile desktop add 'link:C:/Users/<你>/Desktop/workspace/dsh-pstack'
 ```
 
-其它 profile 把 `desktop` 换成实际名称即可。安装成功后，profile 的 `package.json` 会多出 `dsh-pstack` 依赖，`dsh.profile.bundles` 会追加 `dsh-pstack`。如果界面还没有出现按钮，重新打开 DSH 或重启桌面应用；本次实测桌面应用在安装后已加载到该插件。
+安装只改插件仓库、profile 的依赖与加载清单。若界面未出现入口，重新打开 DSH 或重启桌面应用。旧文档、代理、自动化、指南与资产已按用户批准恢复；历史审计记录与恢复边界见[后续范围说明](../../audit/agent-text/README.md)。
 
-### 发布之后
+## 2. 图形入口与技能选择
 
-本仓库目前是本地源码交付，没有推送到 npm 或 GitHub。以后若以包名发布，安装命令可以写成 `dsh plugin --profile desktop add dsh-pstack`；在此之前请用上面的 `link:` 形式，不要期待公共仓库已经存在。
+### 技能菜单
 
-安装和构建只修改这个插件仓库、DSH profile 的包链接与加载清单，不修改 DSH 核心或 `app.asar`。
+普通可编辑阶段的输入栏会出现叠片图标、「技能」与下拉箭头；处理中、提交阶段或没有输入服务时禁用并说明原因。菜单使用 DSH 表面与文字变量：
 
-## 2. 入口与交互
+- 标题下是名称/用途/关键词搜索、用途分组和右侧的「自定义组合」入口；六个分组为开始与协作、理解与复盘、设计与实施、评审与写作、验证与维护、工作原则。
+- 每条技能是带标题、`id`、摘要的行按钮；摘要最多两行。草稿已含引用的条目显示「已引用」。
+- 搜索框内 ↑/↓ 循环选择，Home/End 跳首尾，Enter 激活，Esc 关闭并归还焦点；输入法组合期间不误触发。
+- 鼠标/触控点按技能行才插入；触屏底栏不显示物理键提示。
+- 红色「需外部工具：…」来自目录，是信息提示，不探测本机安装、不禁用条目；涉及 `teach`、`ketchup-video`、`make-bot-ui`、`create-formal-verification-skill`、`maintain-formal-verification-skill`、`statechart`。`make-bot-ui` 另行标明它仍依赖 Cursor 的 `update_state` 与 `SendToUser`，DSH 当前没有对应能力。
 
-### 图形按钮
+点一行只插入一段可撤销纯文本引用（例如 `/pstack-teach `）并归还焦点与光标；不直接运行技能、不发送消息、不覆盖已有草稿。有选区时用现有单条插入规则在选区末尾插入。草稿修订变化或动作抛错时按现有逻辑最多尝试两次；失败保留草稿并报中文错误。
 
-输入栏左下角工具栏（与访问模式、模型选择同一行）会出现叠片图标、中文「技能」和下拉箭头。只有输入框处于普通可编辑阶段时才可用；处理中或没有输入服务时按钮禁用，并给出中文原因。
+也可直接手写 `/pstack-<id>`：DSH 按出现顺序向提供方请求这些名称，同名引用由宿主去重；未知 `/pstack-not-real` 保持普通文本。
 
-打开后是一张使用 DSH 表面与文字变量的中文菜单：
+### 自定义组合
 
-- 顶部固定标题「选择 pstack 技能」，右侧显示技能总数或搜索结果数。
-- 搜索框可按名称、用途和关键词筛选；支持中文紧凑匹配、全角/大小写归一和空格分隔的多个关键词。
-- 按用途分组筛选，六个分组分别是开始与协作、理解与复盘、设计与实施、评审与写作、验证与维护、工作原则。
-- 列表是有意可滚动的，长说明最多两行；被截断时仍保留用途摘要与 `id`，不会拿正文填列表。
-- 键盘：搜索框内 ↑/↓ 循环选择，Home/End 跳到首尾，Enter 插入，Esc 关闭并回到按钮；Tab 只需经过搜索框和筛选按钮，选项由 `aria-activedescendant` 指向。输入法组合期间回车不会误插入。
-- 鼠标或触控：点按一行即可插入；触屏下底栏换成「点按一行即可插入」，不显示物理键提示。
-- 已插入的条目显示「已引用」；重复选择只显示中文提示，不改草稿；底栏统计写作「草稿已引用 N 个技能」。
-- 需要外部工具或服务的条目在摘要下方用红色小字写「需外部工具：…」。共六条：`teach` 为「图像生成（部分场景）」（只有空间性讲解等场景用图像生成，简单要点不需要），`ketchup-video` 为「视频渲染工具」，`make-bot-ui` 为「Grok Bot webhook 与 Tailscale」，`create-formal-verification-skill` 与 `maintain-formal-verification-skill` 同为「项目对应的验证器（如 TLC、Lean 4、SMT）」，`statechart` 为「TLC 或 Lean 4」。
-- 红色提醒来自目录声明，是信息提示：不探测本机是否安装、不禁用条目、不阻止插入；提醒文字参与搜索，搜 `TLC`、`SMT`、`Grok`、`图像生成` 等能命中相应条目。`make-bot-ui` 另保留灰色适配说明：还依赖 Cursor 的 `update_state` 与 `SendToUser`，DSH 当前没有对应工具；那是 DSH 适配限制，不是本机工具安装状态。
+每行右侧有可聚焦的原生复选框，供键盘、鼠标和触控勾选。**勾选只改选择集，不改草稿、不调用插入动作**。底部选择条显示数量，并提供「加入组合」「清空勾选」；关闭菜单再开保留本会话勾选，切换会话清空。
 
-选择一行只做一件事：通过 DSH 当前的输入动作，在光标处插入一次可撤销的纯文本引用，例如 `/pstack-teach `，随后把焦点和光标放到引用末尾。它不会发送消息，不会直接调用技能，也不会用 `setDraft` 覆盖已有草稿。选完可以直接继续键入任务正文。
+- 还没有组合时，点「加入组合」直接进入新建编辑器，初始成员就是已勾选技能。
+- 已有组合时，点「加入组合」出现目标列表；选择某组合会把勾选技能并入它的成员并集，不重复、不覆盖原成员，只报告实际新增数；也可以选「新建组合…」。
+- 新建：输入名称，在仍可搜索/分组的列表中用复选框或行按钮增删成员，保存即创建。现有组合的名称在成员编辑器内只读；改名走独立的行内操作。
+- 改名/成员：名称去除首尾空白并把连续空白归一为一个空格，最多 32 个 Unicode 码点；同一浏览器存储内大小写不敏感地查重，最多 50 条。每个组合至少一个成员，只接受当前目录内的技能，成员按勾取顺序去重。
+- 删除：点「删除」先出现行内确认，再点「确认删除」才写入；取消或关闭不会删除。删除组合不改草稿中已有的引用。
+- 所有拒绝都会给出中文原因，原编辑草稿与本地已存状态不被覆盖。成功创建/改成员会清空勾选；取消编辑保留进入前的勾选。
 
-插入使用带版本校验的草稿动作；并发改动或动作报错时只重试一次，仍失败会保留草稿并给出中文错误，不会假报成功。
+组合存储键为 `dsh-pstack:skill-combos:v1`，当前版本 1。损坏 JSON、错误版本、坏条目或失效成员会安全降级并给出提示；重复/未知成员在本次加载时剔除，空壳组合仍可显示、可删除，但插入时提示没有可用技能。写回失败（如配额不足）会报警并保留编辑器与勾选，恢复后可重试。存储仅在当前浏览器来源/profile 有效，不跨设备同步。
 
-### 手写原生引用
+在组合视图点组合行或对激活组合按 Enter，只提交**一次** `insertText`：把组合中缺失的成员按成员顺序写成完整引用文本，插入当前光标/选区末尾；已有引用跳过，重复与非法 id 不插入。全已引用或空组合不改草稿、不关菜单并说明原因。插入动作失败与单条一样只重试一次，最终失败报警并保留视图。
 
-不点按钮也可以像使用 DSH 原生技能一样手写：
+### 正文预览
 
-```text
-/pstack-bro 把这句话说得更直白：请于今日下班前完成设备关机。
-```
-
-一条消息可以带多个引用；DSH 按出现顺序调用命名技能提供方。同名重复引用由宿主按名称去重，只加载一次；不存在的 `/pstack-not-real` 保持普通文本，不会触发任何 pstack 加载。
+- 鼠标在技能行停顿约 180ms 后显示摘录；快速移到另一行会重新计时。组合列表不显示技能正文预览；在新建或编辑成员时悬停技能行仍可看摘录。键盘 ↑/↓/Home/End（包括复选框 roving 焦点）立即可见，不留悬停延迟。
+- 摘录由生成器从当前源技能正文提取，去掉 frontmatter、标题井号、引用符、强调、链接 URL 与代码围栏；图片改写为文字标签，保留可读代码与列表，压紧空白；最多 700 个 Unicode 码点，超长以省略号结尾。卡片正文区域可滚动，滚轮或键盘可继续读下方摘录。
+- 预览是 `SKILL_PREVIEWS` 的只读节选，不是完整正文，不用于执行；不插入、不改变草稿、不向模型额外注入。外部工具提示和标题/ID 一并显示。
+- 查询、分组、视图或编辑器切换、关闭菜单和卸载会清掉预览与待触发计时；指针进入预览区域不会触发行的悬停而意外清掉它。触屏没有悬停步骤，使用键盘时仍可预览。
 
 ## 3. 运行时副本与联动
 
-生成命令把 `skills/` 编译为 `runtime/`：
+`pnpm generate` 把 `skills/` 编译为 `runtime/`：
 
-- `runtime/skills/<id>/` 是可直接执行的运行时副本，并镜像 `playbooks/`、`references/`、`scripts/`、`docs/`、`agents/` 等相对资源；根目录也带说明。
-- 每份 `runtime/skills/<id>/SKILL.md` 的 frontmatter 名称改为 `pstack-<id>`，使用中文简介，并标记 `user-invocable: true`、`disable-model-invocation: true`。
-- 副本开头加入「DSH 运行约定」：把 Cursor 专属的 Task、AskQuestion、待办和模型名映射到 DSH 的可用能力；缺失的外部工具只能按正文退化并如实说明。
-- 约定之后列出目录表声明的**直接联动技能**链接，再保留完整原文。只列直接依赖，不提前展开整张传递闭包。原文里的相对链接仍指向镜像后的同构资源，可以在副本内解析。
-- 根目录 `runtime/manifest.json` 保存清单与源摘要；`pnpm check:generated` 会重新生成到临时目录并逐字节比对，源改动后未重新生成会失败。
+- `runtime/skills/<id>/` 镜像该技能的 `playbooks/`、`references/`、`scripts/`、`docs/`、`agents/` 等文件；根目录也带恢复的说明、代理、自动化与文档。
+- 每份 `runtime/skills/<id>/SKILL.md` 的 frontmatter 名称改为 `pstack-<id>`，中文简介，`user-invocable: true`、`disable-model-invocation: true`。
+- 文件开头是 `ADAPTER_VERSION = 2` 的「DSH 运行约定」和「直接联动技能」，随后以 `---` 分隔并保留源技能完整正文。前言只翻译外壳，不改原文规则。
+- 联动只列目录声明的直接依赖，不展开传递闭包。例如 `figure-it-out` 直接列 `architect`，而 `arena` 是 `architect` 的下一层。
+- `runtime/manifest.json` 记录清单和源摘要；`pnpm check:generated` 检查运行文件、生成目录与预览是否与源一致，不修改文件。
 
 加载链路：
 
-1. 启动时只注册一个名为 `pstack` 的 DSH SkillProvider。`list()` 只返回内存中的 60 条元数据，不读取任何技能正文；模型可调用的技能目录里不会出现它们。
-2. 用户显式触发后，DSH 调 `get(name)`。提供方这时才异步读取所选副本，验证名称与正文，返回名为 `pstack-<id>` 的内容和所在运行目录。一次消息里只有被引用且去重后的技能会被注入。
-3. 根技能的注入文本包含 DSH 约定和「直接联动技能」。模型读到正文点名或相对链接指向的技能时，必须用 `read` 打开运行时副本的 `SKILL.md`，而不是调用 `skill` 工具或去读未适配的源目录。
-4. 被点名的副本同样带 DSH 约定与自己的下一层直接链接，模型可以继续按需读取；不需要或没被点名的技能不读，也不预读整张依赖图。
+1. 插件只注册一个名为 `pstack` 的 SkillProvider，`list()` 仅返回内存目录；模型可调用的原生技能目录不出现这些 `pstack-*` 名称。
+2. 用户点选或手写引用后，宿主调用 `get(name)`；提供方这时才读取对应运行文件并验证名称/正文。一次消息只注入被显式引用且去重后的根技能。
+3. 根正文的约定要求模型用 `read` 打开被点名或链接到的运行时副本，而不是调用原生 `skill` 工具加载 pstack，也不是去读未适配的源目录。
+4. 下层副本带相同约定和自己的直接链接，按任务需要逐层读取；不预读整图。
 
-例如选择 `/pstack-teach` 时只注入一份 `pstack-teach`。它的正文与约定要求联动 `how`、`why`、`unslop`，模型随后读取 `runtime/skills/how/SKILL.md`、`runtime/skills/why/SKILL.md`、`runtime/skills/unslop/SKILL.md`；这三份副本仍带自己的约定，但它们是叶子，没有下一层链接。
+## 4. 原生工具桥
 
-更长的链由同样的机制逐层延续。真实模型已验证 `figure-it-out → architect → arena`：根注入只有 `pstack-figure-it-out`，根的直接联动里没有 `arena`；模型先读 `runtime/skills/architect/SKILL.md`，读到它自己的直接联动后再读 `runtime/skills/arena/SKILL.md`，没有读取未适配的源目录，也没有额外注入。
+插件在 DSH 服务注入就绪时尝试注册工具；工具服务缺失时只写日志并跳过。任一工具注册失败只影响自身，卸载时反向调用已成功注册的 disposer。
 
-## 4. 能力边界
+| 工具 | 服务前提 | 输入与结果 |
+| --- | --- | --- |
+| `pstack_subagent` | 工具、模型目录与子代理服务 | 参数 `description`、`prompt`、可选 `role`/`name`、成对 `provider`+`model` 和可选 `reasoning_effort`。通过 `subagents.startActivation` 真正启动，读取宿主回执的 `name`（宿主原回执还有 `childId`、`result`、`dispose`），再归一化为工具结果 `{kind:"activation", name}`，只表示已启动。 |
+| `pstack_interrupt` | 工具与子代理服务 | 参数 `agent`（`list_agents` 的名称或 Session id）。`resolveName` 后向 `interrupt` 发停止请求，工具结果 `{accepted:true}`，模型看到渲染文本「已向子代理发送停止请求。」；这是停止请求，不证明对方已停止。缺少相应能力时返回明确错误。 |
+| `pstack_models` | 工具与模型服务 | 只读、可选 `provider` 过滤；返回当前 provider、模型、推理强度、默认强度及各条发现错误。可用文本结果阅读。 |
+| `pstack_roles` | 工具与模型服务 | `action=list`（默认）、`set` 或 `reset`；角色仅 `poteto-agent`、`comment-sicko`。`set` 校验实时目录后保存；`reset` 指定 `role` 或 `all:true`。 |
 
-- pstack 原文面向 Cursor，工具名、模型名和部分路径无法一一对应。适配约定只做明确映射；没有对应能力时沿父模型或退化，不假装某个外部工具存在。
-- 插件不打包 TLC/Lean 4、Grok、Tailscale、图像生成、截图或其它第三方 CLI/服务。需要它们的技能仍要求本机具备对应工具与权限；缺失时应由技能如实告知，相关端到端流程未在本机全部验证。
-- 菜单的红色提醒只声明技能需要什么外部工具或服务，不是安装检测，也不代替执行时的真实报错；是否具备工具仍取决于本机环境。
-- `setup-pstack`、自动化配置和部分需要特定外壳路径的技能仍保留原文流程。插件不替它们改外挂配置；其中面向 Cursor/Claude 的设置位置在 DSH 不保证生效，只建议在了解落点后手动使用。
-- 模型工具调用、子代理、会话与模型选择由 DSH 本身负责。本插件只注册技能目录/提供方，并向输入栏注册一个客户端入口，不改核心、不读取用户凭据。
-- 真实模型是否每次都遵守联动约定取决于模型；插件保证的是只注入选定技能、副本里给出明确约定和正确落点，不替模型伪造工具调用。
+### 委派语义
 
-## 5. 开发与检查
+- `role` 默认 `general`，也可为 `poteto-agent`（实现与编码）或 `comment-sicko`（评论审查）。角色是职责说明，**不自动加载任何 pstack 技能**，也不是只读或隔离权限。
+- `poteto-agent` 注入 DSH 安全简述，不把 Cursor 的「先读完整技能/再启动同角色」说明直接塞进子代理。`comment-sicko` 注入运行时 `agents/comment-sicko.md` 原文并追加 DSH 委派边界。通用角色只传父任务。
+- `name` 可省略；若给出必须小写字母开头，1–32 位字母数字/连字符，不能叫 `lead`。`description` 必填非空且不超过 240 字符，`prompt` 必填。未知参数严格拒绝，包括 Cursor 的 `subagent_type`、`run_in_background`、`readonly`、`isolation`、`resume`。
+- 默认后端 `spawn`。宿主提供 `getProvider` 时会确认后端存在；若显式定义的后端声明不支持 `agentOptions`，带路由的委派被拒绝，继承路由仍允许。
+- 启动采用父代理上下文、父代理到子代理的 `parent` 交付与调用方 AbortSignal；不轮询任务完成，不把 activation 当最终结果。后续用宿主真实存在的 `list_agents`/`send_message` 管理；如果当前会话没提供这些原生工具，约定不假设它们存在。
 
-```bash
-pnpm typecheck      # TypeScript 严格检查
-pnpm test           # 7 个测试文件，47 条用例
-pnpm generate       # 重建 runtime 与清单
-pnpm build          # 生成 runtime，并构建 lib/index.js 与 lib/client.js
-pnpm check          # typecheck → test → build → check:generated
+### 模型路由与角色配置
+
+优先级：显式路由 → 同角色持久配置 → 继承父会话。通用角色无持久配置。只有在目录中真实出现的 provider/model 与被该模型声明的 effort 才可保存或覆盖；若宿主暴露 `resolveCallConfig`，写入/启动前也调用它预检。目录发现失败保留为每条错误，外层列出 provider 出错则返回结构化失败，不伪造空目录成功。配置损坏、配置了已下线的模型或无效 effort 时，受影响的委派明确失败，不静默回退到父模型。
+
+`pstack_roles` 默认写入 `$DSH_HOME/pstack/roles.json`；未配置 `DSH_HOME` 时用 `~/.dsh/pstack/roles.json`。文件形状：
+
+```json
+{
+  "version": 1,
+  "roles": {
+    "poteto-agent": { "provider": "<来自目录>", "model": "<来自目录>", "reasoningEffort": "<可选，模型已声明>" }
+  }
+}
 ```
 
-`lib/client.js` 以 DSH 客户端模块加载器格式打包；`lib/index.js` 是宿主 ESM。`src/shared/` 是目录、搜索、插入与浮层定位的纯函数；`src/host/` 负责适配、生成和提供方；`src/client/` 是按钮与样式。
+写入先在同目录创建仅当前用户可读写的临时文件再替换，读取不修改文件。未知版本、未知角色/字段或不合法条目会被拒绝并保留原字节，绝不为写入而覆盖损坏文件；空配置 reset 不创建新文件。文件仅保存非秘密路由标识，不保存密钥或 token。
 
-客户端把输入订阅收窄到草稿和阶段，列表行按需重渲染，目录搜索索引按不可变目录缓存；打开菜单时定位与打开状态一起提交，浮层不等布局 effect 再挂载，鼠标悬停也不强制滚动列表。菜单入场动画和装饰过渡已移除，`lib/client.js` 构建时压缩。实测见[真实环境验证与边界](./../dsh/real-validation.md)。
+这些路由只影响 pstack 派生的子代理；不会改 DSH 全局默认模型、不执行外部 CLI，也不替模型猜测不存在的模型 slug。
 
-验证记录见[真实环境验证与边界](./../dsh/real-validation.md)，测试方案见[测试方案](./../dsh/test-plan.md)。
+## 5. 能力边界与验证
+
+- 原文面向 Cursor；约定只做明确映射，AskQuestion 对应 `ask_user_question`，文件/网络/grep 用当前真实工具，待办用当前真实 todo/Timeline 或普通计划。没有等价物的云代理、Bugbot、Automations、Custom Mode、Cursor 插件命令等按正文退化并如实说明。
+- 不打包 TLC/Lean 4、Grok/Tailscale、图像/视频生成或其它服务；红色提示不是安装检测。缺失时技能应如实告知，相关端到端流程未全部验证。
+- `setup-pstack`、自动化与部分特定外壳路径保留原文；Cursor/Claude 的设置位置在 DSH 不保证生效。角色路由由 `pstack_roles` 管理，不能假定旧设置文件会被 DSH 读取。
+- 模型是否每次都遵守技能约定取决于模型；插件保证按需注入、给出准确约定与工具边界，不代替模型做决定。
+- 代码、配置、生成物与旧语料恢复由 `pnpm check`（lint → typecheck → 全套测试 → build/重新生成 → check:generated）验证。原生桥单测使用假服务；隔离真实 profile 中实际注册的工具、真实模型调用、GUI 与主题检查及未覆盖范围，以[本次兼容改造验收](../dsh/compatibility-validation.md)为准，不把模拟测试冒充真实会话。
+- 本次不推送、不发布。历史盲法消融工件是旧记录；当前保留策略和恢复范围见[历史与后续范围](../../audit/agent-text/README.md)。

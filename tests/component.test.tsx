@@ -7,6 +7,10 @@ import { ensureStyles, STYLE_ID } from '../src/client/styles.ts'
 import { FIXTURE_CATALOG } from './fixtures/catalog.ts'
 
 vi.mock('../src/shared/catalog.ts', async () => ({ SKILL_CATALOG: (await import('./fixtures/catalog.ts')).FIXTURE_CATALOG }))
+vi.mock('../src/shared/previews.ts', async () => ({
+  SKILL_PREVIEW_MAX_CHARS: 700,
+  SKILL_PREVIEWS: Object.fromEntries((await import('./fixtures/catalog.ts')).FIXTURE_CATALOG.map(entry => [entry.id, '正文摘录：' + entry.title])),
+}))
 
 const baseInput: PstackInputState = { draft: '', draftRev: 3, phase: 'plain' }
 
@@ -40,6 +44,7 @@ const rect = (left: number, top: number, width = 76, height = 32): DOMRect => ({
 })
 
 beforeEach(() => {
+  localStorage.clear()
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(140, 800))
   Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1440 })
   Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 900 })
@@ -49,6 +54,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   vi.restoreAllMocks()
 })
 

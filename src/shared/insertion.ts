@@ -61,4 +61,52 @@ export function refreshedSelection(draft: string, draftRev: number): DraftSelect
   return { start: end, end, draftRev }
 }
 
+
+export interface BatchInsertionPlan {
+  readonly kind: 'insert' | 'none'
+  readonly token: string
+  readonly text: string
+  readonly span: DraftSelection
+  readonly nextDraft: string
+  readonly insertedIds: readonly string[]
+  readonly skippedIds: readonly string[]
+  readonly invalidIds: readonly string[]
+}
+
+/**
+ * 组合等价于按成员顺序逐个选择：每个缺失技能只追加一次 token，跳过已存在/重复/非法 id。
+ * 全程在同一个草稿版本上计算，调用方仍只执行一次 insertText。
+ */
+export function planBatchTokenInsertion(draft: string, selection: DraftSelection, ids: readonly string[]): BatchInsertionPlan {
+  const existing = new Set(insertedSkillIds(draft))
+  const insertedIds: string[] = []
+  const skippedIds: string[] = []
+  const invalidIds: string[] = []
+  const seen = new Set<string>()
+  let currentDraft = draft
+  let point = clampPoint(draft, selection)
+  for (const id of ids) {
+    if (seen.has(id)) continue
+    seen.add(id)
+    if (!SKILL_ID_RE.test(id)) { invalidIds.push(id); continue }
+    if (existing.has(id)) { skippedIds.push(id); continue }
+    const plan = planTokenInsertion(currentDraft, { start: point, end: point, draftRev: selection.draftRev }, id)
+    if (plan.kind !== 'insert') { invalidIds.push(id); continue }
+    insertedIds.push(id)
+    currentDraft = plan.nextDraft
+    point = plan.span.start + plan.text.length
+  }
+  if (insertedIds.length === 0) return { kind: 'none', token: '', text: '', span: { start: point, end: point, draftRev: selection.draftRev }, nextDraft: draft, insertedIds, skippedIds, invalidIds }
+  const text = currentDraft.slice(clampPoint(draft, selection), point)
+  return { kind: 'insert', token: skillToken(insertedIds[0]), text, span: { start: clampPoint(draft, selection), end: clampPoint(draft, selection), draftRev: selection.draftRev }, nextDraft: currentDraft, insertedIds, skippedIds, invalidIds }
+}
+
+function clampPoint(draft: string, selection: DraftSelection): number {
+  const length = draft.length
+  const rawStart = Number.isFinite(selection.start) ? Math.trunc(selection.start) : length
+  const rawEnd = Number.isFinite(selection.end) ? Math.trunc(selection.end) : rawStart
+  const lower = Math.max(0, Math.min(rawStart, rawEnd, length))
+  return Math.max(lower, Math.min(Math.max(rawStart, rawEnd), length))
+}
+
 export { dshSkillName }

@@ -59,7 +59,7 @@ describe('智能体文本盘点与分类', () => {
     expect(statements.some(statement => statement.category === 'J')).toBe(true)
   })
 
-  it.skipIf(!hasSourceInventory)('重复的 Comment Sicko 提示只由根 agents 原文拥有；内嵌适配提示也进入盘点', () => {
+  it.skipIf(!hasSourceInventory)('历史冻结盘点记录旧内嵌提示与 canonical 归属；现行适配另由 compat.test.ts 验证', () => {
     const source = JSON.parse(fs.readFileSync('audit/agent-text/source-inventory.json', 'utf8'))
     expect(source.files.find((file: { path: string }) => file.path === 'skills/no-comments/references/comment-sicko.md')?.canonicalOf).toBe('agents/comment-sicko.md')
     expect(source.files.find((file: { path: string }) => file.path === 'agents/comment-sicko.md')?.canonicalOf).toBeUndefined()

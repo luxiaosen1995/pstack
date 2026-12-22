@@ -1,7 +1,27 @@
 {
-  "tier": "C",
+  "tier": "C-restored-followup",
+  "historicalTier": "C",
   "retainedPrefixes": [
-    "AGENTS.md"
+    "AGENTS.md",
+    "README.md",
+    "LOCALIZATION.md",
+    "MIRROR.md",
+    "SYNC-LOG.md",
+    "docs/",
+    "skills/",
+    "agents/",
+    "automations/",
+    "assets/",
+    "mirror-assets/",
+    ".cursor-plugin/"
   ],
-  "reason": "预登记消融结论（19fd1b2a）：C M=97，B M=97、A M=86.5；门槛2分，平局保留更小的 C，删除全部残余原文，仅保留 112 字节最小根指令 AGENTS.md。"
+  "reason": "历史预登记消融（19fd1b2a）的选择是 C，当时仅保留最小根指令；该结论只针对旧文本删减实验，不涵盖 DSH 工具桥接与完整技能语料兼容性。用户随后明确批准恢复全部旧文档并实现原生 DSH 工具桥接，恢复提交 c006544 从 19fd1b2a 取回 1407 条被删除路径。当前保留并适配全部旧技能、文档、代理、自动化与资产，不再按 C 删除原文；详见 followup-scope.json。历史评分与冻结清单未改写。",
+  "historicalDecision": {
+    "tier": "C",
+    "retainedPrefixes": [
+      "AGENTS.md"
+    ],
+    "reason": "预登记消融结论（19fd1b2a）：C M=97，B M=97、A M=86.5；门槛2分，平局保留更小的 C，删除全部残余原文，仅保留 112 字节最小根指令 AGENTS.md。"
+  },
+  "followUp": "audit/agent-text/followup-scope.json"
 }

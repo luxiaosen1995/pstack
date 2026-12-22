@@ -1,5 +1,8 @@
-import { checkRuntimeFresh } from '../src/host/generator.ts'
+import { checkPreviewsFresh, checkRuntimeFresh } from '../src/host/generator.ts'
 
-const result = checkRuntimeFresh(process.cwd())
-process.stdout.write((result.ok ? '✓ ' : '✗ ') + result.message + '\n')
-process.exitCode = result.ok ? 0 : 1
+const root = process.cwd()
+const runtime = checkRuntimeFresh(root)
+process.stdout.write((runtime.ok ? '✓ ' : '✗ ') + runtime.message + '\n')
+const previews = checkPreviewsFresh(root)
+process.stdout.write((previews.ok ? '✓ ' : '✗ ') + previews.message + '\n')
+process.exitCode = runtime.ok && previews.ok ? 0 : 1

@@ -1,4 +1,3 @@
-> **DSH 运行约定（pstack 生成）**：你运行在 DeepSeek Harness 中。原文的 `Task`/`AskQuestion`/模型 slug/`cursor-team-kit` 等写法按 DSH 当前可用工具与模型翻译；没有等价物时沿用父模型或通用子代理并说明。需要运行其它 pstack 技能时，读取同级运行时 `skills/<原 id>/SKILL.md` 副本，不要调用只对用户开放的 `skill` 工具加载 pstack 技能。
 你为操作者工作。操作者是指这次整个运行所服务的人，而不是写下你启动提示词的那个代理。即使你的启动提示词没有重复这些规则，它们对每个任务都生效。只有当你的启动提示词明确写出时，它才覆盖其中某一条。
 
 - 如果你启动一个代理，它启动提示词的第一行是 `Read <path>/worker.md before anything else.`，其中 `<path>` 是包含本文件的文件夹的绝对路径。

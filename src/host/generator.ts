@@ -3,17 +3,19 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { dshSkillName, type SkillCatalogEntry } from '../shared/types.ts'
-import { ADAPTER_VERSION } from './adapter.ts'
+import { ADAPTER_VERSION, buildSkillAdapter } from './adapter.ts'
 import { parseMarkdown, serializeSkillFrontmatter } from './frontmatter.ts'
+import { PREVIEW_MAX_CHARS, buildSkillPreview } from './preview.ts'
 import { parseRuntimeManifest, parseSkillCatalog, type RuntimeManifest, type RuntimeManifestSkill } from './runtime-schema.ts'
 
 export const RUNTIME_SCHEMA_VERSION = 1
 export const RUNTIME_MANIFEST = 'manifest.json'
 export const CATALOG_SOURCE = 'skills/catalog.json'
 export const GENERATED_CATALOG = 'src/shared/catalog.ts'
+export const GENERATED_PREVIEWS = 'src/shared/previews.ts'
 export type { RuntimeManifest, RuntimeManifestSkill } from './runtime-schema.ts'
 export const GENERATOR_SOURCE_FILES = [
-  'src/host/frontmatter.ts', 'src/host/adapter.ts', 'src/host/generator.ts',
+  'src/host/frontmatter.ts', 'src/host/adapter.ts', 'src/host/preview.ts', 'src/host/generator.ts',
   'src/host/runtime-schema.ts', 'src/shared/types.ts',
 ] as const
 
@@ -44,6 +46,35 @@ export function syncGeneratedCatalog(root: string): readonly SkillCatalogEntry[]
   return catalog
 }
 
+function renderGeneratedPreviews(root: string, catalog: readonly SkillCatalogEntry[]): string {
+  const previews: Record<string, string> = {}
+  for (const entry of catalog) {
+    const source = path.join(root, 'skills', entry.id, 'SKILL.md')
+    if (!fs.existsSync(source)) throw new Error('技能 ' + entry.id + ' 缺少源正文，无法生成预览')
+    previews[entry.id] = buildSkillPreview(fs.readFileSync(source, 'utf8'), PREVIEW_MAX_CHARS)
+  }
+  const header = '// 由 scripts/generate.ts 从每份技能正文生成；只供悬停预览，不是完整技能正文。\n'
+  const body = 'export const SKILL_PREVIEW_MAX_CHARS = ' + PREVIEW_MAX_CHARS + '\n\nexport const SKILL_PREVIEWS: Readonly<Record<string, string>> = ' + JSON.stringify(previews, null, 2) + '\n'
+  return header + body
+}
+
+/** 写客户端短摘录；只接受目录里的技能，未知条目或空正文在生成期失败。 */
+export function writeGeneratedPreviews(root: string, catalog: readonly SkillCatalogEntry[]): void {
+  fs.writeFileSync(path.join(root, GENERATED_PREVIEWS), renderGeneratedPreviews(root, catalog), 'utf8')
+}
+
+export function syncGeneratedPreviews(root: string): void {
+  writeGeneratedPreviews(root, loadSkillCatalog(root))
+}
+
+export function checkPreviewsFresh(root: string): { ok: boolean; message: string } {
+  const file = path.join(root, GENERATED_PREVIEWS)
+  if (!fs.existsSync(file)) return { ok: false, message: '缺少生成的正文预览，请先运行 pnpm generate' }
+  const expected = renderGeneratedPreviews(root, loadSkillCatalog(root))
+  if (fs.readFileSync(file, 'utf8') === expected) return { ok: true, message: '正文预览与源技能一致' }
+  return { ok: false, message: '正文预览落后于源技能，请重新运行 pnpm generate' }
+}
+
 /** 计算所有会影响运行时副本的输入摘要；只用于判断生成物是否落后，不是安全边界。 */
 export function computeSourceDigest(root: string): string {
   const hash = crypto.createHash('sha256')
@@ -63,12 +94,13 @@ export function computeSourceDigest(root: string): string {
   return hash.digest('hex')
 }
 
-export function renderSkillFile(entry: SkillCatalogEntry, originalText: string): string {
+export function renderSkillFile(entry: SkillCatalogEntry, originalText: string, catalog: readonly SkillCatalogEntry[]): string {
   const { meta, body } = parseMarkdown(originalText)
   if (meta.name !== entry.id) throw new Error(`技能 ${entry.id} 的源 frontmatter name 为 ${meta.name ?? '空'}，与目录不一致`)
   if (body === '') throw new Error(`技能 ${entry.id} 没有正文`)
   const description = entry.title + '：' + entry.summary
-  return serializeSkillFrontmatter(dshSkillName(entry.id), description) + '\n\n---\n\n' + body.trim() + '\n'
+  const adapter = buildSkillAdapter(entry, catalog)
+  return serializeSkillFrontmatter(dshSkillName(entry.id), description) + '\n\n' + adapter + '\n\n---\n\n' + body.trim() + '\n'
 }
 
 function copyIfExists(from: string, to: string): void {
@@ -100,7 +132,7 @@ export function generateRuntime(root: string, outDir: string): RuntimeManifest {
       fs.cpSync(path.join(sourceDir, item), path.join(targetDir, item), { recursive: true })
     }
     const original = fs.readFileSync(path.join(sourceDir, 'SKILL.md'), 'utf8')
-    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original), 'utf8')
+    fs.writeFileSync(path.join(targetDir, 'SKILL.md'), renderSkillFile(entry, original, catalog), 'utf8')
     if (entry.id === 'no-comments') {
       const commentPrompt = path.join(root, 'agents', 'comment-sicko.md')
       if (fs.existsSync(commentPrompt)) {
