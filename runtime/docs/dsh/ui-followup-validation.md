@@ -7,7 +7,7 @@
 - Windows；真实 DSH `0.3.0-rc.4` 隔离 profile `pstack-e2e`，仓库按 `link:` 加载；重建 `lib/` 后启动新的隔离进程，由系统 Edge（Playwright）访问。桌面主窗口、主 profile 与原生工具桥没有改动。
 - 主要视口为 **1920×1080**（用户确认截图的 384×513 只是下拉菜单局部，不是完整桌面），另测 390×844 的鼠标窄窗和触控布局。
 - 本次只改技能选择器、预览定位和样式及其测试/文档，不需要新的模型调用，也不修改宿主接口、组合存储格式或运行时技能正文。
-- 原始脚本、日志、结果与截图在 ignored 的 `.oil-ui/pstack-followup/`：`real-ui-followup.mjs`、`real-ui-followup.log`、`real-ui-followup-result.json`、`shots/f*.png`。带本机侧栏的整屏图与原文不进入提交或运行时副本；认证 URL 不进入日志、仓库或本文。
+- 测试时的原始脚本、日志、结果与截图曾位于 ignored 的 `.oil-ui/pstack-followup/`：`real-ui-followup.mjs`、`real-ui-followup.log`、`real-ui-followup-result.json`、`shots/f*.png`；发布前已统一清理，不随仓库、发布包或运行时副本分发。带本机侧栏的整屏图与原文没有进入提交；认证 URL 不进入仓库或本文。
 
 ## 2. 自动化检查
 

@@ -62,4 +62,4 @@
 
 ## 中文 fork 的维护方式
 
-本 fork 的 `origin` 是 `https://github.com/luxiaosen1995/pstack`，只把中文 `main` 作为发布分支。`upstream` 保持原样，不写入译文，也不参与本次推送。后续更新见 [LOCALIZATION.md](./LOCALIZATION.md)；原来的 `MIRROR.md` 步骤不能直接用于中文版覆盖。
+本 fork 的 `origin` 是 `https://github.com/luxiaosen1995/pstack`，只把 `main` 作为发布分支；它在中文语料上继续提供 DSH 原生适配。`upstream` 保持原样，不写入译文或 DSH 改动，也不参与本次推送。中文复刻范围见 [LOCALIZATION.md](./LOCALIZATION.md)，当前安装与使用见 [README](./README.md)；原来的 `MIRROR.md` 上游同步步骤不能直接用于覆盖中文版或 DSH 适配。

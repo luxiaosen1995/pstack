@@ -1,5 +1,4 @@
 # pstack 的 DSH 插件行。安装插件包后，这一层把 pstack 挂到 profile。
 - insert:
     - id: pstack
-      name: dsh-pstack
-
+      name: "@luxiaosen1995/dsh-pstack"

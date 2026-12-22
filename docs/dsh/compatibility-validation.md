@@ -9,7 +9,7 @@
 - Windows；隔离真实 DSH CLI/Web 进程版本 `0.3.0-rc.4`，真实 profile `pstack-e2e`，仓库以 `link:` 安装；模型调用由该 profile 的真实 provider 完成。
 - 模型回合由系统 Node 启动的 Playwright 驱动系统 Edge，访问仅监听 `127.0.0.1` 的隔离实例。认证 URL 只在本机进程内存中传递，未写入仓库或本文。
 - 真实桥接实测的父会话模型为 `magpie / qwenwork/deepseek-flash`。桌面主窗口及其主会话没有被重启、点击或用于写入；隔离实例、测试子会话与浏览器上下文是本次验证范围。
-- 原始脚本、截图与会话分析在本机被忽略的 `.oil-ui/pstack-followup/`，不进入插件提交或运行时副本；仓库不复制模型凭据、系统提示、完整技能正文或带认证参数的地址。
+- 原始脚本、截图与会话分析在测试时保存在本机被忽略的 `.oil-ui/pstack-followup/`；发布前已连同测试工件清理，不进入插件提交、发布包或运行时副本。仓库不复制模型凭据、系统提示、完整技能正文或带认证参数的地址。
 
 ## 2. 自动化检查
 
@@ -49,7 +49,7 @@
 | 深色主题 | 独立 `colorScheme:dark` 上下文真实渲染，`body[data-ds-dark-theme]` 为真；菜单底色 `rgb(44,44,46)`、文字 `rgb(249,250,251)`，预览底 `rgb(21,21,23)`、正文 `rgb(207,211,214)`。深色编辑器、确认删除、预览均截图核对；主按钮修复后的实际计算色见第 5 节。 |
 | 390px 触屏 | `viewport 390×844, hasTouch, isMobile`：菜单框 `x=8, width=374`、编辑器 `x=20, width=350`，均不越出视口；触控点按复选框成功，截图为窄屏技能与编辑器状态。 |
 
-本机原始证据：`.oil-ui/pstack-followup/real-ui-result.json`、`.oil-ui/pstack-followup/real-ui.log`、`.oil-ui/pstack-followup/shots/02…19-*.png`。截图包含本机侧栏与路径，未复制进仓库。
+测试时的本机原始证据曾保存在 `.oil-ui/pstack-followup/real-ui-result.json`、`.oil-ui/pstack-followup/real-ui.log`、`.oil-ui/pstack-followup/shots/02…19-*.png`，发布前已清理。截图包含本机侧栏与路径，未复制进仓库；这里保留的是当时的实测记录。
 
 ## 4. 真实模型驱动的原生工具桥
 
@@ -66,7 +66,7 @@
 | seq 20 | `pstack_models` | `{}` | seq 22，`isError=false`；返回实时 3 个 provider 共 8 条可用路由及推理强度，其中 `deepseek-account` 2 条、`magpie` 6 条，`deepseek-official` 当时无可用模型。 |
 | seq 21 | `pstack_roles` | `{"action":"list"}` | seq 23，`isError=false`；`ok=true`，真实路径为 `~/.dsh/pstack/roles.json`，列出 `poteto-agent`、`comment-sicko` 两角色，均 `configured=false`。 |
 
-模型最终用中文按这两份结果汇报，回合 `turn/end completed`。该会话 UI 截图作为本机证据 `.oil-ui/pstack-followup/shots/bridge-02-final.png`（归档别名 `bridge-models-final.png`）。
+模型最终用中文按这两份结果汇报，回合 `turn/end completed`。该会话 UI 截图当时作为本机证据保存在 `.oil-ui/pstack-followup/shots/bridge-02-final.png`（归档别名 `bridge-models-final.png`），发布前已清理，未复制进仓库。
 
 ### 4.2 真实启动继承路由的子代理
 

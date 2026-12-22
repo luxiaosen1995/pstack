@@ -7,12 +7,12 @@
 ## 1. 环境
 
 - Windows，DSH 桌面版 `0.3.0-rc.4`。
-- 自动化在仓库根目录执行；真实端到端使用隔离的 Web profile `pstack-e2e`，模型为 qwenwork/deepseek-flash，通过系统 Edge 的真实页面操作。端到端脚本、截图和原始会话分析只保存在本地验收目录 `.oil-ui/pstack-skills/`，不进入插件包，也没有把测试用浏览器库留给交付清单。
+- 自动化在仓库根目录执行；真实端到端使用隔离的 Web profile `pstack-e2e`，模型为 qwenwork/deepseek-flash，通过系统 Edge 的真实页面操作。端到端脚本、截图和原始会话分析在测试期间只保存在本地验收目录 `.oil-ui/pstack-skills/`，发布前已清理，不进入插件包，也没有把测试用浏览器库留给交付清单。
 - 桌面 profile 执行过 `dsh plugin --profile desktop add 'link:<本仓库路径>'`：profile 的依赖多出 `dsh-pstack`，加载清单 `dsh.profile.bundles` 多出 `dsh-pstack`，原有依赖保留。运行中的桌面应用重新读取时，可见的辅助功能树里已经出现「技能」按钮（`helpText` 为「选择 pstack 技能」）。这是只读的热加载确认；没有在用户正在使用的主会话里点击菜单、发送消息或重启应用。完整的按钮、模型和注入交互在隔离真实 Web profile 完成。
 
 ## 2. 自动化检查
 
-最终执行 `pnpm check`：严格类型检查、7 个测试文件共 47 条测试、重新构建、生成物逐字节一致性检查全部通过。新增的浏览器性能与截图脚本只放在本地被忽略的 `.oil-ui/pstack-skills/`，不进入根依赖、pnpm lockfile 或交付清单；此前的浏览器脚本依赖已移除并重跑通过。
+最终执行 `pnpm check`：严格类型检查、7 个测试文件共 47 条测试、重新构建、生成物逐字节一致性检查全部通过。新增的浏览器性能与截图脚本当时只放在本地被忽略的 `.oil-ui/pstack-skills/`，发布前已清理，不进入根依赖、pnpm lockfile 或交付清单；此前的浏览器脚本依赖已移除并重跑通过。
 
 | 范围 | 用例数 | 验证内容 |
 |---|---:|---|
@@ -56,7 +56,7 @@
 
 保留了有意的设计：2px 墨色焦点轮廓优先键盘可见性；技能列表是可滚动 `listbox`，底栏边缘露出下一行是滚动暗示，完整列表里滚动视口外的一个原生按钮不进入 Tab 序，可用方向键/Home/End/滚动到达，筛选后提示消失。lint 余项属于 DSH 外壳样式（时间戳字号、对比度、侧栏项目行），不改核心。
 
-上一轮视觉评审的本地截图在 `.oil-ui/pstack-skills/shots/`：`final-wide-menu.png`（宽屏浅色全览）、`final-duplicate-notice.png`（重复选择）、`final-narrow-touch.png` 与 `final-narrow-touch-inserted.png`（触控与插入）、`isolated-10-dark-search.png` 与 `isolated-11-dark-token-and-task.png`（真实暗色主题）、`34-real-true-twohop-final.png`（真二跳回答）。真实按钮续写、双引用、手写、未知名、普通聊天、重复引用的过程截图也保留在同一目录。这些验收产物不随插件包分发。
+上一轮视觉评审的本地截图当时保存在 `.oil-ui/pstack-skills/shots/`：`final-wide-menu.png`（宽屏浅色全览）、`final-duplicate-notice.png`（重复选择）、`final-narrow-touch.png` 与 `final-narrow-touch-inserted.png`（触控与插入）、`isolated-10-dark-search.png` 与 `isolated-11-dark-token-and-task.png`（真实暗色主题）、`34-real-true-twohop-final.png`（真二跳回答）。真实按钮续写、双引用、手写、未知名、普通聊天、重复引用的过程截图也在同一目录。发布清理已删除这些本地产物；它们本来就不随插件包分发。
 
 ## 5. 外部工具提醒与菜单性能复测
 

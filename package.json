@@ -1,8 +1,28 @@
 {
-  "name": "dsh-pstack",
+  "name": "@luxiaosen1995/dsh-pstack",
   "version": "0.1.0",
-  "description": "pstack 的 DeepSeek Harness 图形化技能入口：在输入栏点选中文技能，按需注入并保留技能联动。",
+  "description": "DeepSeek Harness 的 pstack 图形化技能工作台：60 个简体中文技能按需注入，支持自定义组合、确认所选、外侧正文预览与原生工具桥。",
   "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "luxiaosen1995",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luxiaosen1995/pstack.git"
+  },
+  "homepage": "https://github.com/luxiaosen1995/pstack#readme",
+  "bugs": {
+    "url": "https://github.com/luxiaosen1995/pstack/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "pstack",
+    "agent-skills",
+    "chinese"
+  ],
   "type": "module",
   "license": "MIT",
   "main": "./lib/index.js",

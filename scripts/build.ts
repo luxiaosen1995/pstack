@@ -38,7 +38,7 @@ const code = client.outputFiles[0]?.text ?? ''
 const wrapped = [
   '/* dsh-pstack 客户端包：由 scripts/build.ts 生成，请勿手改。 */',
   'window.__ModuleLoader__.load({',
-  '  id: "dsh-pstack",',
+  '  id: "@luxiaosen1995/dsh-pstack",',
   '  factory: (require) => {',
   '    var module = { exports: {} };',
   '    var exports = module.exports;',

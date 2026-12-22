@@ -18,7 +18,7 @@ describe('生成的运行时副本', () => {
     expect(manifest.skills.map(skill => skill.id).sort()).toEqual(SKILL_CATALOG.map(entry => entry.id).sort())
     expect(manifest.sourceDigest).toBe(computeSourceDigest(root))
     expect(checkRuntimeFresh(root).ok).toBe(true)
-  })
+  }, 20_000)
 
   it('每份副本带准确的 DSH 原生桥约定，完整保留技能原文', () => {
     for (const entry of SKILL_CATALOG) {

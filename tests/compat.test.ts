@@ -59,7 +59,7 @@ describe('恢复的旧语料与审计边界', () => {
     expect(fs.existsSync('runtime/skills/no-comments/references/comment-sicko.md')).toBe(true)
   })
 
-  it('恢复的指南、代理、自动化、资产、镜像与同步脚本均存在，根 README 仍保留原技能目录', () => {
+  it('保留的指南、代理、自动化、资产与镜像仍存在，根 README 是 scoped DSH 发布入口并明确来源', () => {
     const required = [
       '.cursor-plugin/plugin.json', 'LOCALIZATION.md', 'MIRROR.md', 'SYNC-LOG.md', 'README.md',
       'agents/comment-sicko.md', 'agents/poteto-agent.md',
@@ -73,8 +73,26 @@ describe('恢复的旧语料与审计边界', () => {
     for (const rel of required) expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
     const readme = fs.readFileSync('README.md', 'utf8')
     expect(readme).toContain('assets/readme/banner.png')
-    expect(readme).toContain('0.15.51')
-    for (const id of ['teach', 'architect', 'poteto-mode', 'no-prose']) expect(readme).toContain('skills/' + id + '/SKILL.md')
+    expect(readme).toContain('assets/readme/flow.png')
+    for (const phrase of [
+      '@luxiaosen1995/dsh-pstack', 'Poteto（Lauren Tan，社区常称“土豆姐”）',
+      'cursor/plugins/tree/main/pstack', 'backnotprop/pstack', '复刻与简体中文汉化',
+      'DSH 原生适配', '非官方', '0.15.51', '0.1.0', 'npm 渠道尚未上架',
+    ]) expect(readme, phrase).toContain(phrase)
+    for (const rel of ['./docs/harness/dsh.md', './docs/dsh/ui-followup-validation.md', './LOCALIZATION.md', './LICENSE']) {
+      expect(readme, rel).toContain(rel)
+      expect(fs.existsSync(path.join(root, rel)), rel).toBe(true)
+    }
+    const pkg = rec(JSON.parse(fs.readFileSync('package.json', 'utf8')))
+    expect(pkg).toMatchObject({
+      name: '@luxiaosen1995/dsh-pstack', version: '0.1.0', private: false, license: 'MIT',
+      publishConfig: { access: 'public' },
+      homepage: 'https://github.com/luxiaosen1995/pstack#readme',
+      repository: { type: 'git', url: 'git+https://github.com/luxiaosen1995/pstack.git' },
+    })
+    expect(fs.readFileSync('cordis.patch.yml', 'utf8')).toContain('name: "@luxiaosen1995/dsh-pstack"')
+    expect(fs.readFileSync('lib/client.js', 'utf8')).toContain('id: "@luxiaosen1995/dsh-pstack"')
+    expect(rec(JSON.parse(fs.readFileSync('runtime/manifest.json', 'utf8'))).generator).toBe('dsh-pstack')
     expect(fs.readFileSync('runtime/docs/guide/09-make-it-yours.md', 'utf8')).toBe(fs.readFileSync('docs/guide/09-make-it-yours.md', 'utf8'))
     expect(fs.readFileSync('runtime/agents/comment-sicko.md', 'utf8')).toBe(fs.readFileSync('agents/comment-sicko.md', 'utf8'))
   })

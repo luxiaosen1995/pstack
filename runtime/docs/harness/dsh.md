@@ -8,7 +8,7 @@
 - 当宿主提供相应服务时，插件注册 `pstack_subagent`、`pstack_interrupt`、`pstack_models`、`pstack_roles`，把 Cursor 的委派、模型与角色映射到真实的 DSH 能力。
 - 不修改 DSH 核心或 `app.asar`，不读取或写入模型凭据；角色配置只保存非秘密的路由标识。
 
-该仓库是本地源码交付，未推送 npm 或 GitHub。适配目标为 DSH `>=0.3.0-rc.4 <0.4.0`；未声明其它版本与平台的支持。基础兼容改造检查见[兼容改造验收](../dsh/compatibility-validation.md)，确认所选与外侧预览的后续实测见[交互优化验收](../dsh/ui-followup-validation.md)，接口调研来源见[DSH 原生工具桥与移植调研](../research/dsh-compatibility.md)；[旧交付存档](../dsh/real-validation.md)仅保留历史。
+源码公开在 [GitHub](https://github.com/luxiaosen1995/pstack)，npm 包名定为 `@luxiaosen1995/dsh-pstack`，尚未执行 npm 发布。适配目标为 DSH `>=0.3.0-rc.4 <0.4.0`；未声明其它版本与平台的支持。基础兼容改造检查见[兼容改造验收](../dsh/compatibility-validation.md)，确认所选与外侧预览的后续实测见[交互优化验收](../dsh/ui-followup-validation.md)，接口调研来源见[DSH 原生工具桥与移植调研](../research/dsh-compatibility.md)；[旧交付存档](../dsh/real-validation.md)仅保留历史。原始本地测试脚本、截图与专用 profile 已在发布清理时移除，验收文档保留当时记录。
 
 ## 1. 安装与重新构建
 
@@ -20,13 +20,15 @@ pnpm install
 pnpm check
 ```
 
-把本地目录链接进 desktop profile（其它 profile 换名称）：
+把本地目录链接进 desktop profile（其它 profile 换名称；外部包身份已经是 scoped 名，旧的 `link:` 需按下方迁移）：
 
 ```powershell
-dsh plugin --profile desktop add 'link:C:/Users/<你>/Desktop/workspace/dsh-pstack'
+dsh plugin --profile desktop add 'link:C:/path/to/dsh-pstack'
 ```
 
-安装只改插件仓库、profile 的依赖与加载清单。若界面未出现入口，重新打开 DSH 或重启桌面应用。旧文档、代理、自动化、指南与资产已按用户批准恢复；历史审计记录与恢复边界见[后续范围说明](../../audit/agent-text/README.md)。
+安装只改插件仓库、profile 的依赖与加载清单。若界面未出现入口，重新打开 DSH 或重启桌面应用。combo 存储键和 runtime 清单的 `generator` 仍保留 `dsh-pstack` 内部名，不随 npm scope 改名。旧文档、代理、自动化、指南与资产已按用户批准恢复；历史审计记录与恢复边界见[后续范围说明](../../audit/agent-text/README.md)。
+
+从旧的无 scope `link:` 迁移时，先 `dsh plugin --profile desktop remove dsh-pstack` 移除旧的 pstack 条目，再执行上面的 scoped `add`；确认 profile 的依赖和 bundles 不含旧 `dsh-pstack`，然后完整重启。只需迁移 pstack 条目，不动 profile 里其它插件或用户配置。
 
 ## 2. 图形入口与技能选择
 
@@ -133,4 +135,5 @@ dsh plugin --profile desktop add 'link:C:/Users/<你>/Desktop/workspace/dsh-psta
 - `setup-pstack`、自动化与部分特定外壳路径保留原文；Cursor/Claude 的设置位置在 DSH 不保证生效。角色路由由 `pstack_roles` 管理，不能假定旧设置文件会被 DSH 读取。
 - 模型是否每次都遵守技能约定取决于模型；插件保证按需注入、给出准确约定与工具边界，不代替模型做决定。
 - 代码、配置、生成物与旧语料恢复由 `pnpm check`（lint → typecheck → 全套测试 → build/重新生成 → check:generated）验证。原生桥单测使用假服务；隔离真实 profile 中实际注册的工具、真实模型调用、GUI 与主题检查及未覆盖范围，以[本次兼容改造验收](../dsh/compatibility-validation.md)为准，不把模拟测试冒充真实会话。
-- 本次不推送、不发布。历史盲法消融工件是旧记录；当前保留策略和恢复范围见[历史与后续范围](../../audit/agent-text/README.md)。
+- 发布身份已改用 `@luxiaosen1995/dsh-pstack`：隔离 profile 由官方 CLI 安装 `link:` 后，DSH `0.3.0-rc.4` 启动的页面 boot manifest 列出该 scoped 插件及客户端入口，客户端 bundle 返回 HTTP 200 并注册同一模块 id。界面实测记录早于更名，运行行为未改动。npm 尚未发布，必须由具有该 scope 权限的维护者登录后执行，不能由 GitHub 推送代替。
+- 历史盲法消融工件是旧记录，未进入产品运行时或 npm 打包清单；当前保留策略和恢复范围见[历史与后续范围](../../audit/agent-text/README.md)。

@@ -1,6 +1,8 @@
 # pstack 简体中文版说明
 
-本仓库是 [`backnotprop/pstack`](https://github.com/backnotprop/pstack) 的中文 fork，原项目来自 Poteto（Lauren Tan）维护的 [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)。上游署名、MIT 许可证和 fork 关系保持不变。
+本仓库最初是 [`backnotprop/pstack`](https://github.com/backnotprop/pstack) 的中文 fork，原项目来自 Poteto（Lauren Tan，社区常称“土豆姐”）维护的 [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack)。上游署名、MIT 许可证和 fork 关系保持不变。
+
+在中文 fork 的基础上，当前仓库继续完成了 DeepSeek Harness（DSH）原生适配：输入栏图形选择器、按需 SkillProvider、自定义组合、确认所选、外侧预览与原生工具桥。产品入口、安装方式和边界见 [README](./README.md) 与 [DSH 适配器手册](./docs/harness/dsh.md)；本文、[MIRROR.md](./MIRROR.md) 与 [SYNC-LOG.md](./SYNC-LOG.md) 记录的是中文语料的复刻范围和上游镜像历史。
 
 中文版基线是上游 `main` 的 `b5041504c48fc9b357237d79e1fb6ebcbfe277ce`（版本 `0.15.51`）。本地 `upstream` 分支保存原镜像基线 `68ba1e138bb080c90dfc3b6dd2805e80ea559bdf`，不随译文修改；`main` 是中文交付分支。
 
